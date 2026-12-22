@@ -11,6 +11,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Track interviews and assessments separately, with notes and reusable contacts linked to applications.
 - Support independent and application-related reminders. Show in-app reminders in Upcoming, Overdue, No deadline and Completed sections. Deadlines are optional and include a date and time when set. Users can complete and reopen reminders.
 - Provide a dashboard with counts by status, upcoming activities and basic statistics. The period is selectable and defaults to the last 30 days.
+- Provide AI job analysis, interview preparation and filling in an application from a pasted job description. See [AI features](#ai-features).
 - Use English initially. Offer an optional timezone setting with browser timezone as the fallback.
 
 ## Applications
@@ -45,6 +46,13 @@ Permanent application deletion is a separate, confirmed action. It removes histo
 
 Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 
+## AI features
+
+- Job analysis summarizes the job description saved on an application.
+- Interview preparation suggests practice questions for an application.
+- A user can paste a job description and have AI propose values for a new application. The user reviews and can edit them, and nothing is saved until the user confirms. Existing application rules apply, including required fields, salary rules and company-name warnings.
+- AI does not create or change records on its own. Applications can always be created and edited without AI.
+
 ## Dashboard definitions
 
 - Unarchived counts all unarchived applications. Ongoing counts unarchived Saved, Applied, Screening, Interview and Offer applications. Lifetime counts all retained applications, including archived ones.
@@ -59,5 +67,5 @@ Store timestamps in UTC. Enter and display them using the configured timezone, f
 
 ## Deferred
 
-Product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the optional account-deletion export. Hosting is selected after the local MVP.
+Other product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the optional account-deletion export. Hosting is selected after the local MVP.
 
