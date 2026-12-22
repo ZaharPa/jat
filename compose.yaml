@@ -1,0 +1,25 @@
+name: jat
+
+services:
+  db:
+    image: postgres:18
+    # Local-only credentials. The port is published on this computer only.
+    environment:
+      POSTGRES_USER: jat
+      POSTGRES_PASSWORD: jat_local_only
+      POSTGRES_DB: jat_dev
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data in a version folder below this path.
+      - db-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Check over TCP: during first-time setup the server only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "jat", "-d", "jat_dev"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:
