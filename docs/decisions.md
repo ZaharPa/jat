@@ -1,0 +1,45 @@
+# JAT decisions
+
+This record contains confirmed decisions and their rationale. See [requirements](requirements.md) for product behavior and [data model](data-model.md) for relationships.
+
+## Architecture
+
+- Use TypeScript, Next.js with React, Tailwind CSS, PostgreSQL and Prisma. Use Docker Compose for local PostgreSQL. This supports learning Next.js while retaining a familiar TypeScript and React stack.
+- Start with a modular monolith. Next.js server functionality covers the initial backend. Keep business logic separate from UI where appropriate. Use Server Actions for form mutations and Route Handlers where HTTP endpoints are needed.
+- Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
+- Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. Automated checks and deployment preparation are planned for portfolio readiness.
+- Defer product AI APIs and agent frameworks. Codex is a development assistant. Job analysis and interview preparation are possible later product features.
+- Select hosting after the local MVP.
+
+## Decision 87 — Authentication library
+
+- Select Better Auth as the maintained authentication library. The reasons are TypeScript support, Next.js App Router integration, PostgreSQL support, a Prisma adapter, email/password authentication, and active development and documentation.
+- Use Prisma 7 initially under the supplied Better Auth adapter compatibility constraint. Revisit compatibility before a future Prisma major upgrade.
+- Initial scope includes email/password registration, sign-in, sign-out, sessions, email verification and password reset. Defer social login.
+- Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
+
+## Product and data decisions
+
+- Individual accounts and personal workspaces are required from the beginning. Records belong to a user directly or through their application.
+- Use UUIDs for user IDs. Display name is required. Timezone is optional with browser fallback. Store timestamps in UTC, display and enter them in the configured or browser timezone, and keep submission dates date-only.
+- Include permanent account deletion in the first public release. Delete the entire personal workspace, including archived data and independent reminders. Offer an optional export of all retained workspace data before deletion.
+- Both Table and Kanban are initial views over the same application data and logic. Default to Table and store the last view on the user profile. Include drag-and-drop and an alternative status control.
+- Require company, job title and status. Default status to Saved. Allow duplicate applications to the same company and role. Employment type and structured salary details are optional. Salary amounts require currency and period, and maximum must be at least minimum when both are present.
+- Companies are personal workspace records. Warn about matching names and allow creating a company from the application form. Block company deletion while applications or contacts reference it.
+- Contacts are reusable across applications. A contact may exist without a company and its company may differ from the application's. Warn about matching contact emails within a workspace. Delete contact links when deleting a contact, preserving applications, and explain the consequence in the confirmation UI.
+- Identify an ApplicationContact by the combined application and contact IDs. Allow one link per pair and an optional free-text relationship role.
+- Archive and restore applications. Restore before changing any application-specific records or links. Permanent application deletion removes application-specific records and links while preserving reusable contacts and companies.
+- Create an initial history entry with each application. Entries are immutable in normal use. Changing current status and creating its history entry happen in one transaction. Selecting the current status creates no entry.
+- Recording a past event does not change current status. It may have an unknown previous status; normal transitions record the previous status. Preserve existing entries. Sort by event time, recording time and entry ID, newest first. The ID provides stable ordering for exact ties without establishing chronology.
+- Keep Interview and Assessment separate. Interviews require a scheduled time and use fixed types plus Other, with optional duration and location. Location may be a place or meeting URL. Interview outcomes include Pending, Passed, Failed and Cancelled.
+- Assessments have an optional deadline and a single status such as Pending, Passed or Failed. There is no separate completion timestamp in the MVP. Neither activity changes application status automatically.
+- Use fixed interview and assessment types plus Other with an optional custom description. Exact category names are deferred until feature implementation.
+- Notes use plain text without a required title and can be edited and deleted. Default to newest-created first and allow sorting by creation or modification time.
+- Reminders may be independent or application-linked. Deadlines are optional, with date and time when set. Track completion with a timestamp and allow reopening. Show Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred. Linked reminders remain visible inside archived applications and are excluded from the default upcoming list.
+- Show unarchived, ongoing and lifetime counts separately. Ongoing includes unarchived Saved, Applied, Screening, Interview and Offer. Lifetime includes retained archived applications.
+- The dashboard period is selectable and defaults to the last 30 days. Use the date appropriate to each metric. The response-rate cohort contains submitted applications with known submission dates in the selected period, with no creation-date fallback. Applied, Screening, Interview, Offer and Rejected are evidence of submission; Withdrawn alone is insufficient. Count each cohort application once if current status or history includes Screening, Interview, Offer or Rejected, even if the response occurred later. Show No data for a zero denominator. Automated rejections may count.
+
+## Deferred details
+
+Finalize exact interview and assessment type names when implementing those features. Hosting remains a decision for after the local MVP.
+

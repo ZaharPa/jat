@@ -1,0 +1,59 @@
+# JAT requirements
+
+## Product and scope
+
+JAT is a multi-user web application for tracking a job search. The project creator is the first user. Each user has a personal workspace and may only access and manage their own data.
+
+- Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
+- Include permanent account deletion in the first public release. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
+- Create, view and edit applications. Allow multiple applications to the same company and role.
+- Provide both a searchable, filterable, sortable Table View and a Kanban Board with drag-and-drop status changes and a non-drag status control. Both use the same application data and status-change rules. Default to Table and remember the last selected view on the user profile.
+- Track interviews and assessments separately, with notes and reusable contacts linked to applications.
+- Support independent and application-related reminders. Show in-app reminders in Upcoming, Overdue, No deadline and Completed sections. Deadlines are optional and include a date and time when set. Users can complete and reopen reminders.
+- Provide a dashboard with counts by status, upcoming activities and basic statistics. The period is selectable and defaults to the last 30 days.
+- Use English initially. Offer an optional timezone setting with browser timezone as the fallback.
+
+## Applications
+
+Company, job title and status are required. Users can select an existing company or create one directly from the application form. Warn about matching company names within the workspace.
+
+Job URL, description, location, work arrangement, employment type, salary details and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
+
+Statuses are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn. New applications default to Saved; users may record an existing application at another stage. Transitions may move in any order. Interviews and assessments do not automatically change status.
+
+## Status history
+
+Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.
+
+Users may record a past event without changing the current status. The event time is distinct from the recording time. Entries are immutable in normal use and shown newest first by event time, recording time and entry ID for exact ties. An inserted past event may have an unknown previous status. Existing entries remain unchanged.
+
+## Related records and lifecycle
+
+- Notes are editable, deletable plain text without a required title. Default to newest-created first and allow sorting by creation or modification time.
+- Contacts are reusable across applications and may optionally belong to a company. Deleting a contact removes its links but preserves applications. Explain this consequence in the confirmation UI.
+- Interviews require a scheduled date and time. Duration and location are optional; location may be a physical place or meeting URL.
+- Assessments may have a deadline. Use a single status of Pending, Passed or Failed for the MVP. This does not distinguish a submitted assessment awaiting a result.
+- Interview and assessment types use fixed categories plus Other, which may have an optional description. Final category names can be chosen when implementing those features.
+
+Archiving preserves an application and its related records without changing status. Restore before modifying any application-specific records or links, including reminders and contact associations. Linked reminders remain visible within the archived application and are excluded from the default upcoming list until restored.
+
+Permanent application deletion is a separate, confirmed action. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications or contacts reference it.
+
+Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
+
+## Dashboard definitions
+
+- Unarchived counts all unarchived applications. Ongoing counts unarchived Saved, Applied, Screening, Interview and Offer applications. Lifetime counts all retained applications, including archived ones.
+- Applied, Screening, Interview, Offer and Rejected are evidence of submission. Withdrawn alone is insufficient.
+- For a selected period, the response-rate cohort contains submitted applications with a known submission date in that period. Exclude applications without `appliedOn`; do not substitute creation time.
+- The numerator counts each cohort application once if its current status or history includes Screening, Interview, Offer or Rejected. A qualifying response may occur after the selected submission period. Divide by the number of applications in the cohort. Show “No data” if the denominator is zero. Automated rejections may count as responses.
+- Use the date appropriate to each period-based metric, such as submission date, status event time, interview time or reminder deadline.
+
+## Time conventions
+
+Store timestamps in UTC. Enter and display them using the configured timezone, falling back to the browser timezone. Keep `appliedOn` date-only.
+
+## Deferred
+
+Product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the optional account-deletion export. Hosting is selected after the local MVP.
+

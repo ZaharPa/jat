@@ -1,0 +1,66 @@
+# JAT conceptual data model
+
+This is the domain model. Better Auth is the selected authentication library and Prisma 7 is the initial ORM version. Library-specific schema details remain part of the authentication task.
+
+## Relationships
+
+- User has many Applications, Companies, Contacts and Reminders.
+- Company belongs to one User and has many Applications and optionally associated Contacts.
+- Application belongs to one User and one Company. It has many StatusHistory entries, Interviews, Assessments, Notes and linked Reminders.
+- Applications and Contacts have a many-to-many relationship through ApplicationContact.
+- Reminder belongs to one User and may reference an Application.
+
+All linked workspace records must belong to the same user. Companies and contacts are personal to each workspace. Authentication and application-level authorization are separate responsibilities.
+
+## User
+
+Proposed profile fields include UUID `id`, required `name` and `email`, `preferredView` defaulting to Table, optional `timezone`, and creation and update timestamps. Changing preferences preserves workspace data.
+
+Permanent account deletion removes all retained workspace data, including archived applications and independent reminders. An optional export before deletion includes all retained workspace data.
+
+## Company
+
+Proposed fields include UUID `id` and `userId`, required `name`, optional `website`, `location` and `notes`, and creation and update timestamps. Names are trimmed. Matching names in the same workspace produce a warning. A company cannot be deleted while applications or contacts reference it.
+
+## Application
+
+Proposed fields include UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, nullable `archivedAt`, and creation and update timestamps.
+
+Status values are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn. Saved is the default. A salary amount requires currency and period, and maximum must be at least minimum when both are present. Duplicate applications are allowed.
+
+Applied, Screening, Interview, Offer and Rejected establish evidence of submission. Withdrawn alone does not. Period-based submission metrics require `appliedOn`.
+
+Archive and restore preserve status and related records. Restore before modifying application-specific records or links. Permanent deletion removes history, interviews, assessments, notes, linked reminders and contact links. Companies and reusable contacts remain.
+
+## StatusHistory
+
+Each entry belongs to an application. Proposed fields include UUID `id` and `applicationId`, nullable `previousStatus`, required `newStatus`, `changedAt` for when the event happened and `recordedAt` for when it was entered in JAT.
+
+Create an initial entry with no previous status. A current-status change updates the application and creates an entry in the same transaction. Selecting the current status creates no entry. A manually inserted past event does not change current status and may have an unknown previous status. Existing entries remain unchanged.
+
+Display newest first by `changedAt`, then `recordedAt`, then entry ID for stable ties. Archive and restore preserve history. Permanent application deletion removes it.
+
+## Contact and ApplicationContact
+
+Contact is reusable within a workspace and may reference a company. Proposed fields include UUID `id`, `userId`, optional `companyId`, required `name`, optional job title, email, phone, LinkedIn URL and notes, plus timestamps. Warn about matching contact emails within a workspace.
+
+ApplicationContact links an application and contact using their combined IDs as its identifier. Each pair can appear only once. The link has an optional free-text relationship role and a creation timestamp. Deleting an application removes links while preserving contacts. Deleting a contact removes links while preserving applications.
+
+## Interview and Assessment
+
+Interviews represent scheduled conversations and belong to an application. They require a scheduled date and time. Duration and location are optional. Location can contain a meeting URL or physical location. Interview outcomes include Pending, Passed, Failed and Cancelled.
+
+Assessments represent tests or assignments and belong to an application. Their deadline is optional. A single assessment status represents Pending, Passed or Failed. No completion timestamp is required for the MVP.
+
+Both use fixed type categories plus Other with an optional custom description. Exact category names are deferred until implementation. Neither activity automatically changes application status.
+
+## Note and Reminder
+
+Notes belong to an application. They use plain text without a required title and can be edited and deleted. Sort by creation or modification time, defaulting to newest-created first.
+
+Reminders belong to a user and optionally an application. A reminder may have a due date and time or be undated. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
+
+## Lifecycle
+
+Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Linked reminders are visible within the archived application but excluded from the default upcoming list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
+
