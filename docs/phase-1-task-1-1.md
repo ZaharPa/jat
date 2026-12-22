@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposal awaiting approval. No application initialization has been performed.
+Approved on 2026-12-22: option A, npm, `src/` and the minimal landing page. Implemented with Next.js 16.5.3 on Node.js 22.24.0. Supported Node.js versions are `^22.12 || >=24.0`, within the ranges of both Next.js 16 and Prisma 7.
 
 ## Goal
 
