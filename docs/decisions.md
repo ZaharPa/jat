@@ -8,7 +8,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Start with a modular monolith. Next.js server functionality covers the initial backend. Keep business logic separate from UI where appropriate. Use Server Actions for form mutations and Route Handlers where HTTP endpoints are needed.
 - Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
 - Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. Automated checks and deployment preparation are planned for portfolio readiness.
-- Defer product AI APIs and agent frameworks. Codex is a development assistant. Job analysis and interview preparation are possible later product features.
+- Include three product AI features before the first public release, after the dashboard: job analysis, interview preparation, and filling in an application from a pasted job description. They use data JAT already stores or the user supplies. Select the AI provider and spending limit when starting this work. Defer other AI features and agent frameworks. Codex is a development assistant.
 - Select hosting after the local MVP.
 
 ## Decision 87 — Authentication library
@@ -48,8 +48,9 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Reminders may be independent or application-linked. Deadlines are optional, with date and time when set. Track completion with a timestamp and allow reopening. Show Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred. Linked reminders remain visible inside archived applications and are excluded from the default upcoming list.
 - Show unarchived, ongoing and lifetime counts separately. Ongoing includes unarchived Saved, Applied, Screening, Interview and Offer. Lifetime includes retained archived applications.
 - The dashboard period is selectable and defaults to the last 30 days. Use the date appropriate to each metric. The response-rate cohort contains submitted applications with known submission dates in the selected period, with no creation-date fallback. Applied, Screening, Interview, Offer and Rejected are evidence of submission; Withdrawn alone is insufficient. Count each cohort application once if its current status, or the new status of any history entry not marked as a mistake, is Screening, Interview, Offer or Rejected, even if the response occurred later. Show No data for a zero denominator. Automated rejections may count.
+- AI never creates or changes a record on its own. When filling in an application from a job description, it proposes field values and the application is saved only after the user reviews and confirms them. Manual entry remains available. This keeps users in control of their data when AI misreads a description.
 
 ## Deferred details
 
-Finalize exact interview and assessment type names when implementing those features. Hosting remains a decision for after the local MVP.
+Finalize exact interview and assessment type names when implementing those features. Hosting remains a decision for after the local MVP. The AI provider, spending limit and whether AI results are stored remain open until the AI work starts.
 
