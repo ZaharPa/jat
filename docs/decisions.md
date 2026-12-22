@@ -18,6 +18,14 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Initial scope includes email/password registration, sign-in, sign-out, sessions, email verification and password reset. Defer social login.
 - Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
 
+## Email delivery for account emails
+
+- Use Resend to deliver email verification and password reset messages. The reasons are a free tier that fits a small launch, a Better Auth integration guide and standard SMTP support.
+- Send through one server-side email module using Nodemailer over SMTP. Use Mailpit in Docker Compose for local development and automated tests, and Resend in production. Switch between them with environment variables.
+- Do not await sending inside Better Auth hooks, so response times do not reveal whether an account exists. Log failures without reset or verification links. If hosting is serverless, use `waitUntil` or its equivalent so sending completes.
+- Before public release, verify a sending subdomain with SPF and DKIM, and add DMARC. Keep the API key out of the repository.
+- Revisit if volume approaches 100 emails a day or the chosen host blocks SMTP. Email notifications remain deferred.
+
 ## Product and data decisions
 
 - Individual accounts and personal workspaces are required from the beginning. Records belong to a user directly or through their application.
