@@ -21,17 +21,21 @@ Job URL, description, location, work arrangement, employment type, salary detail
 
 Statuses are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn. New applications default to Saved; users may record an existing application at another stage. Transitions may move in any order. Interviews and assessments do not automatically change status.
 
+When an application is created in or changed to Applied, Screening, Interview, Offer or Rejected and has no application date, ask for the date. Suggest today, in the user's timezone, only when an existing application changes to Applied; otherwise leave the field blank. Users can skip the question, and the status is saved either way. Never overwrite an existing date. The rule is the same in Table View and on the Kanban Board. Explain in the prompt that applications without a date are left out of the response rate.
+
 ## Status history
 
 Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.
 
-Users may record a past event without changing the current status. The event time is distinct from the recording time. Entries are immutable in normal use and shown newest first by event time, recording time and entry ID for exact ties. An inserted past event may have an unknown previous status. Existing entries remain unchanged.
+Users may record a past event without changing the current status. The event time is distinct from the recording time. Entries are immutable in normal use and shown newest first by event time, recording time and entry ID for exact ties. An inserted past event may have an unknown previous status. Existing entries keep their recorded values.
+
+Users may mark a history entry, including the initial one, as a mistake after confirming, and may remove the mark. A marked entry stays visible in the history with a clear label. It is ignored as evidence of submission and in all dashboard metrics. Marking an entry does not change the current status. If the current status is also wrong, the user changes it through the normal status control, which creates its own entry.
 
 ## Related records and lifecycle
 
 - Notes are editable, deletable plain text without a required title. Default to newest-created first and allow sorting by creation or modification time.
 - Contacts are reusable across applications and may optionally belong to a company. Deleting a contact removes its links but preserves applications. Explain this consequence in the confirmation UI.
-- Interviews require a scheduled date and time. Duration and location are optional; location may be a physical place or meeting URL.
+- Interviews require a scheduled date and time. Duration and location are optional; location may be a physical place or meeting URL. Each interview has one outcome: Pending, Passed, Failed or Cancelled. New interviews default to Pending.
 - Assessments may have a deadline. Use a single status of Pending, Passed or Failed for the MVP. This does not distinguish a submitted assessment awaiting a result.
 - Interview and assessment types use fixed categories plus Other, which may have an optional description. Final category names can be chosen when implementing those features.
 
@@ -44,9 +48,9 @@ Permanent account deletion removes the entire personal workspace, including arch
 ## Dashboard definitions
 
 - Unarchived counts all unarchived applications. Ongoing counts unarchived Saved, Applied, Screening, Interview and Offer applications. Lifetime counts all retained applications, including archived ones.
-- Applied, Screening, Interview, Offer and Rejected are evidence of submission. Withdrawn alone is insufficient.
+- Applied, Screening, Interview, Offer and Rejected are evidence of submission, either as the current status or as the new status of a history entry not marked as a mistake. Withdrawn alone is insufficient.
 - For a selected period, the response-rate cohort contains submitted applications with a known submission date in that period. Exclude applications without `appliedOn`; do not substitute creation time.
-- The numerator counts each cohort application once if its current status or history includes Screening, Interview, Offer or Rejected. A qualifying response may occur after the selected submission period. Divide by the number of applications in the cohort. Show “No data” if the denominator is zero. Automated rejections may count as responses.
+- The numerator counts each cohort application once if its current status, or the new status of any history entry not marked as a mistake, is Screening, Interview, Offer or Rejected. A qualifying response may occur after the selected submission period. Divide by the number of applications in the cohort. Show “No data” if the denominator is zero. Automated rejections may count as responses.
 - Use the date appropriate to each period-based metric, such as submission date, status event time, interview time or reminder deadline.
 
 ## Time conventions
