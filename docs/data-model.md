@@ -36,7 +36,7 @@ Archive and restore preserve status and related records. Restore before modifyin
 
 Each entry belongs to an application. Proposed fields include UUID `id` and `applicationId`, nullable `previousStatus`, required `newStatus`, `changedAt` for when the event happened and `recordedAt` for when it was entered in JAT.
 
-Create an initial entry with no previous status. A current-status change updates the application and creates an entry in the same transaction. Selecting the current status creates no entry. A manually inserted past event does not change current status and may have an unknown previous status. Existing entries remain unchanged.
+Create an initial entry with no previous status. A current-status change updates the application and creates an entry in the same transaction. Selecting the current status creates no entry. A manually inserted past event does not change current status and may have an unknown previous status. Existing entries keep their recorded values. A nullable `markedMistakeAt` records when the user marked the entry as a mistake; removing the mark clears it. Marked entries are displayed but ignored as evidence of submission and in all dashboard metrics.
 
 Display newest first by `changedAt`, then `recordedAt`, then entry ID for stable ties. Archive and restore preserve history. Permanent application deletion removes it.
 
@@ -48,7 +48,7 @@ ApplicationContact links an application and contact using their combined IDs as 
 
 ## Interview and Assessment
 
-Interviews represent scheduled conversations and belong to an application. They require a scheduled date and time. Duration and location are optional. Location can contain a meeting URL or physical location. Interview outcomes include Pending, Passed, Failed and Cancelled.
+Interviews represent scheduled conversations and belong to an application. They require a scheduled date and time. Duration and location are optional. Location can contain a meeting URL or physical location. Each interview has one outcome: Pending, Passed, Failed or Cancelled. The default is Pending.
 
 Assessments represent tests or assignments and belong to an application. Their deadline is optional. A single assessment status represents Pending, Passed or Failed. No completion timestamp is required for the MVP.
 
