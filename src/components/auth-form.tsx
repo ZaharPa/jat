@@ -39,6 +39,30 @@ export function AuthForm({ action, mode }: AuthFormProps) {
         hint={registering ? "At least 8 characters" : undefined}
       />
 
+      <div className="flex items-start gap-2">
+        <input
+          id="rememberMe"
+          name="rememberMe"
+          type="checkbox"
+          defaultChecked={state.rememberMe}
+          // Without a new key, React keeps the box's first default after an error.
+          key={String(state.rememberMe)}
+          aria-describedby="rememberMe-hint"
+          className="mt-1 size-4"
+        />
+        <div>
+          <label htmlFor="rememberMe" className="text-sm font-medium">
+            Remember me
+          </label>
+          <p
+            id="rememberMe-hint"
+            className="text-sm text-zinc-600 dark:text-zinc-400"
+          >
+            Stay signed in for 7 days after your last visit instead of 2 hours
+          </p>
+        </div>
+      </div>
+
       <p role="alert" className="text-sm text-red-700 empty:hidden dark:text-red-400">
         {state.error}
       </p>

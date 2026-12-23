@@ -52,7 +52,7 @@ Keep the three Prisma packages on version 7. See the [authentication decision](d
 
 [Better Auth](https://better-auth.com) handles passwords and sessions. It needs `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET` in `.env`. The code is in `src/lib/auth/`.
 
-- Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user and sends signed-out visitors to the sign-in page.
+- Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user, extends their session and sends signed-out visitors to the sign-in page.
 - Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
 
 ## Tests

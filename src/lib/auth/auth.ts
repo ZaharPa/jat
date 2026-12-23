@@ -1,6 +1,7 @@
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { betterAuth } from "better-auth/minimal";
 import { prisma } from "@/lib/prisma";
+import { getSessionExpiry } from "./session-lifetime";
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -22,8 +23,24 @@ export const auth = betterAuth({
     transaction: true,
   }),
   emailAndPassword: { enabled: true },
-  // Pages cannot write cookies while rendering, so the browser's cookie could
-  // not follow a session that is extended on use. Sessions last 7 days.
-  session: { disableSessionRefresh: true },
+  session: {
+    // JAT extends sessions itself, in session.ts: Better Auth never extends
+    // those without "Remember me".
+    disableSessionRefresh: true,
+    additionalFields: {
+      rememberMe: { type: "boolean", defaultValue: false, input: false },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session, context) => {
+          const rememberMe = context?.body?.rememberMe === true;
+          const expiresAt = getSessionExpiry(rememberMe, new Date());
+          return { data: { ...session, rememberMe, expiresAt } };
+        },
+      },
+    },
+  },
   advanced: { database: { generateId: "uuid" } },
 });

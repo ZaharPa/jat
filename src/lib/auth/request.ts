@@ -5,6 +5,11 @@ import { auth } from "./auth";
 
 type AuthPath = "/sign-up/email" | "/sign-in/email" | "/sign-out";
 
+// The database decides when a session ends. Pages cannot renew a cookie while
+// rendering, so the cookie has to outlast every extension. Browsers allow at
+// most 400 days.
+const SESSION_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
+
 export type AuthResult =
   | { ok: true }
   | { ok: false; status: number; code?: string };
@@ -18,9 +23,9 @@ export type AuthResult =
  */
 export async function callAuth(
   path: AuthPath,
-  body: Record<string, string> = {},
+  body: Record<string, string | boolean> = {},
 ): Promise<AuthResult> {
-  const { baseURL } = await auth.$context;
+  const { baseURL, authCookies } = await auth.$context;
   const incoming = await headers();
 
   const requestHeaders = new Headers({
@@ -49,7 +54,12 @@ export async function callAuth(
   const cookieStore = await cookies();
   const setCookie = response.headers.get("set-cookie") ?? "";
   for (const [name, cookie] of parseSetCookieHeader(setCookie)) {
-    cookieStore.set(name, cookie.value, toCookieOptions(cookie));
+    const options = toCookieOptions(cookie);
+    // Signing out sets a max age of 0 to delete the cookie.
+    if (name === authCookies.sessionToken.name && options.maxAge !== 0) {
+      options.maxAge = SESSION_COOKIE_MAX_AGE;
+    }
+    cookieStore.set(name, cookie.value, options);
   }
 
   return { ok: true };

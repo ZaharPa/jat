@@ -22,7 +22,7 @@ Permanent account deletion removes all retained workspace data, including archiv
 
 Better Auth owns these records. All have UUID IDs.
 
-- Session is one signed-in browser. It belongs to a User and stores a unique token, an expiry time, and the IP address and browser description.
+- Session is one signed-in browser. It belongs to a User and stores a unique token, an expiry time, whether the user chose “Remember me”, and the IP address and browser description.
 - Account is one way to sign in. It belongs to a User and stores the password hash. Its fields for social login stay empty while that is deferred.
 - Verification holds the short-lived tokens for email verification and password reset.
 

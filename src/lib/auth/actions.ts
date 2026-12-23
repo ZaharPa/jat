@@ -5,7 +5,12 @@ import { getRegisterError, getSignInError } from "./form-errors";
 import { callAuth } from "./request";
 
 /** What a form shows after a failed attempt. Never includes the password. */
-export type AuthFormState = { error?: string; name?: string; email?: string };
+export type AuthFormState = {
+  error?: string;
+  name?: string;
+  email?: string;
+  rememberMe?: boolean;
+};
 
 // A form can be sent with missing or non-text fields, whatever the page allows.
 function readText(formData: FormData, field: string): string {
@@ -21,10 +26,19 @@ export async function register(
   const email = readText(formData, "email").trim();
   const password = readText(formData, "password");
 
-  if (!name) return { error: "Enter your name.", name, email };
+  const rememberMe = formData.has("rememberMe");
 
-  const result = await callAuth("/sign-up/email", { name, email, password });
-  if (!result.ok) return { error: getRegisterError(result), name, email };
+  if (!name) return { error: "Enter your name.", name, email, rememberMe };
+
+  const result = await callAuth("/sign-up/email", {
+    name,
+    email,
+    password,
+    rememberMe,
+  });
+  if (!result.ok) {
+    return { error: getRegisterError(result), name, email, rememberMe };
+  }
 
   redirect("/workspace");
 }
@@ -35,9 +49,14 @@ export async function signIn(
 ): Promise<AuthFormState> {
   const email = readText(formData, "email").trim();
   const password = readText(formData, "password");
+  const rememberMe = formData.has("rememberMe");
 
-  const result = await callAuth("/sign-in/email", { email, password });
-  if (!result.ok) return { error: getSignInError(result), email };
+  const result = await callAuth("/sign-in/email", {
+    email,
+    password,
+    rememberMe,
+  });
+  if (!result.ok) return { error: getSignInError(result), email, rememberMe };
 
   redirect("/workspace");
 }

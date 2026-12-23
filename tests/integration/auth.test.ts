@@ -71,6 +71,20 @@ describe("registering", () => {
     expect(await prisma.user.count()).toBe(0);
   });
 
+  it.each([
+    [true, 7 * 24],
+    [false, 2],
+  ])("sets the session's length (Remember me: %s)", async (rememberMe, hours) => {
+    const before = Date.now();
+    await register({ ...ada, rememberMe });
+
+    const [session] = await prisma.session.findMany();
+    expect(session.rememberMe).toBe(rememberMe);
+    const length = session.expiresAt.getTime() - before;
+    expect(length).toBeGreaterThanOrEqual(hours * 3_600_000);
+    expect(length).toBeLessThan(hours * 3_600_000 + 60_000);
+  });
+
   it("does not let the request mark its own email as verified", async () => {
     await register({ ...ada, emailVerified: true });
 
