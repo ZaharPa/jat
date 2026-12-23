@@ -7,4 +7,5 @@ test("shows the welcome page", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Welcome to JAT" }),
   ).toBeVisible();
+  expect("broken on purpose").toBe("working");
 });
