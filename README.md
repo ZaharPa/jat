@@ -56,6 +56,17 @@ Keep the three Prisma packages on version 7. See the [authentication decision](d
 - Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
 - New accounts must confirm their email before signing in. Accounts created before this was added get a link at their next sign-in.
 
+## Workspace data
+
+Each user may only reach their own records. `src/lib/companies/companies.ts` shows the pattern that every other record type follows:
+
+- Each function takes the user's ID first and uses it in every query. Pass the ID from `requireUser()`, never one from a form or URL.
+- Another user's record looks the same as one that does not exist, so nobody can find out whether an ID is in use.
+- Functions list the fields they save, so extra input cannot change a record's owner.
+- Tests in `tests/integration/` use two users to show that neither can list, read, change or delete the other's records.
+
+ESLint stops pages and components from importing the Prisma client directly.
+
 ## Dates and times
 
 Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date-time.tsx`, which uses the signed-in user's `timezone`, or the browser's if it is not set. Show dates without a time, such as a submission date, with `formatDateOnly()` from `src/lib/time/format.ts`, which never converts them.

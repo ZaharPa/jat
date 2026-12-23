@@ -30,7 +30,7 @@ Deleting a user deletes their sessions and accounts.
 
 ## Company
 
-Proposed fields include UUID `id` and `userId`, required `name`, optional `website`, `location` and `notes`, and creation and update timestamps. Names are trimmed. Matching names in the same workspace produce a warning. A company cannot be deleted while applications or contacts reference it.
+Fields are UUID `id` and `userId`, required `name`, optional `website`, `location` and `notes`, and creation and update timestamps. Deleting a user deletes their companies. Names are trimmed. Matching names in the same workspace produce a warning. A company cannot be deleted while applications or contacts reference it.
 
 ## Application
 
