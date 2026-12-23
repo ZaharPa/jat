@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: only the project foundation and a welcome page exist so far.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, sign in and sign out, but there is nothing to track yet.
 
 ## Run it locally
 
@@ -10,10 +10,13 @@ You need Node.js 22.12 or later in the 22 line, or 24 and later. `.nvmrc` select
 cp .env.example .env
 docker compose up -d --wait
 npm ci
+npm run db:migrate
 npm run dev
 ```
 
-Then open <http://localhost:3000>. The second command starts the [local database](#local-database). `.env` holds your local settings and is not committed.
+Then open <http://localhost:3000>. The second command starts the [local database](#local-database) and the fourth creates its tables. `.env` holds your local settings and is not committed.
+
+After pulling changes, run `npm ci` and `npm run db:migrate` again, and copy any new lines from `.env.example` to `.env`.
 
 ## Local database
 
@@ -37,13 +40,20 @@ If port 5432 is already in use, set `POSTGRES_PORT=5433` in `.env`, change the p
 
 ### Schema and migrations
 
-The app uses [Prisma 7](https://www.prisma.io/docs/orm/v7). The schema is in `prisma/schema.prisma` and has no tables yet. Server code imports the shared client from `src/lib/prisma.ts`.
+The app uses [Prisma 7](https://www.prisma.io/docs/orm/v7). The schema is in `prisma/schema.prisma`. Server code imports the shared client from `src/lib/prisma.ts`.
 
 After changing the schema, run `npm run db:migrate -- --name what_changed`. It creates a migration in `prisma/migrations`, applies it to the database in `DATABASE_URL` and regenerates the client. Commit the migration with the schema change.
 
 The generated client in `src/generated/` is not committed. `npm ci` creates it. Run `npm run db:generate` if it is missing or out of date, for example after switching branches.
 
 Keep the three Prisma packages on version 7. See the [authentication decision](docs/decisions.md#decision-87--authentication-library).
+
+## Accounts
+
+[Better Auth](https://better-auth.com) handles passwords and sessions. It needs `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET` in `.env`. The code is in `src/lib/auth/`.
+
+- Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user and sends signed-out visitors to the sign-in page.
+- Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
 
 ## Tests
 
@@ -73,7 +83,7 @@ GitHub Actions runs the type check, ESLint and all tests on every pull request, 
 | `npm run lint` | Run ESLint |
 | `npm test` | Run unit and database tests |
 | `npm run test:e2e` | Run browser tests |
-| `npm run db:migrate` | Create and apply a migration after a schema change |
+| `npm run db:migrate` | Apply new migrations, and create one after a schema change |
 | `npm run db:generate` | Regenerate the Prisma client |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
