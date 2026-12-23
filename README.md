@@ -60,6 +60,10 @@ Run `npx playwright install chromium` once before the first browser test, and ag
 
 Tests may delete data, so they refuse to run against anything except a local database named `jat_test`. Database and browser tests apply pending migrations to it first. Browser tests build the app and serve it on port 3100, so they can run next to `npm run dev`.
 
+### Checks on pull requests
+
+GitHub Actions runs the type check, ESLint and all tests on every pull request, using `.github/workflows/checks.yml`. If a browser test fails, the run's page has a trace to download. Open it with `npx playwright show-trace`.
+
 ## Commands
 
 | Command | What it does |

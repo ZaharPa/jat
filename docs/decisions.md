@@ -7,7 +7,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Use TypeScript, Next.js with React, Tailwind CSS, PostgreSQL and Prisma. Use Docker Compose for local PostgreSQL 18, with separate development and test databases in one container. This supports learning Next.js while retaining a familiar TypeScript and React stack.
 - Start with a modular monolith. Next.js server functionality covers the initial backend. Keep business logic separate from UI where appropriate. Use Server Actions for form mutations and Route Handlers where HTTP endpoints are needed.
 - Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
-- Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. Automated checks and deployment preparation are planned for portfolio readiness.
+- Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. GitHub Actions runs all of them on every pull request. Deployment preparation is planned for portfolio readiness.
 - Include three product AI features before the first public release, after the dashboard: job analysis, interview preparation, and filling in an application from a pasted job description. They use data JAT already stores or the user supplies. Select the AI provider and spending limit when starting this work. Defer other AI features and agent frameworks. Codex is a development assistant.
 - Select hosting after the local MVP.
 
