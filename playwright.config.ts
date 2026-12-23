@@ -12,7 +12,7 @@ export default defineConfig({
   webServer: {
     // Test the production build, with the test database's tables up to date.
     command: `npx prisma migrate deploy && npm run build && npm start -- --port ${port}`,
-    env: { DATABASE_URL: getTestDatabaseUrl() },
+    env: { DATABASE_URL: getTestDatabaseUrl(), BETTER_AUTH_URL: baseURL },
     url: baseURL,
     reuseExistingServer: false,
     timeout: 180_000,

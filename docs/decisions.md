@@ -16,6 +16,8 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Select Better Auth as the maintained authentication library. The reasons are TypeScript support, Next.js App Router integration, PostgreSQL support, a Prisma adapter, email/password authentication, and active development and documentation.
 - Use Prisma 7 initially under the supplied Better Auth adapter compatibility constraint. Revisit compatibility before a future Prisma major upgrade.
 - Initial scope includes email/password registration, sign-in, sign-out, sessions, email verification and password reset. Defer social login.
+- Registering signs the user in. Registration and sign-in offer “Remember me”, off by default. A session ends 7 days after JAT was last used with it and 2 hours after without it, or at sign-out. Loading a page or saving something counts as use; an open, idle page does not. Closing the browser does not end a session. The database decides when a session ends, not the cookie.
+- Forms use Server Actions that pass through Better Auth's request handler, so its sign-in rate limits apply. Before public release, check that the chosen host passes on the visitor's real IP address, which the limits depend on.
 - Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
 
 ## Email delivery for account emails

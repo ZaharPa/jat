@@ -1,6 +1,6 @@
 # JAT conceptual data model
 
-This is the domain model. Better Auth is the selected authentication library and Prisma 7 is the initial ORM version. Library-specific schema details remain part of the authentication task.
+This is the domain model. Better Auth is the selected authentication library and Prisma 7 is the initial ORM version. The tables Better Auth needs are described under [Session, Account and Verification](#session-account-and-verification).
 
 ## Relationships
 
@@ -14,9 +14,19 @@ All linked workspace records must belong to the same user. Companies and contact
 
 ## User
 
-Proposed profile fields include UUID `id`, required `name` and `email`, `preferredView` defaulting to Table, optional `timezone`, and creation and update timestamps. Changing preferences preserves workspace data.
+Fields are UUID `id`, required `name` and unique `email`, `preferredView` defaulting to Table, optional `timezone`, and creation and update timestamps. Better Auth also requires `emailVerified` and an optional `image`, which JAT does not use. Emails are stored in lower case. Changing preferences preserves workspace data.
 
 Permanent account deletion removes all retained workspace data, including archived applications and independent reminders. An optional export before deletion includes all retained workspace data.
+
+## Session, Account and Verification
+
+Better Auth owns these records. All have UUID IDs.
+
+- Session is one signed-in browser. It belongs to a User and stores a unique token, an expiry time, whether the user chose “Remember me”, and the IP address and browser description.
+- Account is one way to sign in. It belongs to a User and stores the password hash. Its fields for social login stay empty while that is deferred.
+- Verification holds the short-lived tokens for email verification and password reset.
+
+Deleting a user deletes their sessions and accounts.
 
 ## Company
 
