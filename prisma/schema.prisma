@@ -29,6 +29,7 @@ model User {
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   sessions      Session[]
   accounts      Account[]
+  companies     Company[]
 }
 
 model Session {
@@ -77,4 +78,21 @@ model Verification {
   updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([identifier])
+}
+
+// Workspace records. Each belongs to one user, and src/lib only reads or changes
+// them together with that user's ID. See "Workspace data" in README.md.
+
+model Company {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  website   String?
+  location  String?
+  notes     String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
 }
