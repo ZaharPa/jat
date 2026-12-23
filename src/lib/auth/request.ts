@@ -3,7 +3,12 @@ import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies, headers } from "next/headers";
 import { auth } from "./auth";
 
-type AuthPath = "/sign-up/email" | "/sign-in/email" | "/sign-out";
+type AuthPath =
+  | "/sign-up/email"
+  | "/sign-in/email"
+  | "/sign-out"
+  | "/request-password-reset"
+  | "/reset-password";
 
 // The database decides when a session ends. Pages cannot renew a cookie while
 // rendering, so the cookie has to outlast every extension. Browsers allow at

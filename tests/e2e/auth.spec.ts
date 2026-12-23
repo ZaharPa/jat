@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test as base, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { getLink, waitForEmail } from "../support/mailpit";
 import { getTestDatabaseUrl } from "../support/test-database";
 
 // Sign-in attempts are limited per IP address, so each test gets its own.
@@ -25,26 +26,44 @@ const newEmail = () => `${randomUUID()}@example.com`;
 // Next.js adds its own empty alert to every page.
 const errorMessage = (page: Page) => page.locator("form").getByRole("alert");
 
-async function register(page: Page, email: string, rememberMe = false) {
+async function register(page: Page, email: string) {
   await page.goto("/register");
   await page.getByLabel("Name").fill("Ada");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  if (rememberMe) await page.getByLabel("Remember me").check();
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/check-email");
 }
 
-async function signIn(page: Page, email: string, withPassword: string) {
+async function signIn(
+  page: Page,
+  email: string,
+  withPassword: string,
+  rememberMe = false,
+) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(withPassword);
+  if (rememberMe) await page.getByLabel("Remember me").check();
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-test("registers, signs out and signs in again", async ({ page }) => {
+/** Registers, opens the link in the email and signs in. */
+async function createAccount(page: Page, email: string, rememberMe = false) {
+  await register(page, email);
+  await page.goto(getLink(await waitForEmail(email)));
+  await expect(
+    page.getByRole("heading", { name: "Email confirmed" }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await signIn(page, email, password, rememberMe);
+  await expect(page).toHaveURL("/workspace");
+}
+
+test("registers, confirms the email, signs out and signs in again", async ({ page }) => {
   const email = newEmail();
 
-  await register(page, email);
-  await expect(page).toHaveURL("/workspace");
+  await createAccount(page, email);
   await expect(page.getByText(`Signed in as Ada (${email})`)).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -61,8 +80,7 @@ test("registers, signs out and signs in again", async ({ page }) => {
 });
 
 test("ends the session itself on sign-out", async ({ page, context }) => {
-  await register(page, newEmail());
-  await expect(page).toHaveURL("/workspace");
+  await createAccount(page, newEmail());
   const signedInCookies = await context.cookies();
 
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -103,8 +121,7 @@ for (const { rememberMe, minutes } of [
     context,
   }) => {
     const email = newEmail();
-    await register(page, email, rememberMe);
-    await expect(page).toHaveURL("/workspace");
+    await createAccount(page, email, rememberMe);
 
     // Extending changes only the database, so the cookie must last far longer.
     const cookies = await context.cookies();
@@ -129,8 +146,7 @@ test("gives the same message for a wrong password and an unknown email", async (
 }) => {
   const email = newEmail();
   await register(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/sign-in");
+  await page.goto("/sign-in");
 
   const message = "The email or password is incorrect.";
   await page.getByLabel("Remember me").check();
@@ -151,14 +167,82 @@ test("sends signed-out visitors from the workspace to sign-in", async ({
   await expect(page).toHaveURL("/sign-in");
 });
 
-test("refuses a second account with the same email", async ({ page }) => {
+test("registering does not reveal that an email has an account", async ({
+  page,
+}) => {
   const email = newEmail();
   await register(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/sign-in");
-
+  // Expects the same page as the first time. Only the email differs.
   await register(page, email);
-  await expect(errorMessage(page)).toContainText("already exists");
+
+  expect(await waitForEmail(email, 2)).toContain("already has one");
+});
+
+test("asks for a confirmed email before the first sign-in", async ({ page }) => {
+  const email = newEmail();
+  await register(page, email);
+
+  await page.goto("/sign-in");
+  await signIn(page, email, password);
+  await expect(errorMessage(page)).toContainText("Confirm your email");
+
+  await page.goto(getLink(await waitForEmail(email, 2)));
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await signIn(page, email, password);
+  await expect(page).toHaveURL("/workspace");
+});
+
+test("explains a confirmation link that does not work", async ({ page }) => {
+  await page.goto(
+    "/api/auth/verify-email?token=wrong&callbackURL=%2Femail-confirmed",
+  );
+  await expect(
+    page.getByRole("heading", { name: "This link does not work" }),
+  ).toBeVisible();
+});
+
+test("sets a new password from an emailed link", async ({ page }) => {
+  const email = newEmail();
+  const newPassword = "a different password";
+  await createAccount(page, email);
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send link" }).click();
+  await expect(page.locator("form").getByRole("status")).toContainText(
+    `If ${email} has a JAT account`,
+  );
+
+  const link = getLink(await waitForEmail(email, 2));
+  await page.goto(link);
+  await page.getByLabel("New password").fill(newPassword);
+  await page.getByRole("button", { name: "Set password" }).click();
+  await expect(page).toHaveURL("/password-changed");
+
+  // The browser was signed in before, and no longer is.
+  await page.goto("/workspace");
+  await expect(page).toHaveURL("/sign-in");
+  await signIn(page, email, password);
+  await expect(errorMessage(page)).toContainText("incorrect");
+  await signIn(page, email, newPassword);
+  await expect(page).toHaveURL("/workspace");
+
+  await page.goto(link);
+  await page.getByLabel("New password").fill("yet another password");
+  await page.getByRole("button", { name: "Set password" }).click();
+  await expect(errorMessage(page)).toContainText("already used");
+});
+
+test("gives the same answer to a reset request for an unknown email", async ({
+  page,
+}) => {
+  const email = newEmail();
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send link" }).click();
+  await expect(page.locator("form").getByRole("status")).toContainText(
+    `If ${email} has a JAT account`,
+  );
 });
 
 test("slows down repeated sign-in attempts", async ({ page }) => {

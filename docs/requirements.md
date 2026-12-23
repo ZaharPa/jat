@@ -5,6 +5,7 @@
 JAT is a multi-user web application for tracking a job search. The project creator is the first user. Each user has a personal workspace and may only access and manage their own data.
 
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
+- Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
 - Include permanent account deletion in the first public release. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
 - Create, view and edit applications. Allow multiple applications to the same company and role.
 - Provide both a searchable, filterable, sortable Table View and a Kanban Board with drag-and-drop status changes and a non-drag status control. Both use the same application data and status-change rules. Default to Table and remember the last selected view on the user profile.
