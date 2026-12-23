@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { TEST_EMAIL_SETTINGS } from "./tests/support/mailpit";
 import { getTestDatabaseUrl } from "./tests/support/test-database";
 
 // Not 3000, so tests never use a development server that is already running.
@@ -12,7 +13,11 @@ export default defineConfig({
   webServer: {
     // Test the production build, with the test database's tables up to date.
     command: `npx prisma migrate deploy && npm run build && npm start -- --port ${port}`,
-    env: { DATABASE_URL: getTestDatabaseUrl(), BETTER_AUTH_URL: baseURL },
+    env: {
+      DATABASE_URL: getTestDatabaseUrl(),
+      BETTER_AUTH_URL: baseURL,
+      ...TEST_EMAIL_SETTINGS,
+    },
     url: baseURL,
     reuseExistingServer: false,
     timeout: 180_000,

@@ -1,12 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getRegisterError, getSignInError } from "./form-errors";
+import { getAccountError, getSignInError } from "./form-errors";
 import { callAuth } from "./request";
 
-/** What a form shows after a failed attempt. Never includes the password. */
+/** What a form shows after an attempt. Never includes the password. */
 export type AuthFormState = {
   error?: string;
+  message?: string;
   name?: string;
   email?: string;
   rememberMe?: boolean;
@@ -26,21 +27,13 @@ export async function register(
   const email = readText(formData, "email").trim();
   const password = readText(formData, "password");
 
-  const rememberMe = formData.has("rememberMe");
+  if (!name) return { error: "Enter your name.", name, email };
 
-  if (!name) return { error: "Enter your name.", name, email, rememberMe };
+  const result = await callAuth("/sign-up/email", { name, email, password });
+  if (!result.ok) return { error: getAccountError(result), name, email };
 
-  const result = await callAuth("/sign-up/email", {
-    name,
-    email,
-    password,
-    rememberMe,
-  });
-  if (!result.ok) {
-    return { error: getRegisterError(result), name, email, rememberMe };
-  }
-
-  redirect("/workspace");
+  // The same page whether or not the email already had an account.
+  redirect("/check-email");
 }
 
 export async function signIn(
@@ -59,6 +52,34 @@ export async function signIn(
   if (!result.ok) return { error: getSignInError(result), email, rememberMe };
 
   redirect("/workspace");
+}
+
+export async function requestPasswordReset(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = readText(formData, "email").trim();
+
+  const result = await callAuth("/request-password-reset", { email });
+  if (!result.ok) return { error: getAccountError(result), email };
+
+  return {
+    message: `If ${email} has a JAT account, we have sent it a link to set a new password.`,
+    email,
+  };
+}
+
+export async function resetPassword(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const result = await callAuth("/reset-password", {
+    token: readText(formData, "token"),
+    newPassword: readText(formData, "password"),
+  });
+  if (!result.ok) return { error: getAccountError(result) };
+
+  redirect("/password-changed");
 }
 
 export async function signOut(): Promise<void> {

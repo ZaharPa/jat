@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, sign in and sign out, but there is nothing to track yet.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in and reset their password, but there is nothing to track yet.
 
 ## Run it locally
 
@@ -14,9 +14,9 @@ npm run db:migrate
 npm run dev
 ```
 
-Then open <http://localhost:3000>. The second command starts the [local database](#local-database) and the fourth creates its tables. `.env` holds your local settings and is not committed.
+Then open <http://localhost:3000>. The second command starts the [local database](#local-database) and [test inbox](#email), and the fourth creates its tables. `.env` holds your local settings and is not committed.
 
-After pulling changes, run `npm ci` and `npm run db:migrate` again, and copy any new lines from `.env.example` to `.env`.
+After pulling changes, run `docker compose up -d --wait`, `npm ci` and `npm run db:migrate` again, and copy any new lines from `.env.example` to `.env`.
 
 ## Local database
 
@@ -54,10 +54,17 @@ Keep the three Prisma packages on version 7. See the [authentication decision](d
 
 - Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user, extends their session and sends signed-out visitors to the sign-in page.
 - Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
+- New accounts must confirm their email before signing in. Accounts created before this was added get a link at their next sign-in.
+
+## Email
+
+Locally, [Mailpit](https://mailpit.axllent.org) catches every email instead of delivering it. It starts with the database. Read the emails at <http://localhost:8025>. They are lost when the container is removed.
+
+`SMTP_URL` and `EMAIL_FROM` in `.env` set the mail server and the sender. The emails are written in `src/lib/auth/emails.ts` and sent by `src/lib/email/send-email.ts`. If sending fails, the page looks the same, so check the server's log.
 
 ## Tests
 
-Unit and database tests use [Vitest](https://vitest.dev). Browser tests use [Playwright](https://playwright.dev). Start the [local database](#local-database) first, and check that `.env` has the `TEST_DATABASE_URL` line from `.env.example`.
+Unit and database tests use [Vitest](https://vitest.dev). Browser tests use [Playwright](https://playwright.dev). Start the [local database and test inbox](#run-it-locally) first, and check that `.env` has the `TEST_DATABASE_URL` line from `.env.example`.
 
 | Command | What it runs | Where the tests are |
 |---|---|---|

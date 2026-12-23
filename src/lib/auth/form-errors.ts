@@ -1,10 +1,11 @@
 type AuthFailure = { status: number; code?: string };
 
 const TOO_MANY_ATTEMPTS =
-  "Too many attempts. Wait a few seconds and try again.";
+  "Too many attempts. Wait a minute and try again.";
 const UNEXPECTED = "Something went wrong. Please try again.";
 
-export function getRegisterError({ status, code }: AuthFailure): string {
+/** Explains a failed registration, reset request or password reset. */
+export function getAccountError({ status, code }: AuthFailure): string {
   if (status === 429) return TOO_MANY_ATTEMPTS;
 
   switch (code) {
@@ -14,16 +15,22 @@ export function getRegisterError({ status, code }: AuthFailure): string {
       return "Use a password of at least 8 characters.";
     case "PASSWORD_TOO_LONG":
       return "Use a password of at most 128 characters.";
-    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-      return "An account with this email already exists. Sign in instead.";
+    case "INVALID_TOKEN":
+      return "This link has expired or was already used. Request a new one.";
     default:
       return UNEXPECTED;
   }
 }
 
-/** Never reveals whether the email or the password was wrong. */
-export function getSignInError({ status }: AuthFailure): string {
+/**
+ * Never reveals whether the email or the password was wrong. Better Auth says
+ * that an email is unconfirmed only after the right password.
+ */
+export function getSignInError({ status, code }: AuthFailure): string {
   if (status === 429) return TOO_MANY_ATTEMPTS;
   if (status >= 500) return UNEXPECTED;
+  if (code === "EMAIL_NOT_VERIFIED") {
+    return "Confirm your email address first. We have sent you a new link.";
+  }
   return "The email or password is incorrect.";
 }

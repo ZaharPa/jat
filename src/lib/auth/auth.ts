@@ -1,6 +1,12 @@
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { betterAuth } from "better-auth/minimal";
+import { sendEmail } from "@/lib/email/send-email";
 import { prisma } from "@/lib/prisma";
+import {
+  accountExistsEmail,
+  confirmAddressEmail,
+  resetPasswordEmail,
+} from "./emails";
 import { getSessionExpiry } from "./session-lifetime";
 
 const baseURL = process.env.BETTER_AUTH_URL;
@@ -14,6 +20,9 @@ if (!baseURL || !secret) {
   );
 }
 
+/** How long links in emails work, in seconds. The emails say 1 hour. */
+const LINK_LIFETIME = 60 * 60;
+
 export const auth = betterAuth({
   baseURL,
   secret,
@@ -22,7 +31,44 @@ export const auth = betterAuth({
     // Registration writes a user and a sign-in account: save both or neither.
     transaction: true,
   }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: {
+    enabled: true,
+    // Also makes registering answer the same way for new and existing emails.
+    requireEmailVerification: true,
+    onExistingUserSignUp: async ({ user }) =>
+      sendEmail(user.email, accountExistsEmail(baseURL)),
+    // Links straight to the page: Better Auth's own link would redirect there.
+    sendResetPassword: async ({ user, token }) =>
+      sendEmail(user.email, resetPasswordEmail(baseURL, token)),
+    resetPasswordTokenExpiresIn: LINK_LIFETIME,
+    revokeSessionsOnPasswordReset: true,
+    onPasswordReset: async ({ user }) => {
+      await prisma.$transaction([
+        // The link proved that the address is theirs.
+        prisma.user.update({
+          where: { id: user.id },
+          data: { emailVerified: true },
+        }),
+        // Better Auth ends only the link that was used, not older ones.
+        prisma.verification.deleteMany({ where: { value: user.id } }),
+      ]);
+    },
+  },
+  emailVerification: {
+    sendVerificationEmail: async ({ user, token }) =>
+      sendEmail(user.email, confirmAddressEmail(baseURL, token)),
+    sendOnSignUp: true,
+    // Only after the right password.
+    sendOnSignIn: true,
+    expiresIn: LINK_LIFETIME,
+  },
+  // A copy of the database must not contain working reset links.
+  verification: { storeIdentifier: "hashed" },
+  rateLimit: {
+    // Registering sends an email, so limit it like Better Auth's other
+    // endpoints that do.
+    customRules: { "/sign-up/email": { window: 60, max: 3 } },
+  },
   session: {
     // JAT extends sessions itself, in session.ts: Better Auth never extends
     // those without "Remember me".
@@ -42,5 +88,10 @@ export const auth = betterAuth({
       },
     },
   },
-  advanced: { database: { generateId: "uuid" } },
+  advanced: {
+    database: { generateId: "uuid" },
+    // Answer without waiting for the email: the wait would reveal whether an
+    // account exists. A serverless host needs its waitUntil here.
+    backgroundTasks: { handler: () => {} },
+  },
 });

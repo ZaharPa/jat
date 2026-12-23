@@ -67,7 +67,7 @@ model Account {
   @@index([userId])
 }
 
-/// Short-lived tokens for email verification and password reset.
+/// Short-lived password reset tokens, hashed.
 model Verification {
   id         String   @id @default(uuid()) @db.Uuid
   identifier String
