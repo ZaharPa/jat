@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in and reset their password, but there is nothing to track yet.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password and choose a timezone, but there is nothing to track yet.
 
 ## Run it locally
 
@@ -55,6 +55,12 @@ Keep the three Prisma packages on version 7. See the [authentication decision](d
 - Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user, extends their session and sends signed-out visitors to the sign-in page.
 - Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
 - New accounts must confirm their email before signing in. Accounts created before this was added get a link at their next sign-in.
+
+## Dates and times
+
+Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date-time.tsx`, which uses the signed-in user's `timezone`, or the browser's if it is not set. Show dates without a time, such as a submission date, with `formatDateOnly()` from `src/lib/time/format.ts`, which never converts them.
+
+Pages for signed-in users go in `src/app/(signed-in)/`, which gives them the header and navigation. The links are in `src/components/main-nav.tsx`.
 
 ## Email
 
