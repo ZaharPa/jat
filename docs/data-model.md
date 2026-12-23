@@ -14,7 +14,7 @@ All linked workspace records must belong to the same user. Companies and contact
 
 ## User
 
-Fields are UUID `id`, required `name` and unique `email`, `preferredView` defaulting to Table, optional `timezone`, and creation and update timestamps. Better Auth also requires `emailVerified` and an optional `image`, which JAT does not use. Emails are stored in lower case. Changing preferences preserves workspace data.
+Fields are UUID `id`, required `name` and unique `email`, `preferredView` defaulting to Table, optional `timezone` (an IANA name such as `Europe/Kyiv`; empty means the browser’s timezone), and creation and update timestamps. Better Auth also requires `emailVerified` and an optional `image`, which JAT does not use. Emails are stored in lower case. Changing preferences preserves workspace data.
 
 Permanent account deletion removes all retained workspace data, including archived applications and independent reminders. An optional export before deletion includes all retained workspace data.
 

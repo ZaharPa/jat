@@ -31,6 +31,13 @@ export const auth = betterAuth({
     // Registration writes a user and a sign-in account: save both or neither.
     transaction: true,
   }),
+  user: {
+    // JAT's own field, returned with the signed-in user. Only JAT's settings
+    // page changes it.
+    additionalFields: {
+      timezone: { type: "string", required: false, input: false },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     // Also makes registering answer the same way for new and existing emails.

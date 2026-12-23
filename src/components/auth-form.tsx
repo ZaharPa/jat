@@ -6,8 +6,8 @@ import {
   requestPasswordReset,
   resetPassword,
   signIn,
-  type AuthFormState,
 } from "@/lib/auth/actions";
+import { FormEnd } from "./form-end";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(register, {});
@@ -115,34 +115,6 @@ function NewPasswordField({ label }: { label: string }) {
       maxLength={128}
       hint="At least 8 characters"
     />
-  );
-}
-
-type FormEndProps = {
-  state: AuthFormState;
-  pending: boolean;
-  submitLabel: string;
-};
-
-/** The result of the last attempt and the submit button. */
-function FormEnd({ state, pending, submitLabel }: FormEndProps) {
-  return (
-    <>
-      <p role="alert" className="text-sm text-red-700 empty:hidden dark:text-red-400">
-        {state.error}
-      </p>
-      <p role="status" className="text-sm break-words empty:hidden">
-        {state.message}
-      </p>
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
-      >
-        {submitLabel}
-      </button>
-    </>
   );
 }
 
