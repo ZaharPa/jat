@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* Browser controls, such as the date picker's icon, follow the theme too. */
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
 }

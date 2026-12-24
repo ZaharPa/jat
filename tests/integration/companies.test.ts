@@ -52,7 +52,7 @@ describe("a user's own companies", () => {
       notes: "Ada's",
     });
 
-    expect(await deleteCompany(adaId, adasCompany.id)).toBe(true);
+    expect(await deleteCompany(adaId, adasCompany.id)).toBe("deleted");
     expect(await listCompanies(adaId)).toEqual([]);
     expect(await listCompanies(graceId)).toEqual([gracesCompany]);
   });
@@ -93,7 +93,7 @@ describe.each([
   it("cannot delete it", async () => {
     const { userId, other } = getCase();
 
-    expect(await deleteCompany(userId, other.id)).toBe(false);
+    expect(await deleteCompany(userId, other.id)).toBe("not-found");
     expect(await findStored(other.id)).toEqual(other);
   });
 
@@ -103,7 +103,7 @@ describe.each([
 
     expect(await getCompany(userId, id)).toBeNull();
     expect(await updateCompany(userId, id, { name: "Mine" })).toBe(false);
-    expect(await deleteCompany(userId, id)).toBe(false);
+    expect(await deleteCompany(userId, id)).toBe("not-found");
   });
 });
 
@@ -154,5 +154,5 @@ describe("findMatchingCompany", () => {
 it("treats an ID that is not a UUID as one that does not exist", async () => {
   expect(await getCompany(adaId, "wrong")).toBeNull();
   expect(await updateCompany(adaId, "wrong", { name: "New" })).toBe(false);
-  expect(await deleteCompany(adaId, "wrong")).toBe(false);
+  expect(await deleteCompany(adaId, "wrong")).toBe("not-found");
 });

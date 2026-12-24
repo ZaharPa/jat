@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/workspace", label: "Workspace" },
+  { href: "/applications", label: "Applications" },
   { href: "/companies", label: "Companies" },
   { href: "/settings", label: "Settings" },
 ] as const;
@@ -13,7 +14,11 @@ export function MainNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main" className="flex gap-4">
+    <nav
+      aria-label="Main"
+      // On phones, the links get their own row below the name and Sign out.
+      className="flex flex-wrap gap-x-4 max-sm:order-last max-sm:w-full"
+    >
       {LINKS.map(({ href, label }) => (
         <Link
           key={href}
