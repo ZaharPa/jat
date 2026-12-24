@@ -1,9 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { ApplicationInput } from "@/lib/applications/application-input";
+import type {
+  ApplicationDetails,
+  ApplicationInput,
+} from "@/lib/applications/application-input";
 import {
   createApplication,
+  getApplication,
   listApplications,
+  updateApplication,
 } from "@/lib/applications/applications";
 import {
   countCompanyApplications,
@@ -134,6 +139,113 @@ describe("createApplication", () => {
     const created = await createApplication(adaId, sneaky);
     expect(created).toMatchObject({ userId: adaId, companyId: adasCompanyId });
     expect(created!.id).not.toBe(id);
+  });
+});
+
+describe("updateApplication", () => {
+  const details = (
+    values: Partial<ApplicationDetails> = {},
+  ): ApplicationDetails => ({
+    company: { id: adasCompanyId },
+    jobTitle: "Developer",
+    ...values,
+  });
+  let id: string;
+
+  beforeEach(async () => {
+    const created = await createApplication(
+      adaId,
+      input({ status: "INTERVIEW", location: "Kyiv", salaryMin: "1" }),
+    );
+    id = created!.id;
+  });
+
+  it("adds, changes and clears fields, and leaves the status alone", async () => {
+    const before = await findStored(id);
+    const fields = {
+      jobTitle: "Senior developer",
+      jobUrl: "https://acme.com/jobs/1",
+      jobDescription: "Write code",
+      location: null,
+      workArrangement: "REMOTE",
+      employmentType: "CONTRACT",
+      salaryMin: null,
+      salaryCurrency: "EUR",
+      salaryPeriod: "YEAR",
+      appliedOn: new Date("2026-12-20"),
+    } as const;
+    const result = await updateApplication(
+      adaId,
+      id,
+      details({ ...fields, salaryMax: "2000.5" }),
+    );
+
+    expect(result).toBe("updated");
+    const after = await getApplication(adaId, id);
+    expect(after).toMatchObject({
+      ...fields,
+      status: "INTERVIEW",
+      company: { name: "Acme" },
+    });
+    expect(after!.salaryMax?.toString()).toBe("2000.5");
+    expect((await findStored(id)).statusHistory).toEqual(before.statusHistory);
+  });
+
+  it("moves the application to a new company", async () => {
+    const company = { newName: "Initech" };
+
+    expect(await updateApplication(adaId, id, details({ company }))).toBe(
+      "updated",
+    );
+    expect(await getApplication(adaId, id)).toMatchObject({
+      company: { name: "Initech" },
+    });
+    expect(await deleteCompany(adaId, adasCompanyId)).toBe("deleted");
+  });
+
+  it("refuses another user's company like one that does not exist", async () => {
+    const before = await findStored(id);
+
+    for (const companyId of [gracesCompanyId, randomUUID(), "wrong"]) {
+      const company = { id: companyId };
+      expect(await updateApplication(adaId, id, details({ company }))).toBe(
+        "no-company",
+      );
+    }
+    expect(await findStored(id)).toEqual(before);
+  });
+
+  it("hides another user's application like one that does not exist", async () => {
+    const before = await findStored(id);
+
+    for (const hidden of [id, randomUUID(), "wrong"]) {
+      expect(await getApplication(graceId, hidden)).toBeNull();
+      for (const company of [{ id: gracesCompanyId }, { newName: "Initech" }]) {
+        expect(
+          await updateApplication(graceId, hidden, details({ company })),
+        ).toBe("not-found");
+      }
+    }
+    expect(await findStored(id)).toEqual(before);
+    // The new company was not kept either.
+    expect(await listCompanies(graceId)).toHaveLength(1);
+  });
+
+  it("ignores a status, owner or ID in the input", async () => {
+    const sneaky = {
+      ...details(),
+      id: randomUUID(),
+      userId: graceId,
+      companyId: gracesCompanyId,
+      status: "OFFER",
+    };
+
+    expect(await updateApplication(adaId, id, sneaky)).toBe("updated");
+    expect(await findStored(id)).toMatchObject({
+      userId: adaId,
+      companyId: adasCompanyId,
+      status: "INTERVIEW",
+    });
   });
 });
 

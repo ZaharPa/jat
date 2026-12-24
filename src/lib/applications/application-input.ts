@@ -14,11 +14,11 @@ import {
   WORK_ARRANGEMENT_LABELS,
 } from "./options";
 
-export type ApplicationInput = {
+/** Everything about an application that its edit form can change. */
+export type ApplicationDetails = {
   /** One of the user's companies, or the name of a new one to create. */
   company: { id: string } | { newName: string };
   jobTitle: string;
-  status: ApplicationStatus;
   jobUrl?: string | null;
   jobDescription?: string | null;
   location?: string | null;
@@ -31,6 +31,11 @@ export type ApplicationInput = {
   salaryPeriod?: SalaryPeriod | null;
   /** Midnight UTC on the day. */
   appliedOn?: Date | null;
+};
+
+/** A new application. Later, its status changes separately, with its history. */
+export type ApplicationInput = ApplicationDetails & {
+  status: ApplicationStatus;
 };
 
 /** The value of the company field for creating a company. */
@@ -69,14 +74,33 @@ export const MAX_LENGTHS = {
 
 export type FieldError = { field: ApplicationField; message: string };
 
-type ParsedApplication =
-  | { input: ApplicationInput; error?: undefined }
+type Parsed<T> =
+  | { input: T; error?: undefined }
   | { input?: undefined; error: FieldError };
 
-/** Checks and tidies a submitted form. Optional fields left empty become null. */
+/** Checks and tidies the form for a new application. */
 export function parseApplication(
   submitted: ApplicationFormValues,
-): ParsedApplication {
+): Parsed<ApplicationInput> {
+  const { input, error } = parseApplicationDetails(submitted);
+  if (!input) return { error };
+
+  const status = readOption(STATUS_LABELS, submitted.status);
+  if (!status) {
+    return {
+      error: { field: "status", message: "Choose a status from the list." },
+    };
+  }
+  return { input: { ...input, status } };
+}
+
+/**
+ * Checks and tidies everything except the status, which it ignores. Optional
+ * fields left empty become null.
+ */
+export function parseApplicationDetails(
+  submitted: ApplicationFormValues,
+): Parsed<ApplicationDetails> {
   const values = { ...submitted };
   for (const field of APPLICATION_FIELDS) {
     // Browsers submit line breaks as two characters but count them as one.
@@ -96,14 +120,8 @@ export function parseApplication(
   for (const field of Object.keys(MAX_LENGTHS) as (keyof typeof MAX_LENGTHS)[]) {
     if (field === "newCompanyName" && !isNewCompany) continue;
     if (values[field].length > MAX_LENGTHS[field]) {
-      const max = MAX_LENGTHS[field].toLocaleString("en");
-      return fail(field, `Shorten this to ${max} characters.`);
+      return fail(field, getLengthMessage(field));
     }
-  }
-
-  const status = readOption(STATUS_LABELS, values.status);
-  if (!status) {
-    return fail("status", "Choose a status from the list.");
   }
 
   const appliedOn = values.appliedOn ? parseDateOnly(values.appliedOn) : null;
@@ -114,6 +132,10 @@ export function parseApplication(
   const jobUrl = values.jobUrl ? parseWebAddress(values.jobUrl) : null;
   if (values.jobUrl && !jobUrl) {
     return fail("jobUrl", "Enter a web address such as acme.com/jobs/1.");
+  }
+  // Completing an address can lengthen it. A longer one could not be saved again.
+  if (jobUrl && jobUrl.length > MAX_LENGTHS.jobUrl) {
+    return fail("jobUrl", getLengthMessage("jobUrl"));
   }
 
   const optionMessage = "Choose an option from the list.";
@@ -154,7 +176,6 @@ export function parseApplication(
         ? { newName: values.newCompanyName }
         : { id: values.companyId },
       jobTitle: values.jobTitle,
-      status,
       jobUrl,
       jobDescription: values.jobDescription || null,
       location: values.location || null,
@@ -167,6 +188,50 @@ export function parseApplication(
       appliedOn,
     },
   };
+}
+
+type StoredApplication = {
+  companyId: string;
+  jobTitle: string;
+  status: ApplicationStatus;
+  jobUrl: string | null;
+  jobDescription: string | null;
+  location: string | null;
+  workArrangement: WorkArrangement | null;
+  employmentType: EmploymentType | null;
+  /** Prisma's decimals, which only the server has. */
+  salaryMin: { toString(): string } | null;
+  salaryMax: { toString(): string } | null;
+  salaryCurrency: string | null;
+  salaryPeriod: SalaryPeriod | null;
+  appliedOn: Date | null;
+};
+
+/** Fills in the form with a saved application. */
+export function toFormValues(
+  application: StoredApplication,
+): ApplicationFormValues {
+  return {
+    companyId: application.companyId,
+    newCompanyName: "",
+    jobTitle: application.jobTitle,
+    status: application.status,
+    appliedOn: application.appliedOn?.toISOString().slice(0, 10) ?? "",
+    jobUrl: application.jobUrl ?? "",
+    location: application.location ?? "",
+    workArrangement: application.workArrangement ?? "",
+    employmentType: application.employmentType ?? "",
+    salaryMin: application.salaryMin?.toString() ?? "",
+    salaryMax: application.salaryMax?.toString() ?? "",
+    salaryCurrency: application.salaryCurrency ?? "",
+    salaryPeriod: application.salaryPeriod ?? "",
+    jobDescription: application.jobDescription ?? "",
+  };
+}
+
+function getLengthMessage(field: keyof typeof MAX_LENGTHS): string {
+  const max = MAX_LENGTHS[field].toLocaleString("en");
+  return `Shorten this to ${max} characters.`;
 }
 
 /** Returns null if nothing is chosen and undefined if there is no such option. */

@@ -3,6 +3,8 @@ import {
   MAX_LENGTHS,
   NEW_COMPANY,
   parseApplication,
+  parseApplicationDetails,
+  toFormValues,
   type ApplicationField,
   type ApplicationFormValues,
 } from "./application-input";
@@ -96,6 +98,8 @@ describe("parseApplication", () => {
     ["salaryCurrency", { salaryCurrency: "XXX" }],
     ["jobUrl", { jobUrl: "javascript:alert(1)" }],
     ["jobTitle", { jobTitle: "a".repeat(MAX_LENGTHS.jobTitle + 1) }],
+    // Short enough as typed, but too long once completed and encoded.
+    ["jobUrl", { jobUrl: `acme.com/${"ї".repeat(1_000)}` }],
     ["appliedOn", { appliedOn: "2026-02-30" }],
     ["appliedOn", { appliedOn: "0026-02-20" }],
     ["appliedOn", { appliedOn: "yesterday" }],
@@ -145,5 +149,57 @@ describe("parseApplication", () => {
         );
       },
     );
+  });
+});
+
+describe("editing a saved application", () => {
+  const empty = {
+    companyId,
+    jobTitle: "Developer",
+    status: "INTERVIEW",
+    jobUrl: null,
+    jobDescription: null,
+    location: null,
+    workArrangement: null,
+    employmentType: null,
+    salaryMin: null,
+    salaryMax: null,
+    salaryCurrency: null,
+    salaryPeriod: null,
+    appliedOn: null,
+  } as const;
+  const full = {
+    ...empty,
+    jobUrl: "https://acme.com/jobs/1",
+    jobDescription: "One\nTwo",
+    location: "Kyiv",
+    workArrangement: "HYBRID",
+    employmentType: "FULL_TIME",
+    salaryMin: "0",
+    salaryMax: "9999999999.99",
+    salaryCurrency: "EUR",
+    salaryPeriod: "MONTH",
+    appliedOn: new Date("2026-12-20T00:00:00Z"),
+  } as const;
+
+  it.each([
+    ["empty", empty],
+    ["full", full],
+  ])("changes nothing when an %s form is saved as it is", (_name, saved) => {
+    const { input } = parseApplicationDetails(toFormValues(saved));
+    const { companyId: id, status, ...details } = saved;
+    expect({ ...input, status }).toEqual({
+      ...details,
+      status,
+      company: { id },
+    });
+  });
+
+  it("follows the rules for new applications but ignores the status", () => {
+    const values = { ...toFormValues(full), status: "HIRED" };
+    expect(parseApplicationDetails(values).input).not.toHaveProperty("status");
+    expect(
+      parseApplicationDetails({ ...values, salaryCurrency: "" }).error?.field,
+    ).toBe("salaryCurrency");
   });
 });

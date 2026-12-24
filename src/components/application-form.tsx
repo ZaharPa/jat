@@ -8,11 +8,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { addApplication } from "@/lib/applications/actions";
+import { saveApplication } from "@/lib/applications/actions";
 import {
   MAX_LENGTHS,
   NEW_COMPANY,
   type ApplicationField,
+  type ApplicationFormValues,
 } from "@/lib/applications/application-input";
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -24,6 +25,8 @@ import { Field, FieldNotes, getNoteProps } from "./field";
 import { SelectField } from "./select-field";
 
 type ApplicationFormProps = {
+  /** The application to edit. Without one, the form adds a new application. */
+  application?: { id: string; values: ApplicationFormValues };
   companies: { id: string; name: string }[];
   /** Currency codes with their names. */
   currencies: { code: string; name: string }[];
@@ -35,12 +38,17 @@ const questionButtonClass =
   "max-w-full rounded-md border border-current px-3 py-1 font-medium [overflow-wrap:anywhere] disabled:opacity-60";
 
 export function ApplicationForm({
+  application,
   companies,
   currencies,
 }: ApplicationFormProps) {
-  const [state, formAction, pending] = useActionState(addApplication, {});
+  const [state, formAction, pending] = useActionState(
+    saveApplication.bind(null, application?.id ?? null),
+    {},
+  );
+  const values = application?.values;
   const [companyId, setCompanyId] = useState(
-    companies.length === 0 ? NEW_COMPANY : "",
+    values?.companyId ?? (companies.length === 0 ? NEW_COMPANY : ""),
   );
   // The answers to JAT's questions so far. Answering one can lead to the other.
   const [answers, setAnswers] = useState({ acceptedName: "", withoutDate: "" });
@@ -148,22 +156,26 @@ export function ApplicationForm({
         label="Job title"
         name="jobTitle"
         maxLength={MAX_LENGTHS.jobTitle}
+        defaultValue={values?.jobTitle}
         error={errorFor("jobTitle")}
       />
-      <SelectField
-        label="Status"
-        name="status"
-        defaultValue="SAVED"
-        error={errorFor("status")}
-      >
-        <Options labels={STATUS_LABELS} />
-      </SelectField>
+      {!application && (
+        <SelectField
+          label="Status"
+          name="status"
+          defaultValue="SAVED"
+          error={errorFor("status")}
+        >
+          <Options labels={STATUS_LABELS} />
+        </SelectField>
+      )}
       <Field
         label="Application date (optional)"
         name="appliedOn"
         type="date"
         required={false}
         hint="The day you applied"
+        defaultValue={values?.appliedOn}
         error={errorFor("appliedOn")}
       />
       {state.asksForDate && (
@@ -199,6 +211,7 @@ export function ApplicationForm({
         inputMode="url"
         required={false}
         maxLength={MAX_LENGTHS.jobUrl}
+        defaultValue={values?.jobUrl}
         error={errorFor("jobUrl")}
       />
       <Field
@@ -206,12 +219,14 @@ export function ApplicationForm({
         name="location"
         required={false}
         maxLength={MAX_LENGTHS.location}
+        defaultValue={values?.location}
         error={errorFor("location")}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           label="Work arrangement (optional)"
           name="workArrangement"
+          defaultValue={values?.workArrangement}
           error={errorFor("workArrangement")}
         >
           <option value="">Not set</option>
@@ -220,6 +235,7 @@ export function ApplicationForm({
         <SelectField
           label="Employment type (optional)"
           name="employmentType"
+          defaultValue={values?.employmentType}
           error={errorFor("employmentType")}
         >
           <option value="">Not set</option>
@@ -233,6 +249,7 @@ export function ApplicationForm({
         <Field
           label="Minimum"
           name="salaryMin"
+          defaultValue={values?.salaryMin}
           inputMode="decimal"
           required={false}
           error={errorFor("salaryMin")}
@@ -240,6 +257,7 @@ export function ApplicationForm({
         <Field
           label="Maximum"
           name="salaryMax"
+          defaultValue={values?.salaryMax}
           inputMode="decimal"
           required={false}
           error={errorFor("salaryMax")}
@@ -247,6 +265,7 @@ export function ApplicationForm({
         <SelectField
           label="Currency"
           name="salaryCurrency"
+          defaultValue={values?.salaryCurrency}
           error={errorFor("salaryCurrency")}
         >
           <option value="">Not set</option>
@@ -259,6 +278,7 @@ export function ApplicationForm({
         <SelectField
           label="Period"
           name="salaryPeriod"
+          defaultValue={values?.salaryPeriod}
           error={errorFor("salaryPeriod")}
         >
           <option value="">Not set</option>
@@ -274,12 +294,20 @@ export function ApplicationForm({
           name="jobDescription"
           rows={8}
           maxLength={MAX_LENGTHS.jobDescription}
+          defaultValue={values?.jobDescription}
           {...getNoteProps("jobDescription", undefined, errorFor("jobDescription"))}
           className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
         />
         <FieldNotes name="jobDescription" error={errorFor("jobDescription")} />
       </div>
 
+      {state.isMissing && (
+        <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
+          <p>
+            <strong>Not saved.</strong> This application no longer exists.
+          </p>
+        </div>
+      )}
       <button
         type="submit"
         disabled={pending}
@@ -287,7 +315,10 @@ export function ApplicationForm({
       >
         Save
       </button>
-      <Link href="/applications" className="self-center text-sm underline">
+      <Link
+        href={application ? `/applications/${application.id}` : "/applications"}
+        className="self-center text-sm underline"
+      >
         Cancel
       </Link>
     </form>
