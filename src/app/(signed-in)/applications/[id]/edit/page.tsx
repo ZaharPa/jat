@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplicationForm } from "@/components/application-form";
 import { toFormValues } from "@/lib/applications/application-input";
 import { getApplication } from "@/lib/applications/applications";
-import { getCurrencyChoices } from "@/lib/applications/options";
+import { getCurrencyChoices, STATUS_LABELS } from "@/lib/applications/options";
 import { requireUser } from "@/lib/auth/session";
 import { listCompanies } from "@/lib/companies/companies";
 
@@ -23,6 +24,15 @@ export default async function EditApplicationPage({
       <h1 className="text-2xl font-semibold tracking-tight">
         Edit application
       </h1>
+      <p className="text-sm">
+        Status: {STATUS_LABELS[application.status]}.{" "}
+        <Link
+          href={`/applications/${application.id}#change-status`}
+          className="underline"
+        >
+          Change status
+        </Link>
+      </p>
       <ApplicationForm
         application={{
           id: application.id,

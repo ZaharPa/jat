@@ -235,7 +235,7 @@ function getLengthMessage(field: keyof typeof MAX_LENGTHS): string {
 }
 
 /** Returns null if nothing is chosen and undefined if there is no such option. */
-function readOption<T extends string>(
+export function readOption<T extends string>(
   labels: Record<T, string>,
   value: string,
 ): T | null | undefined {
@@ -244,7 +244,7 @@ function readOption<T extends string>(
 }
 
 /** Reads the YYYY-MM-DD that date inputs submit. Returns null if it is no date. */
-function parseDateOnly(value: string): Date | null {
+export function parseDateOnly(value: string): Date | null {
   // Years before 1900 are slips, such as typing 26 for 2026.
   if (!/^(19|[2-9]\d)\d\d-\d\d-\d\d$/.test(value)) return null;
 

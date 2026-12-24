@@ -22,6 +22,8 @@ import {
   WORK_ARRANGEMENT_LABELS,
 } from "@/lib/applications/options";
 import { Field, FieldNotes, getNoteProps } from "./field";
+import { Options } from "./options";
+import { questionButtonClass, questionClass } from "./question-styles";
 import { SelectField } from "./select-field";
 
 type ApplicationFormProps = {
@@ -31,11 +33,6 @@ type ApplicationFormProps = {
   /** Currency codes with their names. */
   currencies: { code: string; name: string }[];
 };
-
-const questionClass =
-  "flex flex-col items-start gap-3 rounded-md border border-amber-600 bg-amber-50 px-3 py-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100";
-const questionButtonClass =
-  "max-w-full rounded-md border border-current px-3 py-1 font-medium [overflow-wrap:anywhere] disabled:opacity-60";
 
 export function ApplicationForm({
   application,
@@ -323,12 +320,4 @@ export function ApplicationForm({
       </Link>
     </form>
   );
-}
-
-function Options({ labels }: { labels: Record<string, string> }) {
-  return Object.entries(labels).map(([value, label]) => (
-    <option key={value} value={value}>
-      {label}
-    </option>
-  ));
 }

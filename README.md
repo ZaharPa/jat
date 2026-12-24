@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, and add, view and edit job applications. Changing an application’s status comes next.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add, view and edit job applications, and change their status with a history of every change.
 
 ## Run it locally
 
@@ -72,6 +72,8 @@ ESLint stops pages and components from importing the Prisma client directly.
 ## Dates and times
 
 Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date-time.tsx`, which uses the signed-in user's `timezone`, or the browser's if it is not set. Show dates without a time, such as a submission date, with `formatDateOnly()` from `src/lib/time/format.ts`, which never converts them.
+
+When a form asks for a date and time, read it with `parseLocalDateTime()` from `src/lib/time/local-time.ts`, in the user's `timezone`. If that is not set, the form must also send the browser's. See `getTimezone()` in `src/lib/applications/status-actions.ts`.
 
 Pages for signed-in users go in `src/app/(signed-in)/`, which gives them the header and navigation. The links are in `src/components/main-nav.tsx`.
 
