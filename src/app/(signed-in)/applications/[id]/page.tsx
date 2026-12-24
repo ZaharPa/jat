@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PastEventForm } from "@/components/past-event-form";
+import { StatusForm } from "@/components/status-form";
+import { StatusHistory } from "@/components/status-history";
 import { getApplication } from "@/lib/applications/applications";
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -8,6 +11,7 @@ import {
   WORK_ARRANGEMENT_LABELS,
 } from "@/lib/applications/options";
 import { formatSalary } from "@/lib/applications/salary";
+import { listStatusHistory } from "@/lib/applications/status-history";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateOnly } from "@/lib/time/format";
 
@@ -20,6 +24,7 @@ export default async function ApplicationPage({
   const { id } = await params;
   const application = await getApplication(user.id, id);
   if (!application) notFound();
+  const history = await listStatusHistory(user.id, application.id);
 
   const { appliedOn, workArrangement, employmentType, jobUrl, jobDescription } =
     application;
@@ -47,6 +52,11 @@ export default async function ApplicationPage({
         >
           Edit
         </Link>
+      </div>
+
+      {/* The edit page links here. */}
+      <div id="change-status">
+        <StatusForm applicationId={application.id} status={application.status} />
       </div>
 
       <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -77,6 +87,14 @@ export default async function ApplicationPage({
           {jobDescription}
         </Detail>
       </dl>
+
+      <section aria-labelledby="history" className="flex flex-col gap-4">
+        <h2 id="history" className="text-lg font-semibold tracking-tight">
+          Status history
+        </h2>
+        <PastEventForm applicationId={application.id} timezone={user.timezone} />
+        <StatusHistory entries={history} timezone={user.timezone} />
+      </section>
     </>
   );
 }

@@ -31,7 +31,7 @@ When an application is created in or changed to Applied, Screening, Interview, O
 
 Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.
 
-Users may record a past event without changing the current status. The event time is distinct from the recording time. Entries are immutable in normal use and shown newest first by event time, recording time and entry ID for exact ties. An inserted past event may have an unknown previous status. Existing entries keep their recorded values.
+Users may record a past event without changing the current status. The event time is distinct from the recording time and cannot be in the future. Entries are immutable in normal use and shown newest first by event time, recording time and entry ID for exact ties. An inserted past event may have an unknown previous status. Existing entries keep their recorded values.
 
 Users may mark a history entry, including the initial one, as a mistake after confirming, and may remove the mark. A marked entry stays visible in the history with a clear label. It is ignored as evidence of submission and in all dashboard metrics. Marking an entry does not change the current status. If the current status is also wrong, the user changes it through the normal status control, which creates its own entry.
 
