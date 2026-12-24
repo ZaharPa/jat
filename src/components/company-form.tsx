@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { saveCompany } from "@/lib/companies/actions";
 import {
   MAX_LENGTHS,
@@ -23,6 +23,19 @@ export function CompanyForm({ company }: CompanyFormProps) {
   const values = state.values ?? company;
   const { matchingName } = state;
 
+  // The user pressed Save at the bottom, where the warning can be out of sight.
+  const warning = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    warning.current?.focus({ preventScroll: true });
+    warning.current?.scrollIntoView({ block: "center" });
+  }, [state]);
+
+  function saveAnyway(form: HTMLFormElement) {
+    const formData = new FormData(form);
+    formData.set("acceptedName", values?.name ?? "");
+    startTransition(() => formAction(formData));
+  }
+
   return (
     <form action={formAction} className="flex max-w-lg flex-col gap-4">
       <Field
@@ -31,6 +44,28 @@ export function CompanyForm({ company }: CompanyFormProps) {
         maxLength={MAX_LENGTHS.name}
         defaultValue={values?.name}
       />
+      {matchingName !== undefined && (
+        <div
+          ref={warning}
+          role="alert"
+          tabIndex={-1}
+          className="flex flex-col items-start gap-3 rounded-md border border-amber-600 bg-amber-50 px-3 py-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <p className="[overflow-wrap:anywhere]">
+            <strong>Not saved.</strong> You already have a company named “
+            {matchingName}”. Change the name, or save it anyway.
+          </p>
+          <button
+            // Not a submit button: pressing Enter in a field would use it.
+            type="button"
+            disabled={pending}
+            onClick={(event) => saveAnyway(event.currentTarget.form!)}
+            className="rounded-md border border-current px-3 py-1 font-medium disabled:opacity-60"
+          >
+            Save anyway
+          </button>
+        </div>
+      )}
       <Field
         label="Website (optional)"
         name="website"
@@ -61,22 +96,10 @@ export function CompanyForm({ company }: CompanyFormProps) {
         />
       </div>
 
-      {matchingName !== undefined && (
-        <>
-          <input type="hidden" name="acceptedName" value={values?.name} />
-          <p
-            role="alert"
-            className="rounded-md border border-amber-600 bg-amber-50 px-3 py-2 text-sm break-words text-amber-950 dark:bg-amber-950 dark:text-amber-100"
-          >
-            You already have a company named “{matchingName}”. Nothing is saved
-            yet. Change the name, or save it anyway.
-          </p>
-        </>
-      )}
       <FormEnd
         state={state}
         pending={pending}
-        submitLabel={matchingName === undefined ? "Save" : "Save anyway"}
+        submitLabel="Save"
       />
       <Link href="/companies" className="self-center text-sm underline">
         Cancel

@@ -59,6 +59,8 @@ test("adds, edits and deletes a company", async ({ page }) => {
 test("warns about a matching name but still lets the user save it", async ({
   page,
 }) => {
+  // So short that the top and bottom of the form are not visible together.
+  await page.setViewportSize({ width: 1300, height: 480 });
   await createAccount(page, newEmail());
   await addCompany(page, "Acme");
   await expect(page).toHaveURL("/companies");
@@ -68,7 +70,22 @@ test("warns about a matching name but still lets the user save it", async ({
   await addCompany(page, "ACME");
   const saveAnyway = page.getByRole("button", { name: "Save anyway" });
   await expect(alert(page)).toContainText("already have a company named “Acme”");
+  await expect(alert(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByLabel("Name")).toHaveValue("ACME");
+
+  // Only "Save anyway" accepts the name, not Save or Enter again.
+  for (const saveAgain of [
+    () => save(page),
+    () => page.getByLabel("Name").press("Enter"),
+  ]) {
+    const answered = page.waitForResponse(
+      (response) => response.request().method() === "POST",
+    );
+    await saveAgain();
+    await answered;
+    await expect(alert(page)).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL("/companies/new");
+  }
 
   // Accepting one name does not accept another.
   await page.getByLabel("Name").fill("globex");
