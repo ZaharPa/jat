@@ -27,6 +27,8 @@ Statuses are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn
 
 When an application is created in or changed to Applied, Screening, Interview, Offer or Rejected and has no application date, ask for the date. Suggest today, in the user's timezone, only when an existing application changes to Applied; otherwise leave the field blank. Users can skip the question, and the status is saved either way. Never overwrite an existing date. The rule is the same in Table View and on the Kanban Board. Explain in the prompt that applications without a date are left out of the response rate.
 
+In Table View, search covers the job title and company name. Every word must match, in either field, ignoring case. Filters cover status, work arrangement and employment type, one value each. Sort by when the application was added, application date, job title or company; newest added comes first by default, and applications without a date come last when sorting by date. Search, filters and sorting combine, and the page's address keeps them. Lists are split into pages of 25.
+
 ## Status history
 
 Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.

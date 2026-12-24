@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import { createAccount, newEmail, test } from "../support/accounts";
 
-const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
+// Applications are in a table and companies in a list.
+const rows = (page: Page) => page.getByRole("main").locator("tbody tr, li");
 const save = (page: Page) =>
   page.getByRole("button", { name: "Save", exact: true }).click();
 const alert = (page: Page) => page.locator("form").getByRole("alert");
@@ -62,7 +63,7 @@ test("adds an application with a new company, then blocks deleting it", async ({
   await expect(rows(page)).toContainText("Developer");
   await expect(rows(page)).toContainText("Acme");
   await expect(rows(page)).toContainText("Interview");
-  await expect(rows(page)).toContainText("Applied Dec 20, 2026");
+  await expect(rows(page)).toContainText("Dec 20, 2026");
 
   await page.getByRole("link", { name: "Companies" }).click();
   await page.getByRole("link", { name: "Acme" }).click();
@@ -138,7 +139,7 @@ test("asks for a missing application date and lets the user skip it", async ({
   }
 
   const row = (title: string) => rows(page).filter({ hasText: title });
-  await expect(row("Applied job")).toContainText("Applied Dec 1, 2026");
+  await expect(row("Applied job")).toContainText("Dec 1, 2026");
   await expect(row("Rejected job")).toContainText("Rejected");
   await expect(row("Rejected job")).not.toContainText("2026");
 });

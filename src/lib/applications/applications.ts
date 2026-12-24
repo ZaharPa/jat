@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { isForeignKeyError, isMissingRecordError } from "@/lib/prisma-errors";
 import { isUuid } from "@/lib/validation/uuid";
 import type { ApplicationDetails, ApplicationInput } from "./application-input";
+import {
+  DEFAULT_QUERY,
+  type ApplicationQuery,
+  type ApplicationSort,
+} from "./application-query";
 
 // Every function takes the signed-in user's ID and uses it in its query. See
 // "Workspace data" in README.md.
@@ -27,10 +32,53 @@ function pickDetails(input: ApplicationDetails) {
   };
 }
 
-/** The newest first. */
-export function listApplications(userId: string) {
-  return prisma.application.findMany({
-    where: { userId },
+export const PAGE_SIZE = 25;
+
+const ORDER_BY: Record<
+  ApplicationSort,
+  Prisma.ApplicationOrderByWithRelationInput
+> = {
+  newest: { createdAt: "desc" },
+  oldest: { createdAt: "asc" },
+  // Applications without a date come last either way.
+  "applied-newest": { appliedOn: { sort: "desc", nulls: "last" } },
+  "applied-oldest": { appliedOn: { sort: "asc", nulls: "last" } },
+  title: { jobTitle: "asc" },
+  company: { company: { name: "asc" } },
+};
+
+/** Each word must be in the job title or the company's name. */
+function matchSearch(search: string): Prisma.ApplicationWhereInput[] {
+  const words = search.normalize("NFC").split(/\s+/).filter(Boolean);
+  return words.map((word) => {
+    // Prisma leaves % and _ as they are, and PostgreSQL treats them as wildcards.
+    const contains = word.replace(/[\\%_]/g, "\\$&");
+    const matches = { contains, mode: "insensitive" } as const;
+    return { OR: [{ jobTitle: matches }, { company: { name: matches } }] };
+  });
+}
+
+/**
+ * One page of the user's applications. A page past the end gives the last one,
+ * because applications can be removed after a link to it was made.
+ */
+export async function listApplications(
+  userId: string,
+  query: ApplicationQuery = DEFAULT_QUERY,
+) {
+  const where: Prisma.ApplicationWhereInput = {
+    userId,
+    status: query.status || undefined,
+    workArrangement: query.workArrangement || undefined,
+    employmentType: query.employmentType || undefined,
+    AND: matchSearch(query.search),
+  };
+  const total = await prisma.application.count({ where });
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(query.page, pageCount);
+
+  const applications = await prisma.application.findMany({
+    where,
     select: {
       id: true,
       jobTitle: true,
@@ -38,8 +86,12 @@ export function listApplications(userId: string) {
       appliedOn: true,
       company: { select: { name: true } },
     },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    // The ID keeps the order of ties the same on every page.
+    orderBy: [ORDER_BY[query.sort], { createdAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
   });
+  return { applications, total, page, pageCount };
 }
 
 /** Returns null if the user has no application with this ID. */
