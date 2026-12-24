@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createCompany,
   deleteCompany,
+  findMatchingCompany,
   getCompany,
   listCompanies,
   updateCompany,
@@ -120,4 +121,38 @@ it("ignores an owner or ID in the input", async () => {
     userId: adaId,
   });
   expect(await listCompanies(graceId)).toEqual([gracesCompany]);
+});
+
+describe("findMatchingCompany", () => {
+  it("finds the user's own company, ignoring case and spaces", async () => {
+    expect(await findMatchingCompany(adaId, " ACME ")).toMatchObject({
+      id: adasCompany.id,
+      name: "Acme",
+    });
+    expect(await findMatchingCompany(adaId, "Acme Labs")).toBeNull();
+  });
+
+  it("never finds another user's company", async () => {
+    await createCompany(graceId, { name: "Globex" });
+
+    expect(await findMatchingCompany(adaId, "Globex")).toBeNull();
+  });
+
+  it("when editing, finds a match only if the name changes to one", async () => {
+    const globex = await createCompany(adaId, { name: "Globex" });
+    expect(await findMatchingCompany(adaId, "globex", globex.id)).toBeNull();
+    expect(await findMatchingCompany(adaId, "acme", globex.id)).toMatchObject({
+      id: adasCompany.id,
+    });
+
+    // Already saved with the same name, so there is nothing new to warn about.
+    const second = await createCompany(adaId, { name: "Acme" });
+    expect(await findMatchingCompany(adaId, "Acme", second.id)).toBeNull();
+  });
+});
+
+it("treats an ID that is not a UUID as one that does not exist", async () => {
+  expect(await getCompany(adaId, "wrong")).toBeNull();
+  expect(await updateCompany(adaId, "wrong", { name: "New" })).toBe(false);
+  expect(await deleteCompany(adaId, "wrong")).toBe(false);
 });
