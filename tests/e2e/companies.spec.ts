@@ -105,6 +105,15 @@ test("warns about a matching name but still lets the user save it", async ({
   await save(page);
   await expect(page).toHaveURL("/companies");
   await expect(page.getByText("Lviv")).toBeVisible();
+
+  // Renaming a company to a name in use warns too.
+  await page.getByRole("link", { name: "Globex" }).click();
+  await page.getByLabel("Name").fill("acme");
+  await save(page);
+  await expect(alert(page)).toContainText("already have a company");
+  await expect(alert(page)).toBeInViewport({ ratio: 1 });
+  await page.goto("/companies");
+  await expect(page.getByRole("link", { name: "Globex" })).toBeVisible();
 });
 
 test("hides another user's company", async ({ page, browser }) => {
