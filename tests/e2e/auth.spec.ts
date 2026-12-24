@@ -124,7 +124,7 @@ test("gives the same message for a wrong password and an unknown email", async (
 test("sends signed-out visitors from protected pages to sign-in", async ({
   page,
 }) => {
-  for (const path of ["/workspace", "/settings"]) {
+  for (const path of ["/workspace", "/companies", "/companies/new", "/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/sign-in");
   }
