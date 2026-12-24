@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies and add job applications. Viewing and editing an application come next.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, and add, view and edit job applications. Changing an application’s status comes next.
 
 ## Run it locally
 

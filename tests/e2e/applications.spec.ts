@@ -204,3 +204,154 @@ test("a company that gets an application meanwhile is not deleted", async ({
   await page.goto("/companies");
   await expect(rows(page)).toHaveCount(1);
 });
+
+const detail = (page: Page, label: string) =>
+  page
+    .getByRole("main")
+    .locator("dl > div")
+    .filter({ has: page.getByText(label, { exact: true }) })
+    .getByRole("definition");
+const edit = (page: Page) =>
+  page.getByRole("link", { name: "Edit", exact: true }).click();
+
+test("opens an application, then fills in, changes and clears its details", async ({
+  page,
+}) => {
+  await addFirstApplication(page);
+  await page.getByRole("link", { name: "Developer" }).click();
+  await expect(page.getByRole("heading", { name: "Developer" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Acme");
+  await expect(page.getByRole("main")).toContainText("Saved");
+  await expect(page.getByText("Not set")).toHaveCount(7);
+  const address = page.url();
+
+  await edit(page);
+  await expect(company(page).locator("option:checked")).toHaveText("Acme");
+  await expect(page.getByLabel("Status")).toHaveCount(0);
+  await page.getByLabel("Job title").fill("Senior developer");
+  await page.getByLabel("Application date").fill("2026-12-20");
+  await page.getByLabel("Job link").fill("acme.com/jobs/1");
+  await page.getByLabel("Location").fill("Kyiv");
+  await page.getByLabel("Work arrangement").selectOption("Hybrid");
+  await page.getByLabel("Employment type").selectOption("Contract");
+  await page.getByLabel("Minimum").fill("1500.50");
+  await page.getByLabel("Period").selectOption("Per month");
+  await page.getByLabel("Job description").fill("First line\nSecond line");
+  await save(page);
+
+  // The same rules as for a new application, and nothing typed is lost.
+  await expect(alert(page)).toContainText("currency");
+  await expect(alert(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel("Location")).toHaveValue("Kyiv");
+  await page.getByLabel("Currency").selectOption("EUR");
+  await save(page);
+
+  await expect(page).toHaveURL(address);
+  await expect(
+    page.getByRole("heading", { name: "Senior developer" }),
+  ).toBeVisible();
+  await expect(detail(page, "Application date")).toHaveText("Dec 20, 2026");
+  await expect(detail(page, "Location")).toHaveText("Kyiv");
+  await expect(detail(page, "Work arrangement")).toHaveText("Hybrid");
+  await expect(detail(page, "Employment type")).toHaveText("Contract");
+  await expect(detail(page, "Salary")).toHaveText("From €1,500.50 per month");
+  await expect(detail(page, "Job link").getByRole("link")).toHaveAttribute(
+    "href",
+    "https://acme.com/jobs/1",
+  );
+  expect(await detail(page, "Job description").innerText()).toBe(
+    "First line\nSecond line",
+  );
+
+  // The form starts with what was saved, and every optional field can be cleared.
+  await edit(page);
+  await expect(page.getByLabel("Application date")).toHaveValue("2026-12-20");
+  await expect(page.getByLabel("Currency")).toHaveValue("EUR");
+  for (const label of [
+    "Application date",
+    "Job link",
+    "Location",
+    "Minimum",
+    "Job description",
+  ]) {
+    await page.getByLabel(label).fill("");
+  }
+  for (const label of [
+    "Work arrangement",
+    "Employment type",
+    "Currency",
+    "Period",
+  ]) {
+    await page.getByLabel(label).selectOption("Not set");
+  }
+  await save(page);
+  await expect(page).toHaveURL(address);
+  await expect(page.getByText("Not set")).toHaveCount(7);
+
+  // Cancel keeps the saved values.
+  await edit(page);
+  await page.getByLabel("Job title").fill("Something else");
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Senior developer" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "All applications" }).click();
+  await expect(rows(page)).toContainText("Senior developer");
+});
+
+test("moves an application to a new company, warning about its name", async ({
+  page,
+}) => {
+  await addFirstApplication(page);
+  await page.getByRole("link", { name: "Developer" }).click();
+  await edit(page);
+  await company(page).selectOption("Add a new company");
+  await newCompany(page).fill("ACME");
+  await save(page);
+
+  await expect(alert(page)).toContainText("already have a company named “Acme”");
+  await expect(alert(page)).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Add another and save" }).click();
+  await expect(page).toHaveURL(/\/applications\/[^/]+$/);
+  await expect(page.getByRole("main")).toContainText("ACME");
+  await page.goto("/companies");
+  await expect(rows(page)).toHaveCount(2);
+});
+
+test("does not ask about the date when editing a sent application", async ({
+  page,
+}) => {
+  await page.goto("/applications/new");
+  await newCompany(page).fill("Acme");
+  await page.getByLabel("Job title").fill("Developer");
+  await page.getByLabel("Status").selectOption("Applied");
+  await page.getByLabel("Application date").fill("2026-12-20");
+  await save(page);
+  await page.getByRole("link", { name: "Developer" }).click();
+  await edit(page);
+  await page.getByLabel("Application date").fill("");
+  await save(page);
+
+  await expect(detail(page, "Application date")).toHaveText("Not set");
+  await expect(page.getByRole("main")).toContainText("Applied");
+});
+
+test("hides another user's application", async ({ page, browser }) => {
+  await addFirstApplication(page);
+  await page.getByRole("link", { name: "Developer" }).click();
+  await expect(page).toHaveURL(/\/applications\/[^/]+$/);
+  const url = page.url();
+
+  const context = await browser.newContext({
+    extraHTTPHeaders: { "x-forwarded-for": "10.99.99.98" },
+  });
+  const other = await context.newPage();
+  await createAccount(other, newEmail());
+  for (const address of [url, "/applications/wrong"]) {
+    for (const path of [address, `${address}/edit`]) {
+      expect((await other.goto(path))?.status()).toBe(404);
+      await expect(other.getByText("Developer")).toHaveCount(0);
+    }
+  }
+  await context.close();
+});

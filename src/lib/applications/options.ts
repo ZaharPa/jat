@@ -43,6 +43,15 @@ export function isSubmittedStatus(status: ApplicationStatus): boolean {
   return status !== "SAVED" && status !== "WITHDRAWN";
 }
 
+/**
+ * The currencies with their names, for the form. Call it on the server, because
+ * browsers can name them differently.
+ */
+export function getCurrencyChoices(): { code: string; name: string }[] {
+  const names = new Intl.DisplayNames("en", { type: "currency" });
+  return CURRENCIES.map((code) => ({ code, name: names.of(code) ?? code }));
+}
+
 /** ISO 4217 codes of currencies in use. Intl's own list includes old ones. */
 export const CURRENCIES: readonly string[] = (
   "AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL " +

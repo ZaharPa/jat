@@ -1,16 +1,19 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { isForeignKeyError } from "@/lib/prisma-errors";
+import { isForeignKeyError, isMissingRecordError } from "@/lib/prisma-errors";
 import { isUuid } from "@/lib/validation/uuid";
-import type { ApplicationInput } from "./application-input";
+import type { ApplicationDetails, ApplicationInput } from "./application-input";
 
 // Every function takes the signed-in user's ID and uses it in its query. See
 // "Workspace data" in README.md.
 
-/** Keeps only the fields a user may set. Types are not checked at runtime. */
-function pickFields(input: ApplicationInput) {
+/**
+ * Keeps only the details a user may set. Types are not checked at runtime. The
+ * status is left out because changing it must also add a history entry.
+ */
+function pickDetails(input: ApplicationDetails) {
   return {
     jobTitle: input.jobTitle,
-    status: input.status,
     jobUrl: input.jobUrl,
     jobDescription: input.jobDescription,
     location: input.location,
@@ -39,6 +42,28 @@ export function listApplications(userId: string) {
   });
 }
 
+/** Returns null if the user has no application with this ID. */
+export async function getApplication(userId: string, id: string) {
+  if (!isUuid(id)) return null;
+  return prisma.application.findFirst({
+    where: { id, userId },
+    include: { company: { select: { name: true } } },
+  });
+}
+
+/** Returns the ID of the chosen company, after creating it if it is new. */
+async function resolveCompany(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  company: ApplicationDetails["company"],
+): Promise<string> {
+  if ("id" in company) return company.id;
+  const { id } = await tx.company.create({
+    data: { name: company.newName, userId },
+  });
+  return id;
+}
+
 /**
  * Saves an application, its first history entry and, if asked for, its new
  * company: all of them or none. Returns null, and saves nothing, if the user has
@@ -53,16 +78,13 @@ export async function createApplication(
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const companyId =
-        "id" in company
-          ? company.id
-          : (await tx.company.create({ data: { name: company.newName, userId } }))
-              .id;
+      const companyId = await resolveCompany(tx, userId, company);
       const now = new Date();
 
       return tx.application.create({
         data: {
-          ...pickFields(input),
+          ...pickDetails(input),
+          status: input.status,
           userId,
           companyId,
           statusHistory: {
@@ -74,6 +96,37 @@ export async function createApplication(
   } catch (error) {
     // The database refuses a company that is missing or another user's.
     if (isForeignKeyError(error)) return null;
+    throw error;
+  }
+}
+
+/**
+ * Changes everything except the status and, if asked for, creates a new company:
+ * both or neither.
+ */
+export async function updateApplication(
+  userId: string,
+  id: string,
+  input: ApplicationDetails,
+): Promise<"updated" | "not-found" | "no-company"> {
+  const { company } = input;
+  if (!isUuid(id)) return "not-found";
+  if ("id" in company && !isUuid(company.id)) return "no-company";
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const companyId = await resolveCompany(tx, userId, company);
+      // Fails if the user has no such application, which undoes the new company.
+      await tx.application.update({
+        where: { id, userId },
+        data: { ...pickDetails(input), companyId },
+      });
+    });
+    return "updated";
+  } catch (error) {
+    if (isMissingRecordError(error)) return "not-found";
+    // The database refuses a company that is missing or another user's.
+    if (isForeignKeyError(error)) return "no-company";
     throw error;
   }
 }

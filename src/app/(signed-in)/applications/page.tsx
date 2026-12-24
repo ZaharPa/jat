@@ -35,7 +35,12 @@ export default async function ApplicationsPage() {
               className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3"
             >
               <div className="min-w-0 [overflow-wrap:anywhere]">
-                <p className="font-medium">{jobTitle}</p>
+                <Link
+                  href={`/applications/${id}`}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {jobTitle}
+                </Link>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
                   {company.name}
                 </p>
