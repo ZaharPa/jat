@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isForeignKeyError } from "@/lib/prisma-errors";
 import { isUuid } from "@/lib/validation/uuid";
 import { isSameName, type CompanyInput } from "./company-input";
 
@@ -46,6 +47,15 @@ export async function getCompany(userId: string, id: string) {
   return prisma.company.findFirst({ where: { id, userId } });
 }
 
+/** Counts the user's applications to this company, which block deleting it. */
+export async function countCompanyApplications(
+  userId: string,
+  id: string,
+): Promise<number> {
+  if (!isUuid(id)) return 0;
+  return prisma.application.count({ where: { companyId: id, userId } });
+}
+
 export function createCompany(userId: string, input: CompanyInput) {
   return prisma.company.create({ data: { ...pickFields(input), userId } });
 }
@@ -65,13 +75,19 @@ export async function updateCompany(
   return count > 0;
 }
 
-/** Returns false, and deletes nothing, if the user has no company with this ID. */
+/** Deletes nothing if applications use the company or the user has no such one. */
 export async function deleteCompany(
   userId: string,
   id: string,
-): Promise<boolean> {
-  if (!isUuid(id)) return false;
+): Promise<"deleted" | "in-use" | "not-found"> {
+  if (!isUuid(id)) return "not-found";
 
-  const { count } = await prisma.company.deleteMany({ where: { id, userId } });
-  return count > 0;
+  try {
+    const { count } = await prisma.company.deleteMany({ where: { id, userId } });
+    return count > 0 ? "deleted" : "not-found";
+  } catch (error) {
+    // The database checks, so an application added at this moment counts too.
+    if (isForeignKeyError(error)) return "in-use";
+    throw error;
+  }
 }

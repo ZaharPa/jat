@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { removeCompany } from "@/lib/companies/actions";
 
 const buttonClass =
@@ -9,6 +9,10 @@ const buttonClass =
 /** A delete button that asks for confirmation in place. */
 export function DeleteCompany({ id, name }: { id: string; name: string }) {
   const [confirming, setConfirming] = useState(false);
+  const [state, formAction, pending] = useActionState(
+    removeCompany.bind(null, id),
+    {},
+  );
 
   if (!confirming) {
     return (
@@ -24,15 +28,16 @@ export function DeleteCompany({ id, name }: { id: string; name: string }) {
 
   return (
     <form
-      action={removeCompany.bind(null, id)}
+      action={formAction}
       className="flex max-w-lg flex-col gap-3"
     >
       <p role="alert" className="text-sm break-words">
-        Delete “{name}”? This cannot be undone.
+        {state.error ?? `Delete “${name}”? This cannot be undone.`}
       </p>
       <div className="flex gap-3">
         <button
           type="submit"
+          disabled={pending}
           className={`${buttonClass} border-red-700 bg-red-700 text-white`}
         >
           Delete

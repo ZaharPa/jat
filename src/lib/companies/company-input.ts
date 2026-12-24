@@ -1,3 +1,5 @@
+import { parseWebAddress } from "@/lib/validation/web-address";
+
 export type CompanyInput = {
   name: string;
   website?: string | null;
@@ -33,7 +35,7 @@ export function parseCompany(values: CompanyFormValues): ParsedCompany {
   if (!name) return { error: "Enter the company's name." };
 
   const website = values.website.trim();
-  const url = website ? parseWebsite(website) : null;
+  const url = website ? parseWebAddress(website) : null;
   if (website && !url) {
     return { error: "Enter a website address such as acme.com." };
   }
@@ -52,22 +54,6 @@ export function parseCompany(values: CompanyFormValues): ParsedCompany {
   }
 
   return { input };
-}
-
-/**
- * Returns a full web address, or null. The list shows it as a link, so only
- * http and https are allowed: a javascript: link would run code.
- */
-function parseWebsite(value: string): string | null {
-  const address = /^[a-z][a-z\d+.-]*:\/\//i.test(value)
-    ? value
-    : `https://${value}`;
-  if (!URL.canParse(address)) return null;
-
-  const url = new URL(address);
-  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-  if (url.username || url.password || !url.hostname.includes(".")) return null;
-  return url.href;
 }
 
 /** Whether two company names match, ignoring case and extra spaces. */

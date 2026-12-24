@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { getText } from "@/lib/validation/form-data";
 import {
   createCompany,
   deleteCompany,
@@ -58,16 +59,13 @@ export async function saveCompany(
 }
 
 /** Deletes a company. One that is already gone needs no error. */
-export async function removeCompany(id: string): Promise<void> {
+export async function removeCompany(id: string): Promise<{ error?: string }> {
   const user = await requireUser();
 
-  await deleteCompany(user.id, id);
+  if ((await deleteCompany(user.id, id)) === "in-use") {
+    return { error: "Not deleted. This company has applications." };
+  }
 
   revalidatePath("/companies");
   redirect("/companies");
-}
-
-function getText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
 }

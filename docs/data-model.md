@@ -34,7 +34,9 @@ Fields are UUID `id` and `userId`, required `name`, optional `website`, `locatio
 
 ## Application
 
-Proposed fields include UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, nullable `archivedAt`, and creation and update timestamps.
+Fields are UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, and creation and update timestamps. A nullable `archivedAt` is added with archiving.
+
+The currency is an ISO 4217 code. The link to the company covers both `companyId` and `userId`, so the database refuses another user's company, and it refuses to delete a company in use.
 
 Status values are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn. Saved is the default. A salary amount requires currency and period, and maximum must be at least minimum when both are present. Duplicate applications are allowed.
 
@@ -44,9 +46,9 @@ Archive and restore preserve status and related records. Restore before modifyin
 
 ## StatusHistory
 
-Each entry belongs to an application. Proposed fields include UUID `id` and `applicationId`, nullable `previousStatus`, required `newStatus`, `changedAt` for when the event happened and `recordedAt` for when it was entered in JAT.
+Each entry belongs to an application. Fields are UUID `id` and `applicationId`, nullable `previousStatus`, required `newStatus`, `changedAt` for when the event happened and `recordedAt` for when it was entered in JAT.
 
-Create an initial entry with no previous status. A current-status change updates the application and creates an entry in the same transaction. Selecting the current status creates no entry. A manually inserted past event does not change current status and may have an unknown previous status. Existing entries keep their recorded values. A nullable `markedMistakeAt` records when the user marked the entry as a mistake; removing the mark clears it. Marked entries are displayed but ignored as evidence of submission and in all dashboard metrics.
+Create an initial entry with no previous status, in the same transaction as the application. Its two times are the moment of saving. A current-status change updates the application and creates an entry in the same transaction. Selecting the current status creates no entry. A manually inserted past event does not change current status and may have an unknown previous status. Existing entries keep their recorded values. A nullable `markedMistakeAt`, added with that feature, records when the user marked the entry as a mistake; removing the mark clears it. Marked entries are displayed but ignored as evidence of submission and in all dashboard metrics.
 
 Display newest first by `changedAt`, then `recordedAt`, then entry ID for stable ties. Archive and restore preserve history. Permanent application deletion removes it.
 

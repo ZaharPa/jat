@@ -21,6 +21,8 @@ Company, job title and status are required. Users can select an existing company
 
 Job URL, description, location, work arrangement, employment type, salary details and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
 
+Work arrangement is On-site, Hybrid or Remote. Employment type is Full-time, Part-time, Contract, Temporary or Internship. The salary period is an hour, day, month or year.
+
 Statuses are Saved, Applied, Screening, Interview, Offer, Rejected and Withdrawn. New applications default to Saved; users may record an existing application at another stage. Transitions may move in any order. Interviews and assessments do not automatically change status.
 
 When an application is created in or changed to Applied, Screening, Interview, Offer or Rejected and has no application date, ask for the date. Suggest today, in the user's timezone, only when an existing application changes to Applied; otherwise leave the field blank. Users can skip the question, and the status is saved either way. Never overwrite an existing date. The rule is the same in Table View and on the Kanban Board. Explain in the prompt that applications without a date are left out of the response rate.

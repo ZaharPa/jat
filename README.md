@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone and keep a list of companies. Applications come next.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies and add job applications. Viewing and editing an application come next.
 
 ## Run it locally
 
@@ -64,6 +64,7 @@ Each user may only reach their own records. `src/lib/companies/companies.ts` sho
 - Another user's record looks the same as one that does not exist, so nobody can find out whether an ID is in use.
 - Functions list the fields they save, so extra input cannot change a record's owner.
 - Functions check IDs with `isUuid()` first, because PostgreSQL fails on any other text.
+- A link between two records includes the user, so the database refuses a link to another user's record. See `company` in the `Application` model.
 - Tests in `tests/integration/` use two users to show that neither can list, read, change or delete the other's records.
 
 ESLint stops pages and components from importing the Prisma client directly.
