@@ -10,9 +10,11 @@ import {
 } from "@/lib/applications/application-query";
 import {
   createApplication,
+  deleteApplication,
   getApplication,
   listApplications,
   PAGE_SIZE,
+  setArchived,
   updateApplication,
 } from "@/lib/applications/applications";
 import {
@@ -416,19 +418,31 @@ describe("a company with applications", () => {
   it("cannot be deleted until they are gone", async () => {
     const created = await createApplication(adaId, input());
 
-    expect(await countCompanyApplications(adaId, adasCompanyId)).toBe(1);
+    expect(await countCompanyApplications(adaId, adasCompanyId)).toEqual({
+      total: 1,
+      archived: 0,
+    });
+    expect(await deleteCompany(adaId, adasCompanyId)).toBe("in-use");
+    // Archiving it changes nothing for the company.
+    await setArchived(adaId, created!.id, true);
+    expect(await countCompanyApplications(adaId, adasCompanyId)).toEqual({
+      total: 1,
+      archived: 1,
+    });
     expect(await deleteCompany(adaId, adasCompanyId)).toBe("in-use");
     expect(await listCompanies(adaId)).toHaveLength(1);
 
-    await prisma.application.delete({ where: { id: created!.id } });
-    expect(await prisma.statusHistory.count()).toBe(0);
+    await deleteApplication(adaId, created!.id);
     expect(await deleteCompany(adaId, adasCompanyId)).toBe("deleted");
   });
 
   it("tells another user nothing", async () => {
     await createApplication(adaId, input());
 
-    expect(await countCompanyApplications(graceId, adasCompanyId)).toBe(0);
+    expect(await countCompanyApplications(graceId, adasCompanyId)).toEqual({
+      total: 0,
+      archived: 0,
+    });
     expect(await deleteCompany(graceId, adasCompanyId)).toBe("not-found");
   });
 

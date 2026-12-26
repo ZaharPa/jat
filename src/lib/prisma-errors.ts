@@ -10,11 +10,3 @@ export function isForeignKeyError(error: unknown): boolean {
     error.code === "P2003"
   );
 }
-
-/** Whether a record to update does not exist. */
-export function isMissingRecordError(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2025"
-  );
-}

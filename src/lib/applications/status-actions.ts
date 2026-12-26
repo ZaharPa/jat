@@ -14,7 +14,10 @@ import { getApplication } from "./applications";
 import { isSubmittedStatus, STATUS_LABELS } from "./options";
 import { addPastEvent, changeStatus, setMistake } from "./status-history";
 
-const MISSING = "Not saved. This application no longer exists.";
+const NOT_SAVED = {
+  "not-found": "Not saved. This application no longer exists.",
+  archived: "Not saved. This application is archived. Restore it to change it.",
+};
 
 /** The user's setting, or the timezone their browser sent with the form. */
 function getTimezone(user: { timezone?: string | null }, formData: FormData) {
@@ -44,7 +47,9 @@ export async function saveStatus(
   if (!status) return { error: "Choose a status from the list." };
 
   const application = await getApplication(user.id, id);
-  if (!application) return { error: MISSING };
+  if (!application) return { error: NOT_SAVED["not-found"] };
+  // Checked again when saving. This avoids asking for a date in vain.
+  if (application.archivedAt) return { error: NOT_SAVED.archived };
 
   let appliedOn: Date | null = null;
   if (
@@ -71,7 +76,9 @@ export async function saveStatus(
   }
 
   const result = await changeStatus(user.id, id, { status, appliedOn });
-  if (result === "not-found") return { error: MISSING };
+  if (result === "not-found" || result === "archived") {
+    return { error: NOT_SAVED[result] };
+  }
 
   revalidatePath("/applications", "layout");
   const label = STATUS_LABELS[status];
@@ -135,7 +142,7 @@ export async function savePastEvent(
     newStatus,
     changedAt,
   });
-  if (result === "not-found") return { error: { message: MISSING } };
+  if (result !== "added") return { error: { message: NOT_SAVED[result] } };
 
   revalidatePath("/applications", "layout");
   return { isSaved: true };
@@ -152,6 +159,7 @@ export async function saveMistake(
   if (result === "not-found") {
     return { error: "Not saved. This entry no longer exists." };
   }
+  if (result === "archived") return { error: NOT_SAVED.archived };
   revalidatePath("/applications", "layout");
   return {};
 }

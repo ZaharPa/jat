@@ -65,6 +65,7 @@ export function ApplicationFilters({ query }: { query: ApplicationQuery }) {
       }}
       className="flex flex-col gap-4"
     >
+      <input type="hidden" name="show" value={query.show} />
       <div className="flex items-end gap-3">
         <div className="min-w-0 flex-1">
           <Field
@@ -105,7 +106,11 @@ export function ApplicationFilters({ query }: { query: ApplicationQuery }) {
       </div>
       {isNarrowed(query) && (
         <Link
-          href={getApplicationsHref({ ...DEFAULT_QUERY, sort: query.sort })}
+          href={getApplicationsHref({
+            ...DEFAULT_QUERY,
+            show: query.show,
+            sort: query.sort,
+          })}
           scroll={false}
           className="self-start text-sm underline"
         >

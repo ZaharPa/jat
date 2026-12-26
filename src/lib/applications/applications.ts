@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { isForeignKeyError, isMissingRecordError } from "@/lib/prisma-errors";
+import { isForeignKeyError } from "@/lib/prisma-errors";
 import { isUuid } from "@/lib/validation/uuid";
 import type { ApplicationDetails, ApplicationInput } from "./application-input";
 import {
@@ -68,6 +69,7 @@ export async function listApplications(
 ) {
   const where: Prisma.ApplicationWhereInput = {
     userId,
+    archivedAt: query.show === "archived" ? { not: null } : null,
     status: query.status || undefined,
     workArrangement: query.workArrangement || undefined,
     employmentType: query.employmentType || undefined,
@@ -153,6 +155,29 @@ export async function createApplication(
 }
 
 /**
+ * Finds an application and keeps others from changing, archiving or deleting it
+ * until the transaction ends. Call this first in every change to an application
+ * or its records, and change nothing if it is archived. Returns undefined if the
+ * user has no such application.
+ */
+export async function lockApplication(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  id: string,
+) {
+  const [application] = await tx.$queryRaw<
+    { status: ApplicationStatus; hasDate: boolean; isArchived: boolean }[]
+  >`
+    SELECT "status",
+      "appliedOn" IS NOT NULL AS "hasDate",
+      "archivedAt" IS NOT NULL AS "isArchived"
+    FROM "Application"
+    WHERE "id" = ${id}::uuid AND "userId" = ${userId}::uuid
+    FOR UPDATE`;
+  return application;
+}
+
+/**
  * Changes everything except the status and, if asked for, creates a new company:
  * both or neither.
  */
@@ -160,25 +185,66 @@ export async function updateApplication(
   userId: string,
   id: string,
   input: ApplicationDetails,
-): Promise<"updated" | "not-found" | "no-company"> {
+): Promise<"updated" | "not-found" | "archived" | "no-company"> {
   const { company } = input;
   if (!isUuid(id)) return "not-found";
   if ("id" in company && !isUuid(company.id)) return "no-company";
 
   try {
-    await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async (tx) => {
+      const current = await lockApplication(tx, userId, id);
+      if (!current) return "not-found";
+      if (current.isArchived) return "archived";
+
       const companyId = await resolveCompany(tx, userId, company);
-      // Fails if the user has no such application, which undoes the new company.
       await tx.application.update({
         where: { id, userId },
         data: { ...pickDetails(input), companyId },
       });
+      return "updated";
     });
-    return "updated";
   } catch (error) {
-    if (isMissingRecordError(error)) return "not-found";
     // The database refuses a company that is missing or another user's.
     if (isForeignKeyError(error)) return "no-company";
     throw error;
   }
+}
+
+/**
+ * Archives an application or restores it. Nothing else about it changes. One
+ * that is archived already keeps its time.
+ */
+export async function setArchived(
+  userId: string,
+  id: string,
+  isArchived: boolean,
+): Promise<"saved" | "not-found"> {
+  if (!isUuid(id)) return "not-found";
+
+  return prisma.$transaction(async (tx) => {
+    const current = await lockApplication(tx, userId, id);
+    if (!current) return "not-found";
+    if (current.isArchived !== isArchived) {
+      await tx.application.update({
+        where: { id, userId },
+        data: { archivedAt: isArchived ? new Date() : null },
+      });
+    }
+    return "saved";
+  });
+}
+
+/**
+ * Deletes an application, archived or not, and the records that belong to it.
+ * Its company stays.
+ */
+export async function deleteApplication(
+  userId: string,
+  id: string,
+): Promise<"deleted" | "not-found"> {
+  if (!isUuid(id)) return "not-found";
+  const { count } = await prisma.application.deleteMany({
+    where: { id, userId },
+  });
+  return count > 0 ? "deleted" : "not-found";
 }

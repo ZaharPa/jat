@@ -154,6 +154,8 @@ model Application {
   salaryCurrency  String?
   salaryPeriod    SalaryPeriod?
   appliedOn       DateTime?         @db.Date
+  /// When the user archived it. Nothing else about it can change until restored.
+  archivedAt      DateTime?         @db.Timestamptz(3)
   createdAt       DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
   statusHistory   StatusHistory[]

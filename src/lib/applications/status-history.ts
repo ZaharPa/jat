@@ -1,7 +1,7 @@
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { isMissingRecordError } from "@/lib/prisma-errors";
 import { isUuid } from "@/lib/validation/uuid";
+import { lockApplication } from "./applications";
 
 // Every function takes the signed-in user's ID and uses it in its query. See
 // "Workspace data" in README.md.
@@ -20,20 +20,15 @@ export async function changeStatus(
   userId: string,
   id: string,
   { status, appliedOn }: StatusChange,
-): Promise<"changed" | "unchanged" | "not-found"> {
+): Promise<"changed" | "unchanged" | "not-found" | "archived"> {
   if (!isUuid(id)) return "not-found";
 
   return prisma.$transaction(async (tx) => {
     // The lock makes changes from two tabs take turns, so each entry's previous
     // status is the one it really replaced.
-    const [current] = await tx.$queryRaw<
-      { status: ApplicationStatus; hasDate: boolean }[]
-    >`
-      SELECT "status", "appliedOn" IS NOT NULL AS "hasDate"
-      FROM "Application"
-      WHERE "id" = ${id}::uuid AND "userId" = ${userId}::uuid
-      FOR UPDATE`;
+    const current = await lockApplication(tx, userId, id);
     if (!current) return "not-found";
+    if (current.isArchived) return "archived";
     if (current.status === status) return "unchanged";
 
     const now = new Date();
@@ -67,21 +62,22 @@ export async function addPastEvent(
   userId: string,
   applicationId: string,
   { previousStatus, newStatus, changedAt }: PastEvent,
-): Promise<"added" | "not-found"> {
+): Promise<"added" | "not-found" | "archived"> {
   if (!isUuid(applicationId)) return "not-found";
 
-  try {
-    await prisma.application.update({
+  return prisma.$transaction(async (tx) => {
+    const application = await lockApplication(tx, userId, applicationId);
+    if (!application) return "not-found";
+    if (application.isArchived) return "archived";
+
+    await tx.application.update({
       where: { id: applicationId, userId },
       data: {
         statusHistory: { create: { previousStatus, newStatus, changedAt } },
       },
     });
     return "added";
-  } catch (error) {
-    if (isMissingRecordError(error)) return "not-found";
-    throw error;
-  }
+  });
 }
 
 /** Marks an entry as a mistake, or removes the mark. Nothing else changes. */
@@ -89,14 +85,25 @@ export async function setMistake(
   userId: string,
   entryId: string,
   isMistake: boolean,
-): Promise<"saved" | "not-found"> {
+): Promise<"saved" | "not-found" | "archived"> {
   if (!isUuid(entryId)) return "not-found";
 
-  const { count } = await prisma.statusHistory.updateMany({
-    where: { id: entryId, application: { userId } },
-    data: { markedMistakeAt: isMistake ? new Date() : null },
+  return prisma.$transaction(async (tx) => {
+    const entry = await tx.statusHistory.findFirst({
+      where: { id: entryId, application: { userId } },
+      select: { applicationId: true },
+    });
+    if (!entry) return "not-found";
+    const application = await lockApplication(tx, userId, entry.applicationId);
+    if (!application) return "not-found";
+    if (application.isArchived) return "archived";
+
+    await tx.statusHistory.update({
+      where: { id: entryId },
+      data: { markedMistakeAt: isMistake ? new Date() : null },
+    });
+    return "saved";
   });
-  return count > 0 ? "saved" : "not-found";
 }
 
 /** The newest event first. Empty if the user has no such application. */

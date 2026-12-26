@@ -22,9 +22,16 @@ export const SORT_LABELS = {
   company: "Company, A to Z",
 } as const;
 
+/** The two lists of applications. The first one is the default. */
+export const SHOW_LABELS = {
+  current: "Current",
+  archived: "Archived",
+} as const;
+
 export type ApplicationSort = keyof typeof SORT_LABELS;
 
 export type ApplicationQuery = {
+  show: keyof typeof SHOW_LABELS;
   search: string;
   /** An empty string means any. */
   status: ApplicationStatus | "";
@@ -35,6 +42,7 @@ export type ApplicationQuery = {
 };
 
 export const DEFAULT_QUERY: ApplicationQuery = {
+  show: "current",
   search: "",
   status: "",
   workArrangement: "",
@@ -56,6 +64,7 @@ export function parseApplicationQuery(params: SearchParams): ApplicationQuery {
   const page = get("page");
 
   return {
+    show: pickKey(SHOW_LABELS, get("show"), DEFAULT_QUERY.show),
     search: get("search")
       // PostgreSQL fails on this character.
       .replaceAll("\0", "")
@@ -92,7 +101,7 @@ export function getApplicationsHref(query: ApplicationQuery): string {
   return params.size > 0 ? `/applications?${params}` : "/applications";
 }
 
-/** Whether the query can leave out some applications. Sorting cannot. */
+/** Whether the query can leave out some applications of the chosen list. */
 export function isNarrowed(query: ApplicationQuery): boolean {
   return Boolean(
     query.search ||

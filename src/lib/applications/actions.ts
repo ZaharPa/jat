@@ -13,14 +13,20 @@ import {
   type ApplicationFormValues,
   type FieldError,
 } from "./application-input";
-import { createApplication, updateApplication } from "./applications";
+import { DEFAULT_QUERY, getApplicationsHref } from "./application-query";
+import {
+  createApplication,
+  deleteApplication,
+  setArchived,
+  updateApplication,
+} from "./applications";
 import { isSubmittedStatus } from "./options";
 
 /** Why nothing was saved. Empty before the first attempt. */
 export type ApplicationFormState = {
   error?: FieldError;
-  /** The application to change is gone. */
-  isMissing?: boolean;
+  /** Why the application cannot be changed at all. */
+  blockedBy?: "not-found" | "archived";
   /** The new company's name matches this company's. */
   matchingCompany?: { id: string; name: string; typedName: string };
   /** The application was sent, but the form has no date for it. */
@@ -67,8 +73,8 @@ export async function saveApplication(
 
   if (id !== null) {
     const result = await updateApplication(user.id, id, details);
-    if (result === "not-found") return { isMissing: true };
     if (result === "no-company") return { error: MISSING_COMPANY };
+    if (result !== "updated") return { blockedBy: result };
 
     revalidatePath("/applications", "layout");
     revalidatePath("/companies");
@@ -93,4 +99,40 @@ export async function saveApplication(
   revalidatePath("/applications");
   revalidatePath("/companies");
   redirect("/applications");
+}
+
+/** Archives an application or restores it. */
+export async function saveArchived(
+  id: string,
+  isArchived: boolean,
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+
+  if ((await setArchived(user.id, id, isArchived)) === "not-found") {
+    return { error: "Not saved. This application no longer exists." };
+  }
+  revalidatePath("/applications", "layout");
+  revalidatePath("/companies", "layout");
+  return {};
+}
+
+/**
+ * Deletes an application, then opens the list it was in. One that is already
+ * gone needs no error.
+ */
+export async function removeApplication(
+  id: string,
+  wasArchived: boolean,
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+
+  await deleteApplication(user.id, id);
+  revalidatePath("/applications", "layout");
+  revalidatePath("/companies", "layout");
+  redirect(
+    getApplicationsHref({
+      ...DEFAULT_QUERY,
+      show: wasArchived ? "archived" : "current",
+    }),
+  );
 }
