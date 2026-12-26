@@ -45,9 +45,9 @@ Users may mark a history entry, including the initial one, as a mistake after co
 - Assessments may have a deadline. Use a single status of Pending, Passed or Failed for the MVP. This does not distinguish a submitted assessment awaiting a result.
 - Interview and assessment types use fixed categories plus Other, which may have an optional description. Final category names can be chosen when implementing those features.
 
-Archiving preserves an application and its related records without changing status. Restore before modifying any application-specific records or links, including reminders and contact associations. Linked reminders remain visible within the archived application and are excluded from the default upcoming list until restored.
+Archiving preserves an application and its related records without changing status. It needs no confirmation, because restoring undoes it. Table View shows current applications, with archived ones in a separate list that has the same search, filters and sorting. Restore before modifying any application-specific records or links, including reminders and contact associations. Linked reminders remain visible within the archived application and are excluded from the default upcoming list until restored.
 
-Permanent application deletion is a separate, confirmed action. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications or contacts reference it.
+Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
 
 Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 

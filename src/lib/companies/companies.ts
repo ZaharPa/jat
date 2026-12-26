@@ -47,13 +47,20 @@ export async function getCompany(userId: string, id: string) {
   return prisma.company.findFirst({ where: { id, userId } });
 }
 
-/** Counts the user's applications to this company, which block deleting it. */
+/**
+ * Counts the user's applications to this company, which block deleting it.
+ * Archived ones do too.
+ */
 export async function countCompanyApplications(
   userId: string,
   id: string,
-): Promise<number> {
-  if (!isUuid(id)) return 0;
-  return prisma.application.count({ where: { companyId: id, userId } });
+): Promise<{ total: number; archived: number }> {
+  if (!isUuid(id)) return { total: 0, archived: 0 };
+  const count = await prisma.application.count({
+    where: { companyId: id, userId },
+    select: { _all: true, archivedAt: true },
+  });
+  return { total: count._all, archived: count.archivedAt };
 }
 
 export function createCompany(userId: string, input: CompanyInput) {

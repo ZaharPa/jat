@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArchiveButton } from "@/components/archive-button";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { DateTime } from "@/components/date-time";
 import { PastEventForm } from "@/components/past-event-form";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
+import { removeApplication } from "@/lib/applications/actions";
+import {
+  DEFAULT_QUERY,
+  getApplicationsHref,
+} from "@/lib/applications/application-query";
 import { getApplication } from "@/lib/applications/applications";
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -28,11 +36,19 @@ export default async function ApplicationPage({
 
   const { appliedOn, workArrangement, employmentType, jobUrl, jobDescription } =
     application;
+  const { archivedAt } = application;
+  const isArchived = archivedAt !== null;
 
   return (
     <>
-      <Link href="/applications" className="self-start text-sm underline">
-        All applications
+      <Link
+        href={getApplicationsHref({
+          ...DEFAULT_QUERY,
+          show: isArchived ? "archived" : "current",
+        })}
+        className="self-start text-sm underline"
+      >
+        {isArchived ? "Archived applications" : "All applications"}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col items-start gap-2 [overflow-wrap:anywhere]">
@@ -46,18 +62,43 @@ export default async function ApplicationPage({
             {STATUS_LABELS[application.status]}
           </p>
         </div>
-        <Link
-          href={`/applications/${application.id}/edit`}
-          className="rounded-md bg-foreground px-4 py-2 font-medium text-background"
-        >
-          Edit
-        </Link>
+        <div className="flex flex-wrap items-start gap-3">
+          {!isArchived && (
+            <Link
+              href={`/applications/${application.id}/edit`}
+              className="rounded-md border border-transparent bg-foreground px-4 py-2 font-medium text-background"
+            >
+              Edit
+            </Link>
+          )}
+          <ArchiveButton
+            applicationId={application.id}
+            isArchived={isArchived}
+          />
+        </div>
       </div>
 
-      {/* The edit page links here. */}
-      <div id="change-status">
-        <StatusForm applicationId={application.id} status={application.status} />
-      </div>
+      <p
+        role="status"
+        className="rounded-md border border-zinc-400 px-3 py-3 text-sm empty:hidden dark:border-zinc-600"
+      >
+        {archivedAt && (
+          <>
+            Archived <DateTime date={archivedAt} timezone={user.timezone} />.
+            Restore this application to change it.
+          </>
+        )}
+      </p>
+
+      {!isArchived && (
+        // The edit page links here.
+        <div id="change-status">
+          <StatusForm
+            applicationId={application.id}
+            status={application.status}
+          />
+        </div>
+      )}
 
       <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Detail label="Application date">
@@ -92,9 +133,24 @@ export default async function ApplicationPage({
         <h2 id="history" className="text-lg font-semibold tracking-tight">
           Status history
         </h2>
-        <PastEventForm applicationId={application.id} timezone={user.timezone} />
-        <StatusHistory entries={history} timezone={user.timezone} />
+        {!isArchived && (
+          <PastEventForm
+            applicationId={application.id}
+            timezone={user.timezone}
+          />
+        )}
+        <StatusHistory
+          entries={history}
+          timezone={user.timezone}
+          readOnly={isArchived}
+        />
       </section>
+
+      <ConfirmDelete
+        label="Delete application"
+        question={`Delete “${application.jobTitle}” at ${application.company.name} and its status history? This cannot be undone. The company stays.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        action={removeApplication.bind(null, application.id, isArchived)}
+      />
     </>
   );
 }

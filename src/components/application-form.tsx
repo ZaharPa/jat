@@ -298,10 +298,13 @@ export function ApplicationForm({
         <FieldNotes name="jobDescription" error={errorFor("jobDescription")} />
       </div>
 
-      {state.isMissing && (
+      {state.blockedBy && (
         <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
           <p>
-            <strong>Not saved.</strong> This application no longer exists.
+            <strong>Not saved.</strong>{" "}
+            {state.blockedBy === "archived"
+              ? "This application is archived. Restore it to change it."
+              : "This application no longer exists."}
           </p>
         </div>
       )}

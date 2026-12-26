@@ -34,7 +34,7 @@ Fields are UUID `id` and `userId`, required `name`, optional `website`, `locatio
 
 ## Application
 
-Fields are UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, and creation and update timestamps. A nullable `archivedAt` is added with archiving.
+Fields are UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, and creation and update timestamps. A nullable `archivedAt` records when the user archived the application; restoring clears it.
 
 The currency is an ISO 4217 code. The link to the company covers both `companyId` and `userId`, so the database refuses another user's company, and it refuses to delete a company in use.
 

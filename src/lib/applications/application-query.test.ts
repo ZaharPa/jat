@@ -8,6 +8,7 @@ import {
 } from "./application-query";
 
 const full: ApplicationQuery = {
+  show: "archived",
   search: "R&D 100% розробник",
   status: "INTERVIEW",
   workArrangement: "REMOTE",
@@ -28,6 +29,7 @@ describe("parseApplicationQuery", () => {
   it("ignores values that do not exist", () => {
     for (const value of ["wrong", "saved", "toString", "__proto__", ""]) {
       const params = {
+        show: value,
         status: value,
         workArrangement: value,
         employmentType: value,
@@ -63,8 +65,10 @@ it("leaves defaults out of the address", () => {
   );
 });
 
-it("counts the search and filters as narrowing, but not the order", () => {
-  expect(isNarrowed({ ...DEFAULT_QUERY, sort: "title", page: 2 })).toBe(false);
+it("counts the search and filters as narrowing, but not the list or order", () => {
+  expect(
+    isNarrowed({ ...DEFAULT_QUERY, show: "archived", sort: "title", page: 2 }),
+  ).toBe(false);
   for (const name of [
     "search",
     "status",

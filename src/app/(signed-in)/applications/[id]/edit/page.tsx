@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ApplicationForm } from "@/components/application-form";
 import { toFormValues } from "@/lib/applications/application-input";
 import { getApplication } from "@/lib/applications/applications";
@@ -17,6 +17,8 @@ export default async function EditApplicationPage({
   const { id } = await params;
   const application = await getApplication(user.id, id);
   if (!application) notFound();
+  // Its page says that it must be restored first.
+  if (application.archivedAt) redirect(`/applications/${application.id}`);
   const companies = await listCompanies(user.id);
 
   return (

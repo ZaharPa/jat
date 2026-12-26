@@ -14,9 +14,15 @@ type StatusHistoryProps = {
     markedMistakeAt: Date | null;
   }[];
   timezone: string | null | undefined;
+  /** Leaves out the controls for marking mistakes. */
+  readOnly: boolean;
 };
 
-export function StatusHistory({ entries, timezone }: StatusHistoryProps) {
+export function StatusHistory({
+  entries,
+  timezone,
+  readOnly,
+}: StatusHistoryProps) {
   return (
     <ol className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
       {entries.map((entry) => {
@@ -49,11 +55,13 @@ export function StatusHistory({ entries, timezone }: StatusHistoryProps) {
                 )}
               </p>
             </div>
-            <MistakeMark
-              entryId={entry.id}
-              isMistake={isMistake}
-              describedBy={`entry-${entry.id}`}
-            />
+            {!readOnly && (
+              <MistakeMark
+                entryId={entry.id}
+                isMistake={isMistake}
+                describedBy={`entry-${entry.id}`}
+              />
+            )}
           </li>
         );
       })}

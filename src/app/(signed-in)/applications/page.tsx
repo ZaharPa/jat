@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ApplicationFilters } from "@/components/application-filters";
 import {
+  DEFAULT_QUERY,
   getApplicationsHref,
   isNarrowed,
   parseApplicationQuery,
+  SHOW_LABELS,
+  type ApplicationQuery,
 } from "@/lib/applications/application-query";
 import { listApplications } from "@/lib/applications/applications";
 import { STATUS_LABELS } from "@/lib/applications/options";
@@ -23,11 +26,37 @@ export default async function ApplicationsPage({
     query,
   );
   const narrowed = isNarrowed(query);
+  const isEmpty = total === 0 && !narrowed;
+  const isArchive = query.show === "archived";
+  const hasOnlyArchived =
+    isEmpty &&
+    !isArchive &&
+    (await listApplications(user.id, { ...DEFAULT_QUERY, show: "archived" }))
+      .total > 0;
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Applications</h1>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">Applications</h1>
+          {(!isEmpty || isArchive || hasOnlyArchived) && (
+            <nav aria-label="Lists of applications" className="flex gap-4">
+              {Object.entries(SHOW_LABELS).map(([show, label]) => (
+                <Link
+                  key={show}
+                  href={getApplicationsHref({
+                    ...DEFAULT_QUERY,
+                    show: show as ApplicationQuery["show"],
+                  })}
+                  aria-current={query.show === show ? "page" : undefined}
+                  className="py-1 text-zinc-600 hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8 dark:text-zinc-400"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
         <Link
           href="/applications/new"
           className="rounded-md bg-foreground px-4 py-2 font-medium text-background"
@@ -36,9 +65,13 @@ export default async function ApplicationsPage({
         </Link>
       </div>
 
-      {total === 0 && !narrowed ? (
+      {isEmpty ? (
         <p className="text-zinc-600 dark:text-zinc-400">
-          You have no applications yet.
+          {isArchive
+            ? "You have no archived applications."
+            : hasOnlyArchived
+              ? "All your applications are archived."
+              : "You have no applications yet."}
         </p>
       ) : (
         <>
