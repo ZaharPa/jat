@@ -76,7 +76,7 @@ test("changes the status from the edit page's link, suggesting today", async ({
 
   await page.getByRole("link", { name: "All applications" }).click();
   await expect(page).toHaveURL("/applications");
-  await expect(page.getByRole("main").getByRole("listitem")).toContainText(
+  await expect(page.getByRole("main").locator("tbody tr")).toContainText(
     "Offer",
   );
 });

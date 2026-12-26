@@ -5,9 +5,14 @@ import type {
   ApplicationInput,
 } from "@/lib/applications/application-input";
 import {
+  DEFAULT_QUERY,
+  type ApplicationQuery,
+} from "@/lib/applications/application-query";
+import {
   createApplication,
   getApplication,
   listApplications,
+  PAGE_SIZE,
   updateApplication,
 } from "@/lib/applications/applications";
 import {
@@ -102,7 +107,7 @@ describe("createApplication", () => {
 
     const names = (await listCompanies(adaId)).map(({ name }) => name);
     expect(names).toEqual(["Acme", "Initech"]);
-    expect(await listApplications(adaId)).toMatchObject([
+    expect((await listApplications(adaId)).applications).toMatchObject([
       { id: created!.id, company: { name: "Initech" } },
     ]);
   });
@@ -111,7 +116,7 @@ describe("createApplication", () => {
     await createApplication(adaId, input());
     await createApplication(adaId, input());
 
-    expect(await listApplications(adaId)).toHaveLength(2);
+    expect((await listApplications(adaId)).total).toBe(2);
   });
 
   it("saves nothing, not even the new company, if the application fails", async () => {
@@ -270,9 +275,141 @@ it("each user lists only their own applications, newest first", async () => {
   );
 
   const listIds = async (userId: string) =>
-    (await listApplications(userId)).map(({ id }) => id);
+    (await listApplications(userId)).applications.map(({ id }) => id);
   expect(await listIds(adaId)).toEqual([second!.id, first!.id]);
   expect(await listIds(graceId)).toEqual([graces!.id]);
+});
+
+describe("listApplications", () => {
+  const list = (userId: string, query: Partial<ApplicationQuery>) =>
+    listApplications(userId, { ...DEFAULT_QUERY, ...query });
+  const listTitles = async (query: Partial<ApplicationQuery>) =>
+    (await list(adaId, query)).applications.map(({ jobTitle }) => jobTitle);
+
+  describe("with a few applications", () => {
+    beforeEach(async () => {
+      const add = (jobTitle: string, values: Partial<ApplicationInput>) =>
+        createApplication(adaId, input({ jobTitle, ...values }));
+      await add("backend Developer", {
+        status: "APPLIED",
+        workArrangement: "REMOTE",
+        employmentType: "FULL_TIME",
+        appliedOn: new Date("2026-12-10"),
+      });
+      await add("Designer", {
+        company: { newName: "Zeta 100%" },
+        status: "APPLIED",
+        workArrangement: "HYBRID",
+        appliedOn: new Date("2026-12-20"),
+      });
+      await add("Розробник C_1", {
+        company: { newName: "beta\\co" },
+        employmentType: "FULL_TIME",
+      });
+      await createApplication(
+        graceId,
+        input({ company: { id: gracesCompanyId }, status: "APPLIED" }),
+      );
+    });
+
+    it("searches the job title and company, ignoring case", async () => {
+      expect(await listTitles({ search: "DEVELOP" })).toEqual([
+        "backend Developer",
+      ]);
+      expect(await listTitles({ search: "zeta" })).toEqual(["Designer"]);
+      expect(await listTitles({ search: "РОЗРОБ" })).toEqual(["Розробник C_1"]);
+      expect(await listTitles({ search: "nothing" })).toEqual([]);
+    });
+
+    it("needs every word, in any order and in either field", async () => {
+      expect(await listTitles({ search: "acme  back" })).toEqual([
+        "backend Developer",
+      ]);
+      expect(await listTitles({ search: "zeta back" })).toEqual([]);
+    });
+
+    it("takes %, _ and \\ as plain characters", async () => {
+      expect(await listTitles({ search: "%" })).toEqual(["Designer"]);
+      expect(await listTitles({ search: "_" })).toEqual(["Розробник C_1"]);
+      expect(await listTitles({ search: "\\" })).toEqual(["Розробник C_1"]);
+    });
+
+    it("combines the search and filters", async () => {
+      expect(await listTitles({ status: "APPLIED" })).toHaveLength(2);
+      expect(await listTitles({ workArrangement: "HYBRID" })).toEqual([
+        "Designer",
+      ]);
+      expect(await listTitles({ employmentType: "FULL_TIME" })).toHaveLength(2);
+      const both = { status: "APPLIED", employmentType: "FULL_TIME" } as const;
+      expect(await listTitles(both)).toEqual(["backend Developer"]);
+      expect(await listTitles({ ...both, search: "zeta" })).toEqual([]);
+    });
+
+    it("sorts, with missing application dates last", async () => {
+      const [backend, designer, third] = [
+        "backend Developer",
+        "Designer",
+        "Розробник C_1",
+      ];
+      const orders = {
+        newest: [third, designer, backend],
+        oldest: [backend, designer, third],
+        "applied-newest": [designer, backend, third],
+        "applied-oldest": [backend, designer, third],
+        // Capital letters make no difference.
+        title: [backend, designer, third],
+        company: [backend, third, designer],
+      } as const;
+      for (const [sort, titles] of Object.entries(orders)) {
+        expect(
+          await listTitles({ sort: sort as keyof typeof orders }),
+          sort,
+        ).toEqual(titles);
+      }
+    });
+
+    it("never finds another user's applications", async () => {
+      expect(await list(adaId, { search: "globex" })).toMatchObject({
+        applications: [],
+        total: 0,
+      });
+      expect((await list(graceId, { status: "APPLIED" })).total).toBe(1);
+    });
+  });
+
+  it("splits a long list into pages without gaps or repeats", async () => {
+    // The same time for all, so only the ID can keep the order steady.
+    const createdAt = new Date("2026-12-01");
+    await prisma.application.createMany({
+      data: Array.from({ length: PAGE_SIZE * 2 + 1 }, () => ({
+        userId: adaId,
+        companyId: adasCompanyId,
+        jobTitle: "Developer",
+        createdAt,
+      })),
+    });
+
+    const ids = new Set<string>();
+    for (const [page, size] of [[1, PAGE_SIZE], [2, PAGE_SIZE], [3, 1]]) {
+      const result = await list(adaId, { page, sort: "title" });
+      expect(result).toMatchObject({
+        page,
+        pageCount: 3,
+        total: PAGE_SIZE * 2 + 1,
+      });
+      expect(result.applications).toHaveLength(size);
+      for (const { id } of result.applications) ids.add(id);
+    }
+    expect(ids.size).toBe(PAGE_SIZE * 2 + 1);
+
+    // Past the end.
+    expect(await list(adaId, { page: 99 })).toMatchObject({ page: 3 });
+    expect(await list(adaId, { page: 99, search: "nothing" })).toMatchObject({
+      applications: [],
+      page: 1,
+      pageCount: 1,
+    });
+  });
 });
 
 describe("a company with applications", () => {
