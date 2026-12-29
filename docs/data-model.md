@@ -64,9 +64,11 @@ Interviews represent scheduled conversations and belong to an application. Field
 
 Interview types are Phone screen, Technical, Behavioral, Final and Other. Only Other keeps a `typeDescription`, limited to 200 characters.
 
-Assessments represent tests or assignments and belong to an application. Their deadline is optional. A single assessment status represents Pending, Passed or Failed. No completion timestamp is required for the MVP.
+Assessments represent tests or assignments and belong to an application. Fields are UUID `id` and `applicationId`, required `type`, optional `typeDescription` and `deadline`, required `status`, and creation and update timestamps. A single assessment status represents Pending, Passed or Failed. The default is Pending. No completion timestamp is required for the MVP. Display the latest `deadline` first, then assessments without one by `createdAt`, newest first.
 
-Both use fixed type categories plus Other with an optional custom description. The assessment category names are deferred until implementation. Neither activity automatically changes application status.
+Assessment types are Coding test, Take-home, Aptitude test and Other. As with interviews, only Other keeps a `typeDescription`, limited to 200 characters.
+
+Both use fixed type categories plus Other with an optional custom description. Neither activity automatically changes application status.
 
 ## Note and Reminder
 
