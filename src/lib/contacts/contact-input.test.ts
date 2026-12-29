@@ -50,6 +50,31 @@ describe("parseContact", () => {
     },
   );
 
+  it.each([
+    "+380 44 123 45 67",
+    "(020) 7946-0958",
+    "044.123.45.67",
+    "030/123456",
+    "12345",
+    "+1 555 010 0199 ext. 12",
+    "555-010-0199x12",
+  ])("accepts the phone number %j as typed", (phone) => {
+    expect(parse({ phone }).input?.phone).toBe(phone);
+  });
+
+  it.each([
+    "call me",
+    "1234",
+    "1234567890123456",
+    "+",
+    "44+1234567",
+    "+380 44 123 45 67 Olena",
+    "1234 ext. 5678",
+    "<b>1234567</b>",
+  ])("refuses the phone number %j", (phone) => {
+    expect(parse({ phone }).error?.field).toBe("phone");
+  });
+
   it("completes a LinkedIn address and refuses unsafe ones", () => {
     expect(parse({ linkedinUrl: "linkedin.com/in/olena" }).input).toMatchObject({
       linkedinUrl: "https://linkedin.com/in/olena",
@@ -60,11 +85,11 @@ describe("parseContact", () => {
   });
 
   it("limits the length", () => {
-    const longest = "a".repeat(MAX_LENGTHS.phone);
-    expect(parse({ phone: longest }).input?.phone).toBe(longest);
-    expect(parse({ phone: `${longest}a` }).error).toEqual({
-      field: "phone",
-      message: "Shorten this to 50 characters.",
+    const longest = "a".repeat(MAX_LENGTHS.jobTitle);
+    expect(parse({ jobTitle: longest }).input?.jobTitle).toBe(longest);
+    expect(parse({ jobTitle: `${longest}a` }).error).toEqual({
+      field: "jobTitle",
+      message: "Shorten this to 200 characters.",
     });
     // Completing the address makes it too long.
     const linkedinUrl = `a.com/${"a".repeat(MAX_LENGTHS.linkedinUrl - 6)}`;

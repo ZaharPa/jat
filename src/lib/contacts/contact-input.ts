@@ -58,6 +58,12 @@ export function parseContact(submitted: ContactFormValues): ParsedContact {
   if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
     return fail("email", "Enter an email address such as olena@acme.com.");
   }
+  if (values.phone && !isPhoneNumber(values.phone)) {
+    return fail(
+      "phone",
+      "Enter a phone number such as +380 44 123 45 67, with 5 to 15 digits.",
+    );
+  }
   if (values.linkedinUrl) {
     const url = parseWebAddress(values.linkedinUrl);
     if (!url) {
@@ -106,6 +112,17 @@ export function parseRole(submitted: string): ParsedRole {
 /** Whether two email addresses match, ignoring case. */
 export function isSameEmail(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+/**
+ * Accepts the usual ways to write a number, with an optional extension such as
+ * "ext. 12". Countries differ too much to check more than the count of digits.
+ */
+function isPhoneNumber(value: string): boolean {
+  const match = /^(\+?[\d ()./-]+?)(?: ?(?:ext\.?|x|#) ?\d{1,6})?$/i.exec(value);
+  const digits = match?.[1].replace(/\D/g, "").length ?? 0;
+  // 15 is the most that an international number can have.
+  return digits >= 5 && digits <= 15;
 }
 
 function tidyText(value: string): string {

@@ -109,6 +109,11 @@ test("warns about a matching email but still lets the user save it", async ({
 
   // Editing the rest of a contact does not repeat the warning.
   await page.getByRole("link", { name: "Olena K", exact: true }).click();
+  await page.getByLabel("Phone").fill("call me");
+  await button(page, "Save").click();
+  await expect(page.getByText("Enter a phone number")).toBeInViewport({
+    ratio: 1,
+  });
   await page.getByLabel("Phone").fill("+380 44 123 45 67");
   await button(page, "Save").click();
   await expect(page).toHaveURL("/contacts");
