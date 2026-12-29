@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { ArchiveButton } from "@/components/archive-button";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { DateTime } from "@/components/date-time";
+import { AddNote } from "@/components/note-form";
+import { NoteItem } from "@/components/note-item";
+import { NoteSortSelect } from "@/components/note-sort-select";
 import { PastEventForm } from "@/components/past-event-form";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
@@ -21,18 +24,25 @@ import {
 import { formatSalary } from "@/lib/applications/salary";
 import { listStatusHistory } from "@/lib/applications/status-history";
 import { requireUser } from "@/lib/auth/session";
+import { parseNoteSort } from "@/lib/notes/note-input";
+import { listNotes } from "@/lib/notes/notes";
 import { formatDateOnly } from "@/lib/time/format";
 
 export const metadata: Metadata = { title: "Application | JAT" };
 
 export default async function ApplicationPage({
   params,
+  searchParams,
 }: PageProps<"/applications/[id]">) {
   const user = await requireUser();
   const { id } = await params;
   const application = await getApplication(user.id, id);
   if (!application) notFound();
-  const history = await listStatusHistory(user.id, application.id);
+  const noteSort = parseNoteSort((await searchParams).notes);
+  const [history, notes] = await Promise.all([
+    listStatusHistory(user.id, application.id),
+    listNotes(user.id, application.id, noteSort),
+  ]);
 
   const { appliedOn, workArrangement, employmentType, jobUrl, jobDescription } =
     application;
@@ -129,6 +139,30 @@ export default async function ApplicationPage({
         </Detail>
       </dl>
 
+      <section aria-labelledby="notes" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="notes" className="text-lg font-semibold tracking-tight">
+            Notes
+          </h2>
+          {notes.length > 1 && <NoteSortSelect sort={noteSort} />}
+        </div>
+        {!isArchived && <AddNote applicationId={application.id} />}
+        {notes.length > 0 ? (
+          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
+            {notes.map((note) => (
+              <NoteItem
+                key={note.id}
+                note={note}
+                timezone={user.timezone}
+                readOnly={isArchived}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-zinc-600 dark:text-zinc-400">No notes yet.</p>
+        )}
+      </section>
+
       <section aria-labelledby="history" className="flex flex-col gap-4">
         <h2 id="history" className="text-lg font-semibold tracking-tight">
           Status history
@@ -148,7 +182,7 @@ export default async function ApplicationPage({
 
       <ConfirmDelete
         label="Delete application"
-        question={`Delete “${application.jobTitle}” at ${application.company.name} and its status history? This cannot be undone. The company stays.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        question={`Delete “${application.jobTitle}” at ${application.company.name} with its notes and status history? This cannot be undone. The company stays.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
       />
     </>

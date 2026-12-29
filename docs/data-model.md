@@ -68,7 +68,7 @@ Both use fixed type categories plus Other with an optional custom description. E
 
 ## Note and Reminder
 
-Notes belong to an application. They use plain text without a required title and can be edited and deleted. Sort by creation or modification time, defaulting to newest-created first.
+Notes belong to an application. Fields are UUID `id` and `applicationId`, required `text`, and creation and update timestamps. The text is stored as typed, including the `**` around bold text. It has no title and is limited to 10,000 characters. Notes can be edited and deleted. Saving the same text again does not count as a change. Sort by creation or modification time, defaulting to newest-created first.
 
 Reminders belong to a user and optionally an application. A reminder may have a due date and time or be undated. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
 
