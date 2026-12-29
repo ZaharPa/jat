@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add, view, edit, search, filter and sort job applications, change their status with a history of every change, write notes on them, and archive, restore or delete them.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add, view, edit, search, filter and sort job applications, change their status with a history of every change, write notes on them, keep a list of contacts and link them to applications, and archive, restore or delete them.
 
 ## Run it locally
 
@@ -65,7 +65,7 @@ Each user may only reach their own records. `src/lib/companies/companies.ts` sho
 - Functions list the fields they save, so extra input cannot change a record's owner.
 - Functions check IDs with `isUuid()` first, because PostgreSQL fails on any other text.
 - A link between two records includes the user, so the database refuses a link to another user's record. See `company` in the `Application` model.
-- Archived applications cannot change until they are restored. Every function that changes an application, or a record that belongs to one, calls `lockApplication()` first and saves nothing if it is archived.
+- Archived applications cannot change until they are restored. Every function that changes an application, or a record that belongs to one, calls `lockApplication()` first and saves nothing if it is archived. The one exception is deleting a contact, which also removes its links to archived applications.
 - Tests in `tests/integration/` use two users to show that neither can list, read, change or delete the other's records.
 
 ESLint stops pages and components from importing the Prisma client directly.

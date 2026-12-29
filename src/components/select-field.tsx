@@ -3,6 +3,8 @@ import { FieldNotes, getNoteProps } from "./field";
 type SelectFieldProps = React.ComponentProps<"select"> & {
   label: string;
   name: string;
+  /** Only needed when the page can have two fields with this name. */
+  id?: string;
   error?: string;
 };
 
@@ -10,22 +12,23 @@ type SelectFieldProps = React.ComponentProps<"select"> & {
 export function SelectField({
   label,
   name,
+  id = name,
   error,
   ...select
 }: SelectFieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <select
-        id={name}
+        id={id}
         name={name}
-        {...getNoteProps(name, undefined, error)}
+        {...getNoteProps(id, undefined, error)}
         className="w-full rounded-md border border-zinc-400 bg-background px-3 py-2 dark:border-zinc-600"
         {...select}
       />
-      <FieldNotes name={name} error={error} />
+      <FieldNotes name={id} error={error} />
     </div>
   );
 }

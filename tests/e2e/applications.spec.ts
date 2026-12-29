@@ -200,7 +200,7 @@ test("a company that gets an application meanwhile is not deleted", async ({
 
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(
-    page.getByText("Not deleted. This company has applications."),
+    page.getByText("Not deleted. This company has applications or contacts."),
   ).toBeVisible();
   await page.goto("/companies");
   await expect(rows(page)).toHaveCount(1);
