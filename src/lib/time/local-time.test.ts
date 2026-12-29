@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getLocalDate, isTimezone, parseLocalDateTime } from "./local-time";
+import {
+  getLocalDate,
+  getLocalDateTime,
+  isTimezone,
+  parseLocalDateTime,
+} from "./local-time";
 
 describe("isTimezone", () => {
   it("accepts only names that exist", () => {
@@ -16,6 +21,18 @@ describe("getLocalDate", () => {
     expect(getLocalDate(moment, "UTC")).toBe("2026-12-31");
     expect(getLocalDate(moment, "Europe/Kyiv")).toBe("2027-01-01");
     expect(getLocalDate(moment, "America/New_York")).toBe("2026-12-31");
+  });
+});
+
+describe("getLocalDateTime", () => {
+  it.each([
+    ["2026-12-20T08:15:00Z", "Europe/Kyiv", "2026-12-20T10:15"],
+    ["2026-07-20T07:15:00Z", "Europe/Kyiv", "2026-07-20T10:15"],
+    ["2026-12-31T23:30:00Z", "Asia/Kathmandu", "2027-01-01T05:15"],
+    ["2026-12-20T05:00:00Z", "America/New_York", "2026-12-20T00:00"],
+  ])("shows %s in %s as %s, and reads it back", (moment, timezone, local) => {
+    expect(getLocalDateTime(new Date(moment), timezone)).toBe(local);
+    expect(parseLocalDateTime(local, timezone)).toEqual(new Date(moment));
   });
 });
 
