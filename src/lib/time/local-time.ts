@@ -41,9 +41,17 @@ function getClockTime(moment: number, timezone: string): number {
 
 /** The date in a timezone as YYYY-MM-DD, which date inputs use. */
 export function getLocalDate(moment: Date, timezone: string): string {
+  return getLocalDateTime(moment, timezone).slice(0, 10);
+}
+
+/**
+ * The date and time in a timezone as YYYY-MM-DDTHH:mm, which datetime-local
+ * inputs use. parseLocalDateTime() reads it back.
+ */
+export function getLocalDateTime(moment: Date, timezone: string): string {
   return new Date(getClockTime(moment.getTime(), timezone))
     .toISOString()
-    .slice(0, 10);
+    .slice(0, 16);
 }
 
 /**

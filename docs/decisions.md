@@ -47,8 +47,8 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Recording a past event does not change current status. It may have an unknown previous status; normal transitions record the previous status. Preserve existing entries. Sort by event time, recording time and entry ID, newest first. The ID provides stable ordering for exact ties without establishing chronology.
 - A history entry can be marked as a mistake, and the mark can be removed. The entry keeps its recorded values and stays visible, but is ignored as evidence of submission and in all dashboard metrics. Marking does not change current status. This corrects statistics without deleting history or allowing entries to be rewritten.
 - Keep Interview and Assessment separate. Interviews require a scheduled time and use fixed types plus Other, with optional duration and location. Location may be a place or meeting URL. Each interview has one outcome: Pending, Passed, Failed or Cancelled. The default is Pending.
-- Assessments have an optional deadline and a single status such as Pending, Passed or Failed. There is no separate completion timestamp in the MVP. Neither activity changes application status automatically.
-- Use fixed interview and assessment types plus Other with an optional custom description. Exact category names are deferred until feature implementation.
+- Assessments have an optional deadline and a single status such as Pending, Passed or Failed. There is no separate completion timestamp in the MVP. Neither activity changes application status automatically. Interviews can be added at any status, because a recruiter may make contact before the user applies. Adding one to a Saved or Applied application offers to change the status to Interview, so a forgotten status does not distort the statistics.
+- Use fixed interview and assessment types plus Other with an optional custom description. Interview types are Phone screen, Technical, Behavioral, Final and Other. The assessment names are deferred until feature implementation.
 - Notes use plain text without a required title and can be edited and deleted. The only formatting is bold, written as `**bold**`, which needs no Markdown package. Default to newest-created first and allow sorting by creation or modification time.
 - Reminders may be independent or application-linked. Deadlines are optional, with date and time when set. Track completion with a timestamp and allow reopening. Show Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred. Linked reminders remain visible inside archived applications and are excluded from the default upcoming list.
 - Show unarchived, ongoing and lifetime counts separately. Ongoing includes unarchived Saved, Applied, Screening, Interview and Offer. Lifetime includes retained archived applications.
@@ -57,5 +57,5 @@ This record contains confirmed decisions and their rationale. See [requirements]
 
 ## Deferred details
 
-Finalize exact interview and assessment type names when implementing those features. Hosting remains a decision for after the local MVP. The AI provider, spending limit and whether AI results are stored remain open until the AI work starts.
+Finalize the assessment type names when implementing that feature. Hosting remains a decision for after the local MVP. The AI provider, spending limit and whether AI results are stored remain open until the AI work starts.
 

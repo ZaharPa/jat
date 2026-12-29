@@ -60,11 +60,13 @@ ApplicationContact links an application and contact using their combined IDs as 
 
 ## Interview and Assessment
 
-Interviews represent scheduled conversations and belong to an application. They require a scheduled date and time. Duration and location are optional. Location can contain a meeting URL or physical location. Each interview has one outcome: Pending, Passed, Failed or Cancelled. The default is Pending.
+Interviews represent scheduled conversations and belong to an application. Fields are UUID `id` and `applicationId`, required `type`, optional `typeDescription`, required `scheduledAt`, optional `durationMinutes` and `location`, required `outcome`, and creation and update timestamps. Location can contain a meeting URL or physical location and is stored as typed, limited to 2,000 characters. Duration is from 1 to 1,440 minutes. Each interview has one outcome: Pending, Passed, Failed or Cancelled. The default is Pending. Display the latest `scheduledAt` first.
+
+Interview types are Phone screen, Technical, Behavioral, Final and Other. Only Other keeps a `typeDescription`, limited to 200 characters.
 
 Assessments represent tests or assignments and belong to an application. Their deadline is optional. A single assessment status represents Pending, Passed or Failed. No completion timestamp is required for the MVP.
 
-Both use fixed type categories plus Other with an optional custom description. Exact category names are deferred until implementation. Neither activity automatically changes application status.
+Both use fixed type categories plus Other with an optional custom description. The assessment category names are deferred until implementation. Neither activity automatically changes application status.
 
 ## Note and Reminder
 

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArchiveButton } from "@/components/archive-button";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { DateTime } from "@/components/date-time";
+import { AddInterview } from "@/components/interview-form";
+import { InterviewItem } from "@/components/interview-item";
 import { LinkContact } from "@/components/contact-link-form";
 import { LinkedContact } from "@/components/linked-contact";
 import { AddNote } from "@/components/note-form";
@@ -28,6 +30,7 @@ import { listStatusHistory } from "@/lib/applications/status-history";
 import { requireUser } from "@/lib/auth/session";
 import { listLinkedContacts } from "@/lib/contacts/contact-links";
 import { listContacts } from "@/lib/contacts/contacts";
+import { listInterviews } from "@/lib/interviews/interviews";
 import { parseNoteSort } from "@/lib/notes/note-input";
 import { listNotes } from "@/lib/notes/notes";
 import { formatDateOnly } from "@/lib/time/format";
@@ -43,12 +46,14 @@ export default async function ApplicationPage({
   const application = await getApplication(user.id, id);
   if (!application) notFound();
   const noteSort = parseNoteSort((await searchParams).notes);
-  const [history, notes, linkedContacts, allContacts] = await Promise.all([
-    listStatusHistory(user.id, application.id),
-    listNotes(user.id, application.id, noteSort),
-    listLinkedContacts(user.id, application.id),
-    listContacts(user.id),
-  ]);
+  const [history, interviews, notes, linkedContacts, allContacts] =
+    await Promise.all([
+      listStatusHistory(user.id, application.id),
+      listInterviews(user.id, application.id),
+      listNotes(user.id, application.id, noteSort),
+      listLinkedContacts(user.id, application.id),
+      listContacts(user.id),
+    ]);
   const linkedIds = new Set(linkedContacts.map((contact) => contact.id));
 
   const { appliedOn, workArrangement, employmentType, jobUrl, jobDescription } =
@@ -146,6 +151,33 @@ export default async function ApplicationPage({
         </Detail>
       </dl>
 
+      <section aria-labelledby="interviews" className="flex flex-col gap-4">
+        <h2 id="interviews" className="text-lg font-semibold tracking-tight">
+          Interviews
+        </h2>
+        {!isArchived && (
+          <AddInterview
+            applicationId={application.id}
+            status={application.status}
+            timezone={user.timezone}
+          />
+        )}
+        {interviews.length > 0 ? (
+          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
+            {interviews.map((interview) => (
+              <InterviewItem
+                key={interview.id}
+                interview={interview}
+                timezone={user.timezone}
+                readOnly={isArchived}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-zinc-600 dark:text-zinc-400">No interviews yet.</p>
+        )}
+      </section>
+
       <section aria-labelledby="contacts" className="flex flex-col gap-4">
         <h2 id="contacts" className="text-lg font-semibold tracking-tight">
           Contacts
@@ -224,7 +256,7 @@ export default async function ApplicationPage({
 
       <ConfirmDelete
         label="Delete application"
-        question={`Delete “${application.jobTitle}” at ${application.company.name} with its notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
       />
     </>
