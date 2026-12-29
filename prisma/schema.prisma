@@ -159,6 +159,7 @@ model Application {
   createdAt       DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
   statusHistory   StatusHistory[]
+  notes           Note[]
 
   @@index([userId])
   @@index([companyId])
@@ -176,6 +177,19 @@ model StatusHistory {
   recordedAt      DateTime           @default(now()) @db.Timestamptz(3)
   /// When the user marked the entry as a mistake. Statistics must ignore it.
   markedMistakeAt DateTime?          @db.Timestamptz(3)
+
+  @@index([applicationId])
+}
+
+/// Belongs to a user through its application.
+model Note {
+  id            String      @id @default(uuid()) @db.Uuid
+  applicationId String      @db.Uuid
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// Plain text. Never show it as HTML.
+  text          String
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
 
   @@index([applicationId])
 }

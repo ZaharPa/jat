@@ -9,12 +9,19 @@ type ConfirmDeleteProps = {
   label: string;
   /** Says what will be deleted. */
   question: string;
-  /** A Server Action that deletes it and opens another page, or says why not. */
+  /** A Server Action that deletes it, or says why not. */
   action: () => Promise<{ error?: string }>;
+  /** The ID of an element that says which one, if the page has several. */
+  describedBy?: string;
 };
 
 /** A delete button that asks for confirmation in place. */
-export function ConfirmDelete({ label, question, action }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  label,
+  question,
+  action,
+  describedBy,
+}: ConfirmDeleteProps) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction, pending] = useActionState<{ error?: string }>(
     action,
@@ -25,6 +32,7 @@ export function ConfirmDelete({ label, question, action }: ConfirmDeleteProps) {
     return (
       <button
         type="button"
+        aria-describedby={describedBy}
         onClick={() => setConfirming(true)}
         className={`${buttonClass} self-start border-red-700 text-red-700 dark:border-red-400 dark:text-red-400`}
       >
