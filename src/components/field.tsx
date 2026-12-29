@@ -37,26 +37,35 @@ export function FieldNotes({ name, hint, error }: FieldNotesProps) {
 type FieldProps = React.ComponentProps<"input"> & {
   label: string;
   name: string;
+  /** Only needed when the page can have two fields with this name. */
+  id?: string;
   hint?: string;
   error?: string;
 };
 
 /** A labelled text input. Required unless told otherwise. */
-export function Field({ label, name, hint, error, ...input }: FieldProps) {
+export function Field({
+  label,
+  name,
+  id = name,
+  hint,
+  error,
+  ...input
+}: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <input
-        id={name}
+        id={id}
         name={name}
         required
-        {...getNoteProps(name, hint, error)}
+        {...getNoteProps(id, hint, error)}
         className="min-w-0 rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
         {...input}
       />
-      <FieldNotes name={name} hint={hint} error={error} />
+      <FieldNotes name={id} hint={hint} error={error} />
     </div>
   );
 }

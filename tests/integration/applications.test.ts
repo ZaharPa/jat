@@ -18,7 +18,7 @@ import {
   updateApplication,
 } from "@/lib/applications/applications";
 import {
-  countCompanyApplications,
+  countCompanyLinks,
   createCompany,
   deleteCompany,
   listCompanies,
@@ -418,16 +418,18 @@ describe("a company with applications", () => {
   it("cannot be deleted until they are gone", async () => {
     const created = await createApplication(adaId, input());
 
-    expect(await countCompanyApplications(adaId, adasCompanyId)).toEqual({
-      total: 1,
+    expect(await countCompanyLinks(adaId, adasCompanyId)).toEqual({
+      applications: 1,
       archived: 0,
+      contacts: 0,
     });
     expect(await deleteCompany(adaId, adasCompanyId)).toBe("in-use");
     // Archiving it changes nothing for the company.
     await setArchived(adaId, created!.id, true);
-    expect(await countCompanyApplications(adaId, adasCompanyId)).toEqual({
-      total: 1,
+    expect(await countCompanyLinks(adaId, adasCompanyId)).toEqual({
+      applications: 1,
       archived: 1,
+      contacts: 0,
     });
     expect(await deleteCompany(adaId, adasCompanyId)).toBe("in-use");
     expect(await listCompanies(adaId)).toHaveLength(1);
@@ -439,9 +441,10 @@ describe("a company with applications", () => {
   it("tells another user nothing", async () => {
     await createApplication(adaId, input());
 
-    expect(await countCompanyApplications(graceId, adasCompanyId)).toEqual({
-      total: 0,
+    expect(await countCompanyLinks(graceId, adasCompanyId)).toEqual({
+      applications: 0,
       archived: 0,
+      contacts: 0,
     });
     expect(await deleteCompany(graceId, adasCompanyId)).toBe("not-found");
   });

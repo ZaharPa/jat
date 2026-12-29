@@ -54,9 +54,9 @@ Display newest first by `changedAt`, then `recordedAt`, then entry ID for stable
 
 ## Contact and ApplicationContact
 
-Contact is reusable within a workspace and may reference a company. Proposed fields include UUID `id`, `userId`, optional `companyId`, required `name`, optional job title, email, phone, LinkedIn URL and notes, plus timestamps. Warn about matching contact emails within a workspace.
+Contact is reusable within a workspace and may reference a company. Fields are UUID `id` and `userId`, optional `companyId`, required `name`, optional `jobTitle`, `email`, `phone`, `linkedinUrl` and `notes`, and creation and update timestamps. Matching emails in the same workspace, ignoring case, produce a warning. The LinkedIn address is a full `http` or `https` address, completed like a company’s website. As with applications, the link to the company covers both `companyId` and `userId`.
 
-ApplicationContact links an application and contact using their combined IDs as its identifier. Each pair can appear only once. The link has an optional free-text relationship role and a creation timestamp. Deleting an application removes links while preserving contacts. Deleting a contact removes links while preserving applications.
+ApplicationContact links an application and contact using their combined IDs as its identifier. Each pair can appear only once. The link has an optional free-text `role`, limited to 200 characters, and a creation timestamp. It also stores `userId`, so the database refuses a link between two users’ records. Deleting an application removes links while preserving contacts. Deleting a contact removes links, including those to archived applications, while preserving applications.
 
 ## Interview and Assessment
 
@@ -74,5 +74,5 @@ Reminders belong to a user and optionally an application. A reminder may have a 
 
 ## Lifecycle
 
-Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Linked reminders are visible within the archived application but excluded from the default upcoming list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
+Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. Linked reminders are visible within the archived application but excluded from the default upcoming list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
 

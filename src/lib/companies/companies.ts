@@ -48,19 +48,23 @@ export async function getCompany(userId: string, id: string) {
 }
 
 /**
- * Counts the user's applications to this company, which block deleting it.
- * Archived ones do too.
+ * Counts the user's applications and contacts at this company, which block
+ * deleting it. Archived applications do too.
  */
-export async function countCompanyApplications(
+export async function countCompanyLinks(
   userId: string,
   id: string,
-): Promise<{ total: number; archived: number }> {
-  if (!isUuid(id)) return { total: 0, archived: 0 };
-  const count = await prisma.application.count({
-    where: { companyId: id, userId },
-    select: { _all: true, archivedAt: true },
-  });
-  return { total: count._all, archived: count.archivedAt };
+): Promise<{ applications: number; archived: number; contacts: number }> {
+  if (!isUuid(id)) return { applications: 0, archived: 0, contacts: 0 };
+  const where = { companyId: id, userId };
+  const [count, contacts] = await Promise.all([
+    prisma.application.count({
+      where,
+      select: { _all: true, archivedAt: true },
+    }),
+    prisma.contact.count({ where }),
+  ]);
+  return { applications: count._all, archived: count.archivedAt, contacts };
 }
 
 export function createCompany(userId: string, input: CompanyInput) {
@@ -82,7 +86,7 @@ export async function updateCompany(
   return count > 0;
 }
 
-/** Deletes nothing if applications use the company or the user has no such one. */
+/** Deletes nothing if the company is in use or the user has no such one. */
 export async function deleteCompany(
   userId: string,
   id: string,
@@ -93,7 +97,7 @@ export async function deleteCompany(
     const { count } = await prisma.company.deleteMany({ where: { id, userId } });
     return count > 0 ? "deleted" : "not-found";
   } catch (error) {
-    // The database checks, so an application added at this moment counts too.
+    // The database checks, so a link added at this moment counts too.
     if (isForeignKeyError(error)) return "in-use";
     throw error;
   }

@@ -63,7 +63,7 @@ export async function removeCompany(id: string): Promise<{ error?: string }> {
   const user = await requireUser();
 
   if ((await deleteCompany(user.id, id)) === "in-use") {
-    return { error: "Not deleted. This company has applications." };
+    return { error: "Not deleted. This company has applications or contacts." };
   }
 
   revalidatePath("/companies");

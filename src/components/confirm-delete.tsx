@@ -8,11 +8,13 @@ const buttonClass =
 type ConfirmDeleteProps = {
   label: string;
   /** Says what will be deleted. */
-  question: string;
+  question: React.ReactNode;
   /** A Server Action that deletes it, or says why not. */
   action: () => Promise<{ error?: string }>;
   /** The ID of an element that says which one, if the page has several. */
   describedBy?: string;
+  /** The button that confirms. */
+  confirmLabel?: string;
 };
 
 /** A delete button that asks for confirmation in place. */
@@ -21,6 +23,7 @@ export function ConfirmDelete({
   question,
   action,
   describedBy,
+  confirmLabel = "Delete",
 }: ConfirmDeleteProps) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction, pending] = useActionState<{ error?: string }>(
@@ -46,16 +49,16 @@ export function ConfirmDelete({
       action={formAction}
       className="flex max-w-lg flex-col gap-3"
     >
-      <p role="alert" className="text-sm break-words">
+      <div role="alert" className="text-sm [overflow-wrap:anywhere]">
         {state.error ?? question}
-      </p>
+      </div>
       <div className="flex gap-3">
         <button
           type="submit"
           disabled={pending}
           className={`${buttonClass} border-red-700 bg-red-700 text-white`}
         >
-          Delete
+          {confirmLabel}
         </button>
         <button
           type="button"

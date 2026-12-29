@@ -31,6 +31,7 @@ model User {
   accounts      Account[]
   companies     Company[]
   applications  Application[]
+  contacts      Contact[]
 }
 
 model Session {
@@ -96,6 +97,7 @@ model Company {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   applications Application[]
+  contacts     Contact[]
 
   /// Lets linked records require a company of the same user.
   @@unique([id, userId])
@@ -134,33 +136,36 @@ enum SalaryPeriod {
 }
 
 model Application {
-  id              String            @id @default(uuid()) @db.Uuid
-  userId          String            @db.Uuid
-  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyId       String            @db.Uuid
+  id              String               @id @default(uuid()) @db.Uuid
+  userId          String               @db.Uuid
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId       String               @db.Uuid
   /// Includes the user, so the database refuses another user's company. NoAction
   /// blocks deleting a company in use, but unlike Restrict lets a user be deleted.
-  company         Company           @relation(fields: [companyId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  company         Company              @relation(fields: [companyId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
   jobTitle        String
-  status          ApplicationStatus @default(SAVED)
+  status          ApplicationStatus    @default(SAVED)
   jobUrl          String?
   jobDescription  String?
   location        String?
   workArrangement WorkArrangement?
   employmentType  EmploymentType?
-  salaryMin       Decimal?          @db.Decimal(12, 2)
-  salaryMax       Decimal?          @db.Decimal(12, 2)
+  salaryMin       Decimal?             @db.Decimal(12, 2)
+  salaryMax       Decimal?             @db.Decimal(12, 2)
   /// An ISO 4217 code, such as EUR.
   salaryCurrency  String?
   salaryPeriod    SalaryPeriod?
-  appliedOn       DateTime?         @db.Date
+  appliedOn       DateTime?            @db.Date
   /// When the user archived it. Nothing else about it can change until restored.
-  archivedAt      DateTime?         @db.Timestamptz(3)
-  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+  archivedAt      DateTime?            @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
   statusHistory   StatusHistory[]
   notes           Note[]
+  contacts        ApplicationContact[]
 
+  /// Lets links to contacts require an application of the same user.
+  @@unique([id, userId])
   @@index([userId])
   @@index([companyId])
 }
@@ -192,4 +197,44 @@ model Note {
   updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
 
   @@index([applicationId])
+}
+
+model Contact {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId   String?  @db.Uuid
+  /// Includes the user and blocks deleting a company in use, as in Application.
+  company     Company? @relation(fields: [companyId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  name        String
+  jobTitle    String?
+  email       String?
+  phone       String?
+  linkedinUrl String?
+  notes       String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  applications ApplicationContact[]
+
+  /// Lets links to applications require a contact of the same user.
+  @@unique([id, userId])
+  @@index([userId])
+  @@index([companyId])
+}
+
+/// Links a contact to an application. Deleting either one deletes the link.
+model ApplicationContact {
+  applicationId String      @db.Uuid
+  contactId     String      @db.Uuid
+  /// The owner of both. The database refuses a link between two users' records.
+  userId        String      @db.Uuid
+  application   Application @relation(fields: [applicationId, userId], references: [id, userId], onDelete: Cascade)
+  contact       Contact     @relation(fields: [contactId, userId], references: [id, userId], onDelete: Cascade)
+  /// What the contact does in this application, such as "Recruiter".
+  role          String?
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@id([applicationId, contactId])
+  @@index([contactId])
 }
