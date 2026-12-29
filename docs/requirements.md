@@ -39,7 +39,7 @@ Users may mark a history entry, including the initial one, as a mistake after co
 
 ## Related records and lifecycle
 
-- Notes are editable, deletable plain text without a required title. Default to newest-created first and allow sorting by creation or modification time. Deleting a note asks for confirmation.
+- Notes are editable, deletable plain text without a required title. Text between double asterisks, as in `**bold**`, shows as bold. There is no other formatting, and HTML shows as typed. Default to newest-created first and allow sorting by creation or modification time. Deleting a note asks for confirmation.
 - Contacts are reusable across applications and may optionally belong to a company. Deleting a contact removes its links but preserves applications. Explain this consequence in the confirmation UI.
 - Interviews require a scheduled date and time. Duration and location are optional; location may be a physical place or meeting URL. Each interview has one outcome: Pending, Passed, Failed or Cancelled. New interviews default to Pending.
 - Assessments may have a deadline. Use a single status of Pending, Passed or Failed for the MVP. This does not distinguish a submitted assessment awaiting a result.

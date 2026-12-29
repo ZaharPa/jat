@@ -186,7 +186,7 @@ model Note {
   id            String      @id @default(uuid()) @db.Uuid
   applicationId String      @db.Uuid
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  /// Plain text. Never show it as HTML.
+  /// As typed, with ** around bold text. Never show it as HTML.
   text          String
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime    @updatedAt @db.Timestamptz(3)

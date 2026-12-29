@@ -19,6 +19,8 @@ import { FieldNotes, getNoteProps } from "./field";
 const buttonClass =
   "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
 
+const HINT = "For bold text, type **bold**.";
+
 /** A button that opens a form for adding a note. */
 export function AddNote({ applicationId }: { applicationId: string }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -103,10 +105,10 @@ export function NoteForm({ target, text, onClose }: NoteFormProps) {
           autoFocus
           maxLength={MAX_NOTE_LENGTH}
           defaultValue={text}
-          {...getNoteProps(id, undefined, state.error)}
+          {...getNoteProps(id, HINT, state.error)}
           className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
         />
-        <FieldNotes name={id} error={state.error} />
+        <FieldNotes name={id} hint={HINT} error={state.error} />
       </div>
       <div className="flex gap-3">
         <button type="submit" disabled={pending} className={buttonClass}>

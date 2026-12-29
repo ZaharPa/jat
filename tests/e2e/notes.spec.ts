@@ -33,7 +33,9 @@ test("adds, sorts, edits and deletes notes", async ({ page }) => {
   // HTML shows as it was typed.
   await expect(notes(page).getByText("First <b>bold</b>")).toBeVisible();
   await expect(notes(page).locator("b")).toHaveCount(0);
-  await addNote(page, "Second");
+  await addNote(page, "Second, with **bold** text");
+  await expect(notes(page).locator("strong")).toHaveText("bold");
+  await expect(notes(page).first()).toContainText("Second, with bold text");
   await expect(notes(page)).toHaveText([/^Second/, /^First/]);
   await expect(notes(page).filter({ hasText: "changed" })).toHaveCount(0);
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { removeNote } from "@/lib/notes/actions";
+import { splitBoldText } from "@/lib/notes/bold-text";
 import { ConfirmDelete } from "./confirm-delete";
 import { DateTime } from "./date-time";
 import { NoteForm } from "./note-form";
@@ -40,7 +41,9 @@ export function NoteItem({ note, timezone, readOnly }: NoteItemProps) {
         id={textId}
         className="whitespace-pre-wrap [overflow-wrap:anywhere]"
       >
-        {note.text}
+        {splitBoldText(note.text).map((part, index) =>
+          part.isBold ? <strong key={index}>{part.text}</strong> : part.text,
+        )}
       </p>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         <DateTime date={note.createdAt} timezone={timezone} />
