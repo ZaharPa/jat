@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { InterviewOutcome } from "@/generated/prisma/enums";
 import { requireUser } from "@/lib/auth/session";
 import { isTimezone } from "@/lib/time/local-time";
 import { getText } from "@/lib/validation/form-data";
@@ -21,7 +22,8 @@ export type InterviewTarget = { interviewId: string } | { applicationId: string 
 
 export type InterviewFormState = {
   error?: { field?: InterviewField; message: string };
-  isSaved?: boolean;
+  /** The outcome of the interview, once it is saved. */
+  savedOutcome?: InterviewOutcome;
 };
 
 /** Adds an interview or changes one. */
@@ -61,7 +63,7 @@ export async function saveInterview(
   }
 
   revalidatePath("/applications/[id]", "page");
-  return { isSaved: true };
+  return { savedOutcome: input.outcome };
 }
 
 /** Deletes an interview. One that is already gone needs no error. */

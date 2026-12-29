@@ -15,6 +15,20 @@ const field = (page: Page, name: string) =>
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
+const question = (page: Page) => section(page).getByRole("alert");
+const status = (page: Page) => page.getByLabel("Status", { exact: true });
+const history = (page: Page) =>
+  page.getByRole("region", { name: "Status history" }).getByRole("listitem");
+
+async function addInterview(page: Page, outcome = "Pending") {
+  await button(page, "Add an interview").click();
+  await field(page, "Type").selectOption("Technical");
+  await field(page, "Date and time").fill("2026-07-20T10:15");
+  await field(page, "Outcome").selectOption(outcome);
+  await button(page, "Save interview").click();
+  await expect(section(page).getByText("Interview added.")).toBeInViewport();
+}
+
 async function setTimezone(page: Page, timezone: string) {
   await page.goto("/settings");
   await page.getByLabel("Timezone").selectOption(timezone);
@@ -44,6 +58,7 @@ test("adds, edits and deletes interviews, keeping the status", async ({
   await field(page, "Date and time").fill("2026-07-20T10:15");
   await button(page, "Save interview").click();
   await expect(section(page).getByText("Interview added.")).toBeInViewport();
+  await button(page, "Keep Saved").click();
   await expect(button(page, "Add an interview")).toBeFocused();
   await expect(interviews(page)).toContainText("Phone screen");
   await expect(interviews(page)).toContainText("Pending");
@@ -99,10 +114,64 @@ test("adds, edits and deletes interviews, keeping the status", async ({
 
   await page.reload();
   await expect(interviews(page)).toHaveCount(1);
-  await expect(page.getByLabel("Status", { exact: true })).toHaveValue("SAVED");
+  await expect(status(page)).toHaveValue("SAVED");
+  await expect(history(page)).toHaveCount(1);
+});
+
+test("offers to change the status, asking for a missing application date", async ({
+  page,
+}) => {
+  await addInterview(page);
+  await expect(question(page)).toContainText("status is still Saved");
+  await expect(question(page)).toBeInViewport({ ratio: 1 });
+  await expect(question(page)).toBeFocused();
+  await expect(status(page)).toHaveValue("SAVED");
+
+  await button(page, "Change to Interview").click();
+  await expect(question(page)).toContainText("When did you apply?");
+  await expect(question(page)).toBeInViewport({ ratio: 1 });
+  await expect(status(page)).toHaveValue("SAVED");
+  await section(page).getByLabel("Application date").fill("2026-07-01");
+  await button(page, "Save with date").click();
   await expect(
-    page.getByRole("region", { name: "Status history" }).getByRole("listitem"),
-  ).toHaveCount(1);
+    section(page).getByText("Status changed to Interview."),
+  ).toBeInViewport();
+  await expect(question(page)).toHaveCount(0);
+  await expect(button(page, "Add an interview")).toBeFocused();
+  await expect(status(page)).toHaveValue("INTERVIEW");
+  await expect(history(page)).toHaveCount(2);
+  await expect(page.getByText("Jul 1, 2026", { exact: true })).toBeVisible();
+
+  // The status is up to date now, so the next interview does not ask.
+  await addInterview(page);
+  await expect(interviews(page)).toHaveCount(2);
+  await expect(question(page)).toHaveCount(0);
+});
+
+test("changes the status only if the user agrees", async ({ page }) => {
+  // A cancelled interview is no reason to change it.
+  await addInterview(page, "Cancelled");
+  await expect(interviews(page)).toHaveCount(1);
+  await expect(question(page)).toHaveCount(0);
+
+  // The date can be skipped, and declining changes nothing.
+  await status(page).selectOption("Applied");
+  await button(page, "Change status").click();
+  await button(page, "Save without a date").click();
+  await expect(page.getByText("Status changed to Applied.")).toBeVisible();
+  await addInterview(page);
+  await button(page, "Keep Applied").click();
+  await expect(question(page)).toHaveCount(0);
+  await expect(status(page)).toHaveValue("APPLIED");
+  await expect(history(page)).toHaveCount(2);
+
+  await addInterview(page);
+  await button(page, "Change to Interview").click();
+  await button(page, "Save without a date").click();
+  // The status form shows the new status, not what was chosen there before.
+  await expect(status(page)).toHaveValue("INTERVIEW");
+  await expect(page.getByText("Status changed to Applied.")).toHaveCount(0);
+  await expect(history(page)).toHaveCount(3);
 });
 
 test("reads and shows times in the browser's timezone, then in the chosen one", async ({

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ApplicationStatus, InterviewOutcome } from "@/generated/prisma/enums";
 import {
   saveInterview,
   type InterviewFormState,
@@ -19,9 +20,14 @@ import {
   type InterviewField,
   type InterviewInput,
 } from "@/lib/interviews/interview-input";
-import { INTERVIEW_TYPE_LABELS, OUTCOME_LABELS } from "@/lib/interviews/options";
+import {
+  INTERVIEW_TYPE_LABELS,
+  OUTCOME_LABELS,
+  suggestsInterviewStatus,
+} from "@/lib/interviews/options";
 import { useBrowserTimezone } from "@/lib/time/use-browser-timezone";
 import { Field } from "./field";
+import { InterviewStatusQuestion } from "./interview-status-question";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
 
@@ -30,23 +36,34 @@ const buttonClass =
 
 type AddInterviewProps = {
   applicationId: string;
+  status: ApplicationStatus;
   /** The user's setting. Without one, the browser's timezone is used. */
   timezone: string | null | undefined;
 };
 
-/** A button that opens a form for adding an interview. */
-export function AddInterview({ applicationId, timezone }: AddInterviewProps) {
+/**
+ * A button that opens a form for adding an interview. Afterwards, it can offer
+ * to change the application's status.
+ */
+export function AddInterview({
+  applicationId,
+  status,
+  timezone,
+}: AddInterviewProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [wasOpen, setWasOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [addedOutcome, setAddedOutcome] = useState<InterviewOutcome>();
+  const button = useRef<HTMLButtonElement>(null);
 
   if (isOpen) {
     return (
       <InterviewForm
         target={{ applicationId }}
         timezone={timezone}
-        onClose={(isSaved) => {
-          setMessage(isSaved ? "Interview added." : "");
+        onClose={(savedOutcome) => {
+          setMessage(savedOutcome ? "Interview added." : "");
+          setAddedOutcome(savedOutcome);
           setWasOpen(true);
           setIsOpen(false);
         }}
@@ -55,19 +72,33 @@ export function AddInterview({ applicationId, timezone }: AddInterviewProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        // Keyboard users continue from here when the form closes.
-        autoFocus={wasOpen}
-        onClick={() => setIsOpen(true)}
-        className={buttonClass}
-      >
-        Add an interview
-      </button>
-      <p role="status" className="text-sm empty:hidden">
-        {message}
-      </p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          ref={button}
+          type="button"
+          // Keyboard users continue from here when the form closes.
+          autoFocus={wasOpen}
+          onClick={() => setIsOpen(true)}
+          className={buttonClass}
+        >
+          Add an interview
+        </button>
+        <p role="status" className="text-sm empty:hidden">
+          {message}
+        </p>
+      </div>
+      {addedOutcome && suggestsInterviewStatus(status, addedOutcome) && (
+        <InterviewStatusQuestion
+          applicationId={applicationId}
+          status={status}
+          onClose={(newMessage) => {
+            setMessage(newMessage);
+            setAddedOutcome(undefined);
+            button.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -77,7 +108,8 @@ type InterviewFormProps = {
   /** The current details of an interview to change. */
   interview?: InterviewInput;
   timezone: string | null | undefined;
-  onClose: (isSaved: boolean) => void;
+  /** Gets the interview's outcome if it was saved. */
+  onClose: (savedOutcome?: InterviewOutcome) => void;
 };
 
 export function InterviewForm({
@@ -89,7 +121,7 @@ export function InterviewForm({
   const [state, formAction, pending] = useActionState(
     async (_previous: InterviewFormState, formData: FormData) => {
       const next = await saveInterview(target, formData);
-      if (next.isSaved) onClose(true);
+      if (next.savedOutcome) onClose(next.savedOutcome);
       return next;
     },
     {},
@@ -210,7 +242,7 @@ export function InterviewForm({
         </button>
         <button
           type="button"
-          onClick={() => onClose(false)}
+          onClick={() => onClose()}
           className={buttonClass}
         >
           Cancel

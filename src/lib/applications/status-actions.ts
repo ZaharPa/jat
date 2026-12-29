@@ -28,6 +28,8 @@ function getTimezone(user: { timezone?: string | null }, formData: FormData) {
 export type StatusFormState = {
   error?: string;
   message?: string;
+  /** The status that the message is about. */
+  savedStatus?: ApplicationStatus;
   /** Nothing was saved yet, because this status needs a date or a refusal. */
   asksForDate?: { status: ApplicationStatus; suggestedDate: string };
 };
@@ -83,6 +85,7 @@ export async function saveStatus(
   revalidatePath("/applications", "layout");
   const label = STATUS_LABELS[status];
   return {
+    savedStatus: status,
     message:
       result === "changed"
         ? `Status changed to ${label}.`

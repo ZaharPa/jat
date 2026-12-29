@@ -158,6 +158,7 @@ export default async function ApplicationPage({
         {!isArchived && (
           <AddInterview
             applicationId={application.id}
+            status={application.status}
             timezone={user.timezone}
           />
         )}
