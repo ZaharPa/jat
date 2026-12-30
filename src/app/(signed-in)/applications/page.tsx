@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ApplicationBoard } from "@/components/application-board";
 import { ApplicationFilters } from "@/components/application-filters";
+import { ViewSwitch } from "@/components/view-switch";
 import {
   DEFAULT_QUERY,
   getApplicationsHref,
@@ -9,7 +11,10 @@ import {
   SHOW_LABELS,
   type ApplicationQuery,
 } from "@/lib/applications/application-query";
-import { listApplications } from "@/lib/applications/applications";
+import {
+  listApplications,
+  listBoardApplications,
+} from "@/lib/applications/applications";
 import { STATUS_LABELS } from "@/lib/applications/options";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateOnly } from "@/lib/time/format";
@@ -26,6 +31,12 @@ export default async function ApplicationsPage({
     query,
   );
   const narrowed = isNarrowed(query);
+  // The board has no search, filters, sorting or pages, so an address with any
+  // of them shows the table.
+  const isBoard =
+    user.preferredView === "KANBAN" &&
+    total > 0 &&
+    getApplicationsHref(query) === "/applications";
   const isEmpty = total === 0 && !narrowed;
   const isArchive = query.show === "archived";
   const hasOnlyArchived =
@@ -36,7 +47,8 @@ export default async function ApplicationsPage({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* As wide as on other pages, also above the full-width board. */}
+      <div className="mx-auto flex w-full max-w-[61rem] flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <h1 className="text-2xl font-semibold tracking-tight">Applications</h1>
           {(!isEmpty || isArchive || hasOnlyArchived) && (
@@ -56,6 +68,9 @@ export default async function ApplicationsPage({
               ))}
             </nav>
           )}
+          {!isEmpty && !isArchive && (
+            <ViewSwitch view={isBoard ? "KANBAN" : "TABLE"} />
+          )}
         </div>
         <Link
           href="/applications/new"
@@ -73,6 +88,17 @@ export default async function ApplicationsPage({
               ? "All your applications are archived."
               : "You have no applications yet."}
         </p>
+      ) : isBoard ? (
+        <ApplicationBoard
+          cards={(await listBoardApplications(user.id)).map((application) => ({
+            id: application.id,
+            jobTitle: application.jobTitle,
+            companyName: application.company.name,
+            status: application.status,
+            appliedOn:
+              application.appliedOn && formatDateOnly(application.appliedOn),
+          }))}
+        />
       ) : (
         <>
           <ApplicationFilters query={query} />
@@ -84,7 +110,7 @@ export default async function ApplicationsPage({
         </>
       )}
 
-      {total > 0 && (
+      {total > 0 && !isBoard && (
         <table className="w-full border-y border-zinc-300 text-left dark:border-zinc-700">
           <thead className="text-sm text-zinc-600 dark:text-zinc-400">
             <tr>
@@ -130,7 +156,7 @@ export default async function ApplicationsPage({
         </table>
       )}
 
-      {pageCount > 1 && (
+      {pageCount > 1 && !isBoard && (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {page > 1 && (
             <Link

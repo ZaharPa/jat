@@ -32,10 +32,18 @@ export const auth = betterAuth({
     transaction: true,
   }),
   user: {
-    // JAT's own field, returned with the signed-in user. Only JAT's settings
-    // page changes it.
+    // JAT's own fields, returned with the signed-in user. Only JAT's own code
+    // changes them.
     additionalFields: {
       timezone: { type: "string", required: false, input: false },
+      preferredView: {
+        type: "string",
+        required: false,
+        input: false,
+        // As in the database. Without it, registering an email that already has
+        // an account would answer differently.
+        defaultValue: "TABLE",
+      },
     },
   },
   emailAndPassword: {

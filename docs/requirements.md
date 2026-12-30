@@ -29,6 +29,8 @@ When an application is created in or changed to Applied, Screening, Interview, O
 
 In Table View, search covers the job title and company name. Every word must match, in either field, ignoring case. Filters cover status, work arrangement and employment type, one value each. Sort by when the application was added, application date, job title or company; newest added comes first by default, and applications without a date come last when sorting by date. Search, filters and sorting combine, and the page's address keeps them. Lists are split into pages of 25.
 
+The Kanban Board shows all current applications in seven columns, one for each status. It has no search, filters or pages. In each column, the application whose status changed last comes first; there is no manual order, and recording a past event does not move a card. Users change a status by dragging a card to another column or with the card's “Change status” button, which works with the keyboard. If the status cannot be saved, the card returns to its column and a message says why. When the application date is missing, JAT asks for it in a dialog, and cancelling leaves the status unchanged. JAT opens the last view used on any device. Archived applications, and page addresses with a search, filters or sorting, always show in the table.
+
 ## Status history
 
 Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.
