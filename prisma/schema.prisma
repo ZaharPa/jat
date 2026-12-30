@@ -33,6 +33,7 @@ model User {
   applications  Application[]
   contacts      Contact[]
   reminders     Reminder[]
+  aiRequests    AiRequest[]
 }
 
 model Session {
@@ -325,4 +326,16 @@ model Reminder {
 
   @@index([userId])
   @@index([applicationId])
+}
+
+/// One request to the AI service in the last 24 hours, to enforce the limits.
+/// Holds nothing that was sent or answered.
+model AiRequest {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// Empty once the user is deleted, so the request still counts in the total.
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
 }

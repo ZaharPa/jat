@@ -19,6 +19,10 @@ const eslintConfig = defineConfig([
               message:
                 "Use a function from src/lib that takes the signed-in user's ID.",
             },
+            {
+              group: ["**/lib/ai/groq", "**/lib/ai/provider"],
+              message: "Use askAi() from src/lib/ai/ai.ts, which has the limits.",
+            },
           ],
         },
       ],

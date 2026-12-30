@@ -61,6 +61,9 @@ Permanent account deletion removes the entire personal workspace, including arch
 - Interview preparation suggests practice questions for an application.
 - A user can paste a job description and have AI propose values for a new application. The user reviews and can edit them, and nothing is saved until the user confirms. Existing application rules apply, including required fields, salary rules and company-name warnings.
 - AI does not create or change records on its own. Applications can always be created and edited without AI.
+- AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.
+- AI features accept texts of up to 15,000 characters.
+- AI can be switched off for the whole of JAT, and everything else keeps working.
 
 ## Dashboard definitions
 

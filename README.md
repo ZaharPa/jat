@@ -84,6 +84,18 @@ Locally, [Mailpit](https://mailpit.axllent.org) catches every email instead of d
 
 `SMTP_URL` and `EMAIL_FROM` in `.env` set the mail server and the sender. The emails are written in `src/lib/auth/emails.ts` and sent by `src/lib/email/send-email.ts`. If sending fails, the page looks the same, so check the server's log.
 
+## AI service
+
+The AI features will use [Groq](https://groq.com)'s free plan. None of them exist yet, only the connection. Without a key they are off, and the rest of JAT works as usual.
+
+1. Create a free key at <https://console.groq.com/keys>. Do not add a payment card, so nothing can be charged.
+2. Put it in `.env` as `GROQ_API_KEY`. Never commit it or share it.
+3. Run `npm run ai:check`. It sends one small request and prints the answer.
+
+The code is in `src/lib/ai/`. Features call `askAi()` in `ai.ts`, which enforces the limits in `usage.ts`, and check `isAiEnabled()` before showing an AI button. `ai:check` skips JAT's own limits. To use another service, write a file like `groq.ts` for it and change `provider` in `ai.ts`. The reasons are in the [AI service decision](docs/decisions.md#ai-service).
+
+Automated tests never call the real service.
+
 ## Tests
 
 Unit and database tests use [Vitest](https://vitest.dev). Browser tests use [Playwright](https://playwright.dev). Start the [local database and test inbox](#run-it-locally) first, and check that `.env` has the `TEST_DATABASE_URL` line from `.env.example`.
@@ -112,6 +124,7 @@ GitHub Actions runs the type check, ESLint and all tests on every pull request, 
 | `npm run lint` | Run ESLint |
 | `npm test` | Run unit and database tests |
 | `npm run test:e2e` | Run browser tests |
+| `npm run ai:check` | Check the AI service key with one small request |
 | `npm run db:migrate` | Apply new migrations, and create one after a schema change |
 | `npm run db:generate` | Regenerate the Prisma client |
 | `npm run build` | Create a production build |

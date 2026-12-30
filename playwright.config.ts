@@ -17,6 +17,8 @@ export default defineConfig({
       DATABASE_URL: getTestDatabaseUrl(),
       BETTER_AUTH_URL: baseURL,
       ...TEST_EMAIL_SETTINGS,
+      // Tests never call the real AI service, even if .env has a key.
+      GROQ_API_KEY: "",
     },
     url: baseURL,
     reuseExistingServer: false,

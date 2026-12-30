@@ -76,6 +76,10 @@ Notes belong to an application. Fields are UUID `id` and `applicationId`, requir
 
 Reminders belong to a user and optionally an application. Fields are UUID `id` and `userId`, optional `applicationId`, required `text`, optional `dueAt`, and creation and update timestamps. The text is limited to 500 characters. The link to the application covers both `applicationId` and `userId`, so the database refuses another user's application. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
 
+## AiRequest
+
+One request to the AI service in the last 24 hours, used only to enforce the limits. Fields are UUID `id`, `userId` and a creation timestamp. It holds nothing that was sent or answered. Older entries are deleted at the next request. Deleting a user clears `userId`, so the request still counts in the total for all users.
+
 ## Lifecycle
 
 Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
