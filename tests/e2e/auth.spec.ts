@@ -29,15 +29,15 @@ test("registers, confirms the email, signs out and signs in again", async ({ pag
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
-  await page.goto("/workspace");
+  await page.goto("/dashboard");
   await expect(page).toHaveURL("/sign-in");
 
   await signIn(page, email, password);
-  await expect(page).toHaveURL("/workspace");
+  await expect(page).toHaveURL("/dashboard");
 
   // Signed-in users have no use for the sign-in page.
   await page.goto("/sign-in");
-  await expect(page).toHaveURL("/workspace");
+  await expect(page).toHaveURL("/dashboard");
 });
 
 test("ends the session itself on sign-out", async ({ page, context }) => {
@@ -49,7 +49,7 @@ test("ends the session itself on sign-out", async ({ page, context }) => {
 
   // Even a copy of the old cookie no longer works.
   await context.addCookies(signedInCookies);
-  await page.goto("/workspace");
+  await page.goto("/dashboard");
   await expect(page).toHaveURL("/sign-in");
 });
 
@@ -125,7 +125,7 @@ test("sends signed-out visitors from protected pages to sign-in", async ({
   page,
 }) => {
   for (const path of [
-    "/workspace",
+    "/dashboard",
     "/applications",
     "/applications/new",
     "/companies",
@@ -159,7 +159,7 @@ test("asks for a confirmed email before the first sign-in", async ({ page }) => 
   await page.goto(getLink(await waitForEmail(email, 2)));
   await page.getByRole("link", { name: "Sign in" }).click();
   await signIn(page, email, password);
-  await expect(page).toHaveURL("/workspace");
+  await expect(page).toHaveURL("/dashboard");
 });
 
 test("explains a confirmation link that does not work", async ({ page }) => {
@@ -190,12 +190,12 @@ test("sets a new password from an emailed link", async ({ page }) => {
   await expect(page).toHaveURL("/password-changed");
 
   // The browser was signed in before, and no longer is.
-  await page.goto("/workspace");
+  await page.goto("/dashboard");
   await expect(page).toHaveURL("/sign-in");
   await signIn(page, email, password);
   await expect(errorMessage(page)).toContainText("incorrect");
   await signIn(page, email, newPassword);
-  await expect(page).toHaveURL("/workspace");
+  await expect(page).toHaveURL("/dashboard");
 
   await page.goto(link);
   await page.getByLabel("New password").fill("yet another password");

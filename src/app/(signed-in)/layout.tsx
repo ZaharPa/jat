@@ -11,7 +11,7 @@ export default function SignedInLayout({ children }: LayoutProps<"/">) {
     <>
       <header className="border-b border-zinc-300 dark:border-zinc-700">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3 sm:gap-x-6">
-          <Link href="/workspace" className="text-lg font-semibold tracking-tight">
+          <Link href="/dashboard" className="text-lg font-semibold tracking-tight">
             JAT
           </Link>
           <MainNav />

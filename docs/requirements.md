@@ -64,6 +64,8 @@ Permanent account deletion removes the entire personal workspace, including arch
 
 ## Dashboard definitions
 
+- The dashboard is the first page after signing in. It shows the Unarchived count, labelled Current like the list of applications, the Ongoing and Lifetime counts, and a count of unarchived applications for each status. The Current count and each status link to the matching list of applications.
+- Upcoming activities are the interviews, assessment deadlines and reminder deadlines in the next 7 days, counted as 168 hours from now, earliest first. They cover Pending interviews, Pending assessments and reminders that are not completed. Leave out those of archived applications. An activity leaves the list when its time comes. Each one links to its application, or to the reminder list for a reminder without one.
 - Unarchived counts all unarchived applications. Ongoing counts unarchived Saved, Applied, Screening, Interview and Offer applications. Lifetime counts all retained applications, including archived ones.
 - Applied, Screening, Interview, Offer and Rejected are evidence of submission, either as the current status or as the new status of a history entry not marked as a mistake. Withdrawn alone is insufficient.
 - For a selected period, the response-rate cohort contains submitted applications with a known submission date in that period. Exclude applications without `appliedOn`; do not substitute creation time.

@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Create an account | JAT" };
 
 export default async function RegisterPage() {
-  if (await getCurrentUser()) redirect("/workspace");
+  if (await getCurrentUser()) redirect("/dashboard");
 
   return (
     <>

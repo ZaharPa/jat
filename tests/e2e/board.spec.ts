@@ -169,7 +169,7 @@ test("opens in the last view used, on another device too", async ({
   const other = await otherContext.newPage();
   await other.goto("/sign-in");
   await signIn(other, email, password);
-  await expect(other).toHaveURL("/workspace");
+  await expect(other).toHaveURL("/dashboard");
   await other.getByRole("link", { name: "Applications", exact: true }).click();
   await expect(titles(other, "Saved")).toHaveCount(3);
 
