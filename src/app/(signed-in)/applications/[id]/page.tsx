@@ -8,7 +8,6 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { DateTime } from "@/components/date-time";
 import { AddInterview } from "@/components/interview-form";
 import { InterviewItem } from "@/components/interview-item";
-import { JobAnalysis } from "@/components/job-analysis";
 import { LinkContact } from "@/components/contact-link-form";
 import { LinkedContact } from "@/components/linked-contact";
 import { AddNote } from "@/components/note-form";
@@ -19,7 +18,6 @@ import { AddReminder } from "@/components/reminder-form";
 import { ReminderItem } from "@/components/reminder-item";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
-import { AI_SERVICE_NAME, isAiEnabled, MAX_AI_TEXT_LENGTH } from "@/lib/ai/ai";
 import { removeApplication } from "@/lib/applications/actions";
 import {
   DEFAULT_QUERY,
@@ -38,7 +36,6 @@ import { requireUser } from "@/lib/auth/session";
 import { listLinkedContacts } from "@/lib/contacts/contact-links";
 import { listContacts } from "@/lib/contacts/contacts";
 import { listInterviews } from "@/lib/interviews/interviews";
-import { getJobAnalysis } from "@/lib/job-analysis/job-analysis";
 import { parseNoteSort } from "@/lib/notes/note-input";
 import { listNotes } from "@/lib/notes/notes";
 import { listApplicationReminders } from "@/lib/reminders/reminders";
@@ -64,7 +61,6 @@ export default async function ApplicationPage({
     notes,
     linkedContacts,
     allContacts,
-    analysis,
   ] = await Promise.all([
     listStatusHistory(user.id, application.id),
     listInterviews(user.id, application.id),
@@ -73,7 +69,6 @@ export default async function ApplicationPage({
     listNotes(user.id, application.id, noteSort),
     listLinkedContacts(user.id, application.id),
     listContacts(user.id),
-    getJobAnalysis(user.id, application.id),
   ]);
   const reminders = REMINDER_SECTIONS.flatMap((section) =>
     reminderSections[section].map((reminder) => ({ reminder, section })),
@@ -84,9 +79,6 @@ export default async function ApplicationPage({
     application;
   const { archivedAt } = application;
   const isArchived = archivedAt !== null;
-
-  const canUseAi = isAiEnabled() && !isArchived;
-  const aiObstacle = getAiObstacle(jobDescription);
 
   return (
     <>
@@ -173,30 +165,16 @@ export default async function ApplicationPage({
             </a>
           )}
         </Detail>
+        <Detail label="Main responsibilities" wide>
+          {application.responsibilities}
+        </Detail>
+        <Detail label="Main requirements" wide>
+          {application.requirements}
+        </Detail>
         <Detail label="Job description" wide>
           {jobDescription}
         </Detail>
       </dl>
-
-      {(analysis || canUseAi) && (
-        <section aria-labelledby="ai-summary" className="flex flex-col gap-4">
-          <h2 id="ai-summary" className="text-lg font-semibold tracking-tight">
-            AI summary
-          </h2>
-          <JobAnalysis
-            applicationId={application.id}
-            analysis={analysis}
-            obstacle={canUseAi ? aiObstacle : undefined}
-            disclosure={
-              canUseAi && !aiObstacle
-                ? `This sends the job description to ${AI_SERVICE_NAME}, an outside AI service. JAT sends nothing else about you or this application.`
-                : undefined
-            }
-            timezone={user.timezone}
-            readOnly={isArchived}
-          />
-        </section>
-      )}
 
       <section aria-labelledby="interviews" className="flex flex-col gap-4">
         <h2 id="interviews" className="text-lg font-semibold tracking-tight">
@@ -358,22 +336,11 @@ export default async function ApplicationPage({
 
       <ConfirmDelete
         label="Delete application"
-        question={`Delete “${application.jobTitle}” at ${application.company.name} with its ${analysis ? "AI summary, " : ""}interviews, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
       />
     </>
   );
-}
-
-/** Why AI cannot summarize this description. Undefined if it can. */
-function getAiObstacle(jobDescription: string | null): string | undefined {
-  if (!jobDescription) {
-    return "Add a job description to get a summary of it from AI.";
-  }
-  if (jobDescription.length > MAX_AI_TEXT_LENGTH) {
-    const max = MAX_AI_TEXT_LENGTH.toLocaleString("en");
-    return `AI can summarize job descriptions of up to ${max} characters. This one is longer.`;
-  }
 }
 
 type DetailProps = {

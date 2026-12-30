@@ -1,5 +1,5 @@
 /** Put these on an input to link it to its FieldNotes. */
-export function getNoteProps(name: string, hint?: string, error?: string) {
+export function getNoteProps(name: string, hint?: React.ReactNode, error?: string) {
   const ids = [hint && `${name}-hint`, error && `${name}-error`];
   return {
     "aria-invalid": error ? true : undefined,
@@ -7,7 +7,11 @@ export function getNoteProps(name: string, hint?: string, error?: string) {
   };
 }
 
-type FieldNotesProps = { name: string; hint?: string; error?: string };
+type FieldNotesProps = {
+  name: string;
+  hint?: React.ReactNode;
+  error?: string;
+};
 
 /** The hint and the error below an input. */
 export function FieldNotes({ name, hint, error }: FieldNotesProps) {
@@ -39,7 +43,7 @@ type FieldProps = React.ComponentProps<"input"> & {
   name: string;
   /** Only needed when the page can have two fields with this name. */
   id?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   error?: string;
 };
 

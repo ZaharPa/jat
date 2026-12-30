@@ -6,7 +6,7 @@ This is the domain model. Better Auth is the selected authentication library and
 
 - User has many Applications, Companies, Contacts and Reminders.
 - Company belongs to one User and has many Applications and optionally associated Contacts.
-- Application belongs to one User and one Company. It has many StatusHistory entries, Interviews, Assessments, Notes and linked Reminders, and at most one JobAnalysis.
+- Application belongs to one User and one Company. It has many StatusHistory entries, Interviews, Assessments, Notes and linked Reminders.
 - Applications and Contacts have a many-to-many relationship through ApplicationContact.
 - Reminder belongs to one User and may reference an Application.
 
@@ -34,7 +34,9 @@ Fields are UUID `id` and `userId`, required `name`, optional `website`, `locatio
 
 ## Application
 
-Fields are UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, and creation and update timestamps. A nullable `archivedAt` records when the user archived the application; restoring clears it.
+Fields are UUID `id`, `userId` and `companyId`, required `jobTitle` and status enum, optional `jobUrl`, `jobDescription`, `responsibilities`, `requirements`, `location`, `workArrangement`, `employmentType`, decimal `salaryMin` and `salaryMax`, `salaryCurrency`, `salaryPeriod`, date-only `appliedOn`, and creation and update timestamps. A nullable `archivedAt` records when the user archived the application; restoring clears it.
+
+`responsibilities` and `requirements` are plain text of up to 5,000 characters, usually a short list with one item on each line. AI can propose them, but once saved they are the user’s own like any other field.
 
 The currency is an ISO 4217 code. The link to the company covers both `companyId` and `userId`, so the database refuses another user's company, and it refuses to delete a company in use.
 
@@ -42,7 +44,7 @@ Status values are Saved, Applied, Screening, Interview, Offer, Rejected and With
 
 Applied, Screening, Interview, Offer and Rejected establish evidence of submission. Withdrawn alone does not. Period-based submission metrics require `appliedOn`.
 
-Archive and restore preserve status and related records. Restore before modifying application-specific records or links. Permanent deletion removes history, interviews, assessments, notes, linked reminders, contact links and the job analysis. Companies and reusable contacts remain.
+Archive and restore preserve status and related records. Restore before modifying application-specific records or links. Permanent deletion removes history, interviews, assessments, notes, linked reminders and contact links. Companies and reusable contacts remain.
 
 ## StatusHistory
 
@@ -76,15 +78,11 @@ Notes belong to an application. Fields are UUID `id` and `applicationId`, requir
 
 Reminders belong to a user and optionally an application. Fields are UUID `id` and `userId`, optional `applicationId`, required `text`, optional `dueAt`, and creation and update timestamps. The text is limited to 500 characters. The link to the application covers both `applicationId` and `userId`, so the database refuses another user's application. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
 
-## JobAnalysis
-
-What AI wrote about an application's job description. It belongs to an application, whose ID is its identifier, so each application has at most one. Fields are `applicationId`, required `summary`, a list of `requirements` that can be empty, `descriptionHash` and `createdAt`. Making it again replaces all of them. The hash is the SHA-256 of the job description it was made from. If it no longer matches, the page says that the summary is out of date.
-
 ## AiRequest
 
 One request to the AI service in the last 24 hours, used only to enforce the limits. Fields are UUID `id`, `userId` and a creation timestamp. It holds nothing that was sent or answered. Older entries are deleted at the next request. Deleting a user clears `userId`, so the request still counts in the total for all users.
 
 ## Lifecycle
 
-Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders, contact links or the job analysis. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
+Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
 

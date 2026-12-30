@@ -12,14 +12,14 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Track interviews and assessments separately, with notes and reusable contacts linked to applications.
 - Support independent and application-related reminders. Show in-app reminders in Upcoming, Overdue, No deadline and Completed sections. Deadlines are optional and include a date and time when set. Users can complete and reopen reminders.
 - Provide a dashboard with counts by status, upcoming activities and basic statistics. The period is selectable and defaults to the last 30 days.
-- Provide AI job analysis, interview preparation and filling in an application from a pasted job description. See [AI features](#ai-features).
+- Provide AI help with filling in a new application from a job vacancy, and interview preparation. See [AI features](#ai-features).
 - Use English initially. Offer an optional timezone setting with browser timezone as the fallback.
 
 ## Applications
 
 Company, job title and status are required. Users can select an existing company or create one directly from the application form. Warn about matching company names within the workspace.
 
-Job URL, description, location, work arrangement, employment type, salary details and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
+Job URL, description, location, work arrangement, employment type, salary details, main responsibilities, main requirements and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
 
 Work arrangement is On-site, Hybrid or Remote. Employment type is Full-time, Part-time, Contract, Temporary or Internship. The salary period is an hour, day, month or year.
 
@@ -51,18 +51,22 @@ Users may mark a history entry, including the initial one, as a mistake after co
 
 Archiving preserves an application and its related records without changing status. It needs no confirmation, because restoring undoes it. Table View shows current applications, with archived ones in a separate list that has the same search, filters and sorting. Restore before modifying any application-specific records or links, including reminders and contact associations. The one exception is deleting a contact, which also removes it from archived applications. Reminders for an archived application remain visible within it and leave every section of the reminder list, including Overdue and Completed, until it is restored.
 
-Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders, contact links and the AI summary. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
+Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
 
-Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, AI summaries, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
+Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 
 ## AI features
 
-- Job analysis summarizes the job description saved on an application and lists its main requirements, in the language of the description. The page says what is sent to which service before the user asks.
-- The summary is saved with the application, one for each, and labelled as written by AI. The user can make it again, which replaces it, or delete it after confirming. If a new request fails, the old summary stays. When the job description changes, the summary stays and the page says it is out of date.
-- A summary follows its application: an archived one can be read but not changed, and deleting the application deletes it. Saved summaries can still be read and deleted while AI is switched off.
+- On the page for adding an application, a user can paste the text of a vacancy and have AI fill in the form. The user reviews and can edit every value, and nothing is saved until the user saves the application. Existing application rules apply, including required fields, salary rules and company-name warnings.
+    - It fills in the job title, company, location, work arrangement, employment type, salary, main responsibilities, main requirements and job description. The description is the pasted text, unchanged. It never fills in the status or application date.
+    - What the vacancy does not state stays empty, and the page lists it. AI must quote the vacancy for each value, and JAT drops a value whose quote is not in the text. A currency needs its code or a sign that no other currency uses, so “$” alone is not enough.
+    - Each value is labelled “From the vacancy” if the text itself has it, or “AI interpretation” if AI chose an option or shortened the text, with the words it is based on where they help. The label goes away when the user changes the value, and is not saved.
+    - Values the user entered are kept. A salary is filled in only if all its fields are empty. Reading another vacancy replaces the earlier one's values that the user has not changed.
+    - A company the user already has is chosen by its name. Otherwise the name is proposed as a new company.
+    - The page says what is sent to which service before the user asks.
+    - Planned next: giving a link to a vacancy on any public site instead of its text. If the page cannot be read, JAT asks for the text.
 - Interview preparation suggests practice questions for an application.
-- A user can paste a job description and have AI propose values for a new application. The user reviews and can edit them, and nothing is saved until the user confirms. Existing application rules apply, including required fields, salary rules and company-name warnings.
-- AI does not create or change records on its own. A summary is saved because the user asked for it, and never changes the application’s own fields. Applications can always be created and edited without AI.
+- AI does not create or change records on its own. Applications can always be created and edited without AI.
 - AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.
 - AI features accept texts of up to 15,000 characters.
 - AI can be switched off for the whole of JAT, and everything else keeps working.

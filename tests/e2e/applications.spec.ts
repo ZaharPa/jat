@@ -223,7 +223,7 @@ test("opens an application, then fills in, changes and clears its details", asyn
   await expect(page.getByRole("heading", { name: "Developer" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("Acme");
   await expect(page.getByRole("main")).toContainText("Saved");
-  await expect(page.getByText("Not set")).toHaveCount(7);
+  await expect(page.getByText("Not set")).toHaveCount(9);
   const address = page.url();
 
   await edit(page);
@@ -237,6 +237,8 @@ test("opens an application, then fills in, changes and clears its details", asyn
   await page.getByLabel("Employment type").selectOption("Contract");
   await page.getByLabel("Minimum").fill("1500.50");
   await page.getByLabel("Period").selectOption("Per month");
+  await page.getByLabel("Main responsibilities").fill("- Build apps");
+  await page.getByLabel("Main requirements").fill("- React\n- SQL");
   await page.getByLabel("Job description").fill("First line\nSecond line");
   await save(page);
 
@@ -260,6 +262,10 @@ test("opens an application, then fills in, changes and clears its details", asyn
     "href",
     "https://acme.com/jobs/1",
   );
+  await expect(detail(page, "Main responsibilities")).toHaveText("- Build apps");
+  expect(await detail(page, "Main requirements").innerText()).toBe(
+    "- React\n- SQL",
+  );
   expect(await detail(page, "Job description").innerText()).toBe(
     "First line\nSecond line",
   );
@@ -273,6 +279,8 @@ test("opens an application, then fills in, changes and clears its details", asyn
     "Job link",
     "Location",
     "Minimum",
+    "Main responsibilities",
+    "Main requirements",
     "Job description",
   ]) {
     await page.getByLabel(label).fill("");
@@ -287,7 +295,7 @@ test("opens an application, then fills in, changes and clears its details", asyn
   }
   await save(page);
   await expect(page).toHaveURL(address);
-  await expect(page.getByText("Not set")).toHaveCount(7);
+  await expect(page.getByText("Not set")).toHaveCount(9);
 
   // Cancel keeps the saved values.
   await edit(page);

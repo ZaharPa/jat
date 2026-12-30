@@ -1,20 +1,35 @@
 // Loaded into the app before the browser tests, so it answers for Groq and no
-// request leaves this computer. Put one of the words below in a job description
-// to choose the answer.
+// request leaves this computer. It gives the same answer to every vacancy, and
+// JAT must drop what the vacancy does not say. FAKE_FAILURE in the text makes the
+// request fail, and FAKE_WAIT makes it slow.
 const realFetch = globalThis.fetch;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   if (new URL(url).hostname !== "api.groq.com") return realFetch(input, init);
 
   const text = JSON.parse(init.body).messages.at(-1).content;
-  // Long enough to see the page wait.
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await wait(text.includes("FAKE_WAIT") ? 3_000 : 300);
   if (text.includes("FAKE_FAILURE")) return new Response("", { status: 503 });
 
   const answer = {
-    summary: `Summary of: ${text.split("\n")[0]} <b>not bold</b>`,
-    requirements: ["React", "Nice to have: SQL"],
+    jobTitle: text.includes("Backend") ? "Backend Developer" : "Frontend Developer",
+    company: text.includes("Initech") ? "Initech" : "Globex",
+    location: "Kyiv",
+    workArrangement: { value: "HYBRID", quote: "two days a week in the office" },
+    employmentType: { value: "FULL_TIME", quote: "Full-time" },
+    salary: { min: 2000, max: 2800, quote: "€2,000 to €2,800" },
+    salaryCurrency: { value: "EUR", quote: "€2,000 to €2,800" },
+    salaryPeriod: { value: "MONTH", quote: "a month" },
+    responsibilities: [
+      { text: "Build <b>new</b> pages", quote: "build new pages" },
+    ],
+    requirements: [
+      { text: "React", quote: "React" },
+      { text: "Ten years of Java", quote: "ten years of Java" },
+    ],
   };
   return Response.json({
     choices: [

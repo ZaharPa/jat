@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ApplicationForm } from "@/components/application-form";
+import { AI_SERVICE_NAME, isAiEnabled } from "@/lib/ai/ai";
 import { getCurrencyChoices } from "@/lib/applications/options";
 import { requireUser } from "@/lib/auth/session";
 import { listCompanies } from "@/lib/companies/companies";
@@ -16,6 +17,7 @@ export default async function NewApplicationPage() {
       <ApplicationForm
         companies={companies.map(({ id, name }) => ({ id, name }))}
         currencies={getCurrencyChoices()}
+        aiService={isAiEnabled() ? AI_SERVICE_NAME : undefined}
       />
     </>
   );

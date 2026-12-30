@@ -138,37 +138,39 @@ enum SalaryPeriod {
 }
 
 model Application {
-  id              String               @id @default(uuid()) @db.Uuid
-  userId          String               @db.Uuid
-  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyId       String               @db.Uuid
+  id               String               @id @default(uuid()) @db.Uuid
+  userId           String               @db.Uuid
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId        String               @db.Uuid
   /// Includes the user, so the database refuses another user's company. NoAction
   /// blocks deleting a company in use, but unlike Restrict lets a user be deleted.
-  company         Company              @relation(fields: [companyId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
-  jobTitle        String
-  status          ApplicationStatus    @default(SAVED)
-  jobUrl          String?
-  jobDescription  String?
-  location        String?
-  workArrangement WorkArrangement?
-  employmentType  EmploymentType?
-  salaryMin       Decimal?             @db.Decimal(12, 2)
-  salaryMax       Decimal?             @db.Decimal(12, 2)
+  company          Company              @relation(fields: [companyId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  jobTitle         String
+  status           ApplicationStatus    @default(SAVED)
+  jobUrl           String?
+  jobDescription   String?
+  /// Short lists as text, one item a line. The user's own, also if AI wrote them.
+  responsibilities String?
+  requirements     String?
+  location         String?
+  workArrangement  WorkArrangement?
+  employmentType   EmploymentType?
+  salaryMin        Decimal?             @db.Decimal(12, 2)
+  salaryMax        Decimal?             @db.Decimal(12, 2)
   /// An ISO 4217 code, such as EUR.
-  salaryCurrency  String?
-  salaryPeriod    SalaryPeriod?
-  appliedOn       DateTime?            @db.Date
+  salaryCurrency   String?
+  salaryPeriod     SalaryPeriod?
+  appliedOn        DateTime?            @db.Date
   /// When the user archived it. Nothing else about it can change until restored.
-  archivedAt      DateTime?            @db.Timestamptz(3)
-  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
-  statusHistory   StatusHistory[]
-  interviews      Interview[]
-  assessments     Assessment[]
-  notes           Note[]
-  contacts        ApplicationContact[]
-  reminders       Reminder[]
-  jobAnalysis     JobAnalysis?
+  archivedAt       DateTime?            @db.Timestamptz(3)
+  createdAt        DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @db.Timestamptz(3)
+  statusHistory    StatusHistory[]
+  interviews       Interview[]
+  assessments      Assessment[]
+  notes            Note[]
+  contacts         ApplicationContact[]
+  reminders        Reminder[]
 
   /// Lets links to contacts and reminders require an application of the same user.
   @@unique([id, userId])
@@ -327,18 +329,6 @@ model Reminder {
 
   @@index([userId])
   @@index([applicationId])
-}
-
-/// What AI wrote about an application's job description. At most one for each
-/// application, and it belongs to a user through it.
-model JobAnalysis {
-  applicationId   String      @id @db.Uuid
-  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  summary         String
-  requirements    String[]
-  /// SHA-256 of the description it was made from, to notice later changes.
-  descriptionHash String
-  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
 }
 
 /// One request to the AI service in the last 24 hours, to enforce the limits.

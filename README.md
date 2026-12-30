@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add, view, edit, search, filter and sort job applications, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, and have AI summarize a job description.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from the text of a vacancy with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, and see counts, the next 7 days' activities and statistics for a chosen period on a dashboard.
 
 ## Run it locally
 
@@ -86,13 +86,15 @@ Locally, [Mailpit](https://mailpit.axllent.org) catches every email instead of d
 
 ## AI service
 
-The AI features use [Groq](https://groq.com)'s free plan. So far there is one: a summary of an application's job description, in `src/lib/job-analysis/`. Without a key they are off, and the rest of JAT works as usual.
+The AI features use [Groq](https://groq.com)'s free plan. So far there is one: filling in a new application from the pasted text of a vacancy, in `src/lib/vacancies/`. Without a key they are off, and the rest of JAT works as usual.
 
 1. Create a free key at <https://console.groq.com/keys>. Do not add a payment card, so nothing can be charged.
 2. Put it in `.env` as `GROQ_API_KEY`. Never commit it or share it.
 3. Run `npm run ai:check`. It sends one small request and prints the answer.
 
 The code is in `src/lib/ai/`. Features call `askAi()` in `ai.ts`, which enforces the limits in `usage.ts`, and check `isAiEnabled()` before showing an AI button. `ai:check` skips JAT's own limits. To use another service, write a file like `groq.ts` for it and change `provider` in `ai.ts`. The reasons are in the [AI service decision](docs/decisions.md#ai-service).
+
+AI must quote the vacancy for each value, and `readSuggestions()` in `src/lib/vacancies/suggestions.ts` drops every value whose quote is not in the text. Code decides whether a value is labelled as the vacancy's own or AI's interpretation, never the AI.
 
 Automated tests never call the real service. In browser tests, `tests/support/fake-groq.mjs` answers for it.
 
