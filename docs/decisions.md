@@ -8,7 +8,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Start with a modular monolith. Next.js server functionality covers the initial backend. Keep business logic separate from UI where appropriate. Use Server Actions for form mutations and Route Handlers where HTTP endpoints are needed.
 - Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
 - Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. GitHub Actions runs all of them on every pull request. Deployment preparation is planned for portfolio readiness.
-- Include three product AI features before the first public release, after the dashboard: job analysis, interview preparation, and filling in an application from a pasted job description. They use data JAT already stores or the user supplies. Select the AI provider and spending limit when starting this work. Defer other AI features and agent frameworks. Codex is a development assistant.
+- Include three product AI features before the first public release, after the dashboard: job analysis, interview preparation, and filling in an application from a pasted job description. They use data JAT already stores or the user supplies. See [AI service](#ai-service). Defer other AI features and agent frameworks. Codex is a development assistant.
 - Select hosting after the local MVP.
 
 ## Decision 87 — Authentication library
@@ -30,6 +30,17 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Do not await sending inside Better Auth hooks, so response times do not reveal whether an account exists. Log failures without reset or verification links. Leave the user's name out of the emails, because anyone can register someone else's address and choose the name. If hosting is serverless, use `waitUntil` or its equivalent so sending completes.
 - Before public release, verify a sending subdomain with SPF and DKIM, and add DMARC. Keep the API key out of the repository.
 - Revisit if volume approaches 100 emails a day or the chosen host blocks SMTP. Email notifications remain deferred.
+
+## AI service
+
+- Use Groq's free plan for the AI features. JAT is a learning project with no budget, so the spending limit is zero: add no payment card. When a free limit is reached, ask the user to try again later. Google Gemini's free plan was rejected because its terms require the paid service for apps offered in the UK or EU, and Ollama because it needs a strong computer and would be hard to host.
+- Use the model `openai/gpt-oss-120b`. It is the larger of the two text models Groq lists for production use, and it can be made to answer in a fixed JSON shape.
+- Keep the service easy to replace, because free plans change. Only one file, `src/lib/ai/groq.ts`, knows about Groq. Call its HTTP API directly, without a package.
+- The API key stays on the server. Without one, the AI features are off and everything else works.
+- AI runs only when a user asks for it. In any 24 hours, one user can send 30 requests and all users together 100. Failed requests count too. The 100 is the daily number in [Groq's published limits](https://console.groq.com/docs/rate-limits) on 2026-12-30. That page does not clearly separate its free and paid plans, so check the account's own limits page.
+- AI features accept texts of up to 15,000 characters, because the same page allows 8,000 tokens a minute, for the question and answer together. A saved job description can be longer.
+- Send only the text a feature needs, never the user's name, email or ID. Treat that text as data that may contain hidden instructions, and check every answer like user input. Log failures without the text or the answer.
+- Groq [does not keep requests by default](https://console.groq.com/docs/your-data), except in logs for reliability and abuse, for up to 30 days. Turn on Zero Data Retention in its Data Controls to stop that too.
 
 ## Product and data decisions
 
@@ -60,5 +71,5 @@ This record contains confirmed decisions and their rationale. See [requirements]
 
 ## Deferred details
 
-Hosting remains a decision for after the local MVP. The AI provider, spending limit and whether AI results are stored remain open until the AI work starts.
+Hosting remains a decision for after the local MVP. Whether AI results are stored remains open until the first AI feature that needs it.
 
