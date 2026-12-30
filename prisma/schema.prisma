@@ -162,6 +162,7 @@ model Application {
   updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
   statusHistory   StatusHistory[]
   interviews      Interview[]
+  assessments     Assessment[]
   notes           Note[]
   contacts        ApplicationContact[]
 
@@ -216,6 +217,36 @@ model Interview {
   /// A place or a meeting's web address, as typed.
   location        String?
   outcome         InterviewOutcome @default(PENDING)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([applicationId])
+}
+
+enum AssessmentType {
+  CODING_TEST
+  TAKE_HOME
+  APTITUDE_TEST
+  OTHER
+}
+
+enum AssessmentStatus {
+  PENDING
+  PASSED
+  FAILED
+}
+
+/// A test or an assignment. Belongs to a user through its application. Never
+/// changes the application's status.
+model Assessment {
+  id              String           @id @default(uuid()) @db.Uuid
+  applicationId   String           @db.Uuid
+  application     Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type            AssessmentType
+  /// What kind it is, only for the type OTHER.
+  typeDescription String?
+  deadline        DateTime?        @db.Timestamptz(3)
+  status          AssessmentStatus @default(PENDING)
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
 
