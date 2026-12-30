@@ -6,6 +6,7 @@ import {
 } from "@/lib/applications/applications";
 import {
   countApplications,
+  listOverdueReminders,
   listUpcomingActivities,
 } from "@/lib/dashboard/dashboard";
 import { prisma } from "@/lib/prisma";
@@ -166,4 +167,22 @@ it("leaves out archived applications and other users' activities", async () => {
 
   await setArchived(adaId, applicationId, true);
   expect(await listTitles(adaId)).toEqual(["Independent"]);
+});
+
+it("lists open reminders that became overdue in the last 7 days, the earliest first", async () => {
+  const applicationId = await add(adaId);
+  await addReminder(adaId, "Just now", now);
+  await addReminder(adaId, "A week ago", inDays(-7), { applicationId });
+  await addReminder(adaId, "Older", new Date(inDays(-7).getTime() - 1));
+  await addReminder(adaId, "Upcoming", new Date(now.getTime() + 1));
+  await addReminder(adaId, "Done", inDays(-1), { completedAt: now });
+  await addReminder(adaId, "No deadline", null);
+  await addReminder(graceId, "Grace's", inDays(-1));
+  const listOverdue = async () =>
+    (await listOverdueReminders(adaId, now)).map(({ title }) => title);
+
+  expect(await listOverdue()).toEqual(["A week ago", "Just now"]);
+
+  await setArchived(adaId, applicationId, true);
+  expect(await listOverdue()).toEqual(["Just now"]);
 });

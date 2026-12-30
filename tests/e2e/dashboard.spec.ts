@@ -105,3 +105,42 @@ test("lists what is coming up and links to it", async ({ page }) => {
   await openDashboard(page);
   await expect(upcoming(page)).toHaveText([/^Technical/]);
 });
+
+test("shows overdue reminders of the last 7 days until they are completed", async ({
+  page,
+}) => {
+  await createAccount(page, newEmail());
+  const overdue = region(page, "Overdue reminders");
+  await expect(region(page, "Upcoming activities")).toBeVisible();
+  await expect(overdue).toHaveCount(0);
+
+  await page.goto("/reminders");
+  for (const [text, daysAgo] of [
+    ["Send documents", 9],
+    ["Call Anna", 2],
+  ] as const) {
+    await button(page, "Add a reminder").click();
+    await page.getByLabel("What to remember").fill(text);
+    await page
+      .getByLabel("Deadline (optional)")
+      .fill(`${getDay(-daysAgo)}T09:00`);
+    await button(page, "Save reminder").click();
+    await expect(page.getByRole("listitem").filter({ hasText: text })).toBeVisible();
+  }
+
+  await openDashboard(page);
+  await expect(overdue.getByRole("listitem")).toHaveText([
+    /^Call Anna Reminder.*Deadline: .*9:00 AM/,
+  ]);
+  await overdue.getByRole("link", { name: "Open reminders" }).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Call Anna" })
+    .getByRole("button", { name: "Complete" })
+    .click();
+  await expect(page.getByText("“Call Anna” moved to Completed.")).toBeVisible();
+
+  await openDashboard(page);
+  await expect(region(page, "Upcoming activities")).toBeVisible();
+  await expect(overdue).toHaveCount(0);
+});

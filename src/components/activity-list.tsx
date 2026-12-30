@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { UpcomingActivity } from "@/lib/dashboard/dashboard";
+import type { Activity } from "@/lib/dashboard/dashboard";
 import { DateTime } from "./date-time";
 
 const KINDS = {
@@ -8,16 +8,16 @@ const KINDS = {
   reminder: { label: "Reminder", section: "reminders" },
 } as const;
 
-type UpcomingActivitiesProps = {
-  activities: UpcomingActivity[];
+type ActivityListProps = {
+  activities: Activity[];
   timezone: string | null | undefined;
 };
 
 /** Interviews and deadlines in one list, each with a link to where it is. */
-export function UpcomingActivities({
+export function ActivityList({
   activities,
   timezone,
-}: UpcomingActivitiesProps) {
+}: ActivityListProps) {
   return (
     <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
       {activities.map(({ id, kind, title, at, application }) => (

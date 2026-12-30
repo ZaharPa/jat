@@ -33,9 +33,11 @@ export async function countApplications(userId: string) {
   };
 }
 
-export const UPCOMING_DAYS = 7;
+/** How far ahead upcoming activities go, and how far back overdue reminders. */
+export const PERIOD_DAYS = 7;
+const PERIOD = PERIOD_DAYS * 24 * 60 * 60 * 1000;
 
-export type UpcomingActivity = {
+export type Activity = {
   id: string;
   kind: "interview" | "assessment" | "reminder";
   title: string;
@@ -52,24 +54,60 @@ export type UpcomingActivity = {
 const getTitle = (label: string, description: string | null) =>
   description ? `${label}: ${description}` : label;
 
+// Settles ties. The time comes first.
+const TIE_ORDER = [{ createdAt: "asc" }, { id: "asc" }] as const;
+
+const APPLICATION = {
+  select: { id: true, jobTitle: true, company: { select: { name: true } } },
+} as const;
+
+/** Open reminders due in a period, without those of archived applications. */
+async function findOpenReminders(
+  userId: string,
+  dueAt: { gt?: Date; gte?: Date; lte: Date },
+): Promise<Activity[]> {
+  const reminders = await prisma.reminder.findMany({
+    where: {
+      userId,
+      dueAt,
+      completedAt: null,
+      OR: [{ applicationId: null }, { application: { archivedAt: null } }],
+    },
+    select: { id: true, text: true, dueAt: true, application: APPLICATION },
+    orderBy: [{ dueAt: "asc" }, ...TIE_ORDER],
+  });
+  // The filter leaves out missing deadlines, but the types do not show it.
+  return reminders.flatMap(({ id, text, dueAt, application }) =>
+    dueAt
+      ? { id, kind: "reminder" as const, title: text, at: dueAt, application }
+      : [],
+  );
+}
+
+/**
+ * Open reminders whose deadline passed in the last days, the earliest first.
+ * Older ones are only on the page with all reminders.
+ */
+export function listOverdueReminders(userId: string, now: Date) {
+  return findOpenReminders(userId, {
+    gte: new Date(now.getTime() - PERIOD),
+    lte: now,
+  });
+}
+
 /**
  * What the user has to attend or finish in the next days, the earliest first.
  * Leaves out what is done or cancelled, and archived applications.
  */
 export async function listUpcomingActivities(
   userId: string,
-  now = new Date(),
-): Promise<UpcomingActivity[]> {
+  now: Date,
+): Promise<Activity[]> {
   const period = {
     gt: now,
-    lte: new Date(now.getTime() + UPCOMING_DAYS * 24 * 60 * 60 * 1000),
+    lte: new Date(now.getTime() + PERIOD),
   };
   const isCurrent = { userId, archivedAt: null };
-  const application = {
-    select: { id: true, jobTitle: true, company: { select: { name: true } } },
-  };
-  // Settles ties within each kind. The sort below keeps this order.
-  const orderBy = [{ createdAt: "asc" }, { id: "asc" }] as const;
 
   const [interviews, assessments, reminders] = await Promise.all([
     prisma.interview.findMany({
@@ -79,9 +117,9 @@ export async function listUpcomingActivities(
         type: true,
         typeDescription: true,
         scheduledAt: true,
-        application,
+        application: APPLICATION,
       },
-      orderBy: [...orderBy],
+      orderBy: [...TIE_ORDER],
     }),
     prisma.assessment.findMany({
       where: { deadline: period, status: "PENDING", application: isCurrent },
@@ -90,23 +128,14 @@ export async function listUpcomingActivities(
         type: true,
         typeDescription: true,
         deadline: true,
-        application,
+        application: APPLICATION,
       },
-      orderBy: [...orderBy],
+      orderBy: [...TIE_ORDER],
     }),
-    prisma.reminder.findMany({
-      where: {
-        userId,
-        dueAt: period,
-        completedAt: null,
-        OR: [{ applicationId: null }, { application: isCurrent }],
-      },
-      select: { id: true, text: true, dueAt: true, application },
-      orderBy: [...orderBy],
-    }),
+    findOpenReminders(userId, period),
   ]);
 
-  const activities: UpcomingActivity[] = [
+  const activities: Activity[] = [
     ...interviews.map(({ id, type, typeDescription, scheduledAt, application }) => ({
       id,
       kind: "interview" as const,
@@ -126,11 +155,8 @@ export async function listUpcomingActivities(
           }
         : [],
     ),
-    ...reminders.flatMap(({ id, text, dueAt, application }) =>
-      dueAt
-        ? { id, kind: "reminder" as const, title: text, at: dueAt, application }
-        : [],
-    ),
+    ...reminders,
   ];
+  // Keeps the order of ties within each kind.
   return activities.sort((a, b) => a.at.getTime() - b.at.getTime());
 }

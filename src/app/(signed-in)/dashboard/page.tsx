@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ApplicationCounts } from "@/components/application-counts";
-import { UpcomingActivities } from "@/components/upcoming-activities";
+import { ActivityList } from "@/components/activity-list";
 import { requireUser } from "@/lib/auth/session";
 import {
   countApplications,
+  listOverdueReminders,
   listUpcomingActivities,
-  UPCOMING_DAYS,
+  PERIOD_DAYS,
 } from "@/lib/dashboard/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard | JAT" };
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [counts, activities] = await Promise.all([
+  const now = new Date();
+  const [counts, overdue, upcoming] = await Promise.all([
     countApplications(user.id),
-    listUpcomingActivities(user.id),
+    listOverdueReminders(user.id, now),
+    listUpcomingActivities(user.id, now),
   ]);
 
   return (
@@ -43,6 +46,20 @@ export default async function DashboardPage() {
         )}
       </section>
 
+      {overdue.length > 0 && (
+        <section aria-labelledby="overdue" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="overdue" className="text-lg font-semibold tracking-tight">
+              Overdue reminders
+            </h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Deadlines that passed in the last {PERIOD_DAYS} days
+            </p>
+          </div>
+          <ActivityList activities={overdue} timezone={user.timezone} />
+        </section>
+      )}
+
       <section aria-labelledby="upcoming" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="upcoming" className="text-lg font-semibold tracking-tight">
@@ -50,17 +67,14 @@ export default async function DashboardPage() {
           </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Interviews, assessment deadlines and reminders in the next{" "}
-            {UPCOMING_DAYS} days
+            {PERIOD_DAYS} days
           </p>
         </div>
-        {activities.length > 0 ? (
-          <UpcomingActivities
-            activities={activities}
-            timezone={user.timezone}
-          />
+        {upcoming.length > 0 ? (
+          <ActivityList activities={upcoming} timezone={user.timezone} />
         ) : (
           <p className="text-zinc-600 dark:text-zinc-400">
-            Nothing in the next {UPCOMING_DAYS} days.
+            Nothing in the next {PERIOD_DAYS} days.
           </p>
         )}
       </section>
