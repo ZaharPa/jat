@@ -78,6 +78,7 @@ export async function saveApplication(
 
     revalidatePath("/applications", "layout");
     revalidatePath("/companies");
+    revalidatePath("/reminders");
     redirect(`/applications/${id}`);
   }
 
@@ -98,6 +99,7 @@ export async function saveApplication(
 
   revalidatePath("/applications");
   revalidatePath("/companies");
+  revalidatePath("/reminders");
   redirect("/applications");
 }
 
@@ -113,6 +115,7 @@ export async function saveArchived(
   }
   revalidatePath("/applications", "layout");
   revalidatePath("/companies", "layout");
+  revalidatePath("/reminders");
   return {};
 }
 
@@ -129,6 +132,7 @@ export async function removeApplication(
   await deleteApplication(user.id, id);
   revalidatePath("/applications", "layout");
   revalidatePath("/companies", "layout");
+  revalidatePath("/reminders");
   redirect(
     getApplicationsHref({
       ...DEFAULT_QUERY,

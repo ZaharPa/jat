@@ -14,6 +14,8 @@ import { AddNote } from "@/components/note-form";
 import { NoteItem } from "@/components/note-item";
 import { NoteSortSelect } from "@/components/note-sort-select";
 import { PastEventForm } from "@/components/past-event-form";
+import { AddReminder } from "@/components/reminder-form";
+import { ReminderItem } from "@/components/reminder-item";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
 import { removeApplication } from "@/lib/applications/actions";
@@ -36,6 +38,8 @@ import { listContacts } from "@/lib/contacts/contacts";
 import { listInterviews } from "@/lib/interviews/interviews";
 import { parseNoteSort } from "@/lib/notes/note-input";
 import { listNotes } from "@/lib/notes/notes";
+import { listApplicationReminders } from "@/lib/reminders/reminders";
+import { REMINDER_SECTIONS } from "@/lib/reminders/sections";
 import { formatDateOnly } from "@/lib/time/format";
 
 export const metadata: Metadata = { title: "Application | JAT" };
@@ -53,6 +57,7 @@ export default async function ApplicationPage({
     history,
     interviews,
     assessments,
+    reminderSections,
     notes,
     linkedContacts,
     allContacts,
@@ -60,10 +65,14 @@ export default async function ApplicationPage({
     listStatusHistory(user.id, application.id),
     listInterviews(user.id, application.id),
     listAssessments(user.id, application.id),
+    listApplicationReminders(user.id, application.id),
     listNotes(user.id, application.id, noteSort),
     listLinkedContacts(user.id, application.id),
     listContacts(user.id),
   ]);
+  const reminders = REMINDER_SECTIONS.flatMap((section) =>
+    reminderSections[section].map((reminder) => ({ reminder, section })),
+  );
   const linkedIds = new Set(linkedContacts.map((contact) => contact.id));
 
   const { appliedOn, workArrangement, employmentType, jobUrl, jobDescription } =
@@ -216,6 +225,33 @@ export default async function ApplicationPage({
         )}
       </section>
 
+      <section aria-labelledby="reminders" className="flex flex-col gap-4">
+        <h2 id="reminders" className="text-lg font-semibold tracking-tight">
+          Reminders
+        </h2>
+        {!isArchived && (
+          <AddReminder
+            applicationId={application.id}
+            timezone={user.timezone}
+          />
+        )}
+        {reminders.length > 0 ? (
+          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
+            {reminders.map(({ reminder, section }) => (
+              <ReminderItem
+                key={reminder.id}
+                reminder={reminder}
+                section={section}
+                timezone={user.timezone}
+                readOnly={isArchived}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-zinc-600 dark:text-zinc-400">No reminders yet.</p>
+        )}
+      </section>
+
       <section aria-labelledby="contacts" className="flex flex-col gap-4">
         <h2 id="contacts" className="text-lg font-semibold tracking-tight">
           Contacts
@@ -294,7 +330,7 @@ export default async function ApplicationPage({
 
       <ConfirmDelete
         label="Delete application"
-        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, assessments, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
       />
     </>
