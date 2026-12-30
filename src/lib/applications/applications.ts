@@ -96,6 +96,26 @@ export async function listApplications(
   return { applications, total, page, pageCount };
 }
 
+/** Every application that is not archived, by job title, to choose one from. */
+export function listCurrentApplications(userId: string) {
+  return prisma.application.findMany({
+    where: { userId, archivedAt: null },
+    select: {
+      id: true,
+      jobTitle: true,
+      status: true,
+      appliedOn: true,
+      company: { select: { name: true } },
+    },
+    orderBy: [
+      { jobTitle: "asc" },
+      { company: { name: "asc" } },
+      { createdAt: "desc" },
+      { id: "desc" },
+    ],
+  });
+}
+
 /** Returns null if the user has no application with this ID. */
 export async function getApplication(userId: string, id: string) {
   if (!isUuid(id)) return null;

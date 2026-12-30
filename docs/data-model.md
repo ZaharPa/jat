@@ -74,9 +74,9 @@ Both use fixed type categories plus Other with an optional custom description. N
 
 Notes belong to an application. Fields are UUID `id` and `applicationId`, required `text`, and creation and update timestamps. The text is stored as typed, including the `**` around bold text. It has no title and is limited to 10,000 characters. Notes can be edited and deleted. Saving the same text again does not count as a change. Sort by creation or modification time, defaulting to newest-created first.
 
-Reminders belong to a user and optionally an application. A reminder may have a due date and time or be undated. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
+Reminders belong to a user and optionally an application. Fields are UUID `id` and `userId`, optional `applicationId`, required `text`, optional `dueAt`, and creation and update timestamps. The text is limited to 500 characters. The link to the application covers both `applicationId` and `userId`, so the database refuses another user's application. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
 
 ## Lifecycle
 
-Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. Linked reminders are visible within the archived application but excluded from the default upcoming list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
+Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
 
