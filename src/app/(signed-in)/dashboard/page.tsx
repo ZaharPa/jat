@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ApplicationCounts } from "@/components/application-counts";
 import { ActivityList } from "@/components/activity-list";
+import { PeriodStatistics } from "@/components/period-statistics";
 import { requireUser } from "@/lib/auth/session";
 import {
   countApplications,
@@ -9,16 +10,22 @@ import {
   listUpcomingActivities,
   PERIOD_DAYS,
 } from "@/lib/dashboard/dashboard";
+import { parsePeriod } from "@/lib/dashboard/period";
+import { getStatistics } from "@/lib/dashboard/statistics";
 
 export const metadata: Metadata = { title: "Dashboard | JAT" };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: PageProps<"/dashboard">) {
   const user = await requireUser();
+  const period = parsePeriod((await searchParams).period);
   const now = new Date();
-  const [counts, overdue, upcoming] = await Promise.all([
+  const [counts, overdue, upcoming, statistics] = await Promise.all([
     countApplications(user.id),
     listOverdueReminders(user.id, now),
     listUpcomingActivities(user.id, now),
+    getStatistics(user.id, { period, now, timezone: user.timezone }),
   ]);
 
   return (
@@ -78,6 +85,15 @@ export default async function DashboardPage() {
           </p>
         )}
       </section>
+
+      {counts.lifetime > 0 && (
+        <section aria-labelledby="statistics" className="flex flex-col gap-4">
+          <h2 id="statistics" className="text-lg font-semibold tracking-tight">
+            Statistics
+          </h2>
+          <PeriodStatistics period={period} statistics={statistics} />
+        </section>
+      )}
     </>
   );
 }

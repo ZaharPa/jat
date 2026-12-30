@@ -144,3 +144,69 @@ test("shows overdue reminders of the last 7 days until they are completed", asyn
   await expect(region(page, "Upcoming activities")).toBeVisible();
   await expect(overdue).toHaveCount(0);
 });
+
+test("shows statistics for the chosen period", async ({ page }) => {
+  const email = newEmail();
+  await createAccount(page, email);
+  await expect(region(page, "Upcoming activities")).toBeVisible();
+  await expect(region(page, "Statistics")).toHaveCount(0);
+
+  await seedApplications(email, 1);
+  await page.reload();
+  const statistics = region(page, "Statistics");
+  const numbers = statistics
+    .getByRole("list", { name: "Statistics" })
+    .getByRole("listitem");
+  await expect(numbers.last()).toHaveText(/^Response rate No data /);
+
+  for (const [title, status, daysAgo] of [
+    ["Sent today", "Applied", 0],
+    ["Answered", "Rejected", 20],
+    ["Long ago", "Applied", 60],
+  ] as const) {
+    await page.goto("/applications/new");
+    await page.getByLabel("Company", { exact: true }).selectOption("Globex");
+    await page.getByLabel("Job title").fill(title);
+    await page.getByLabel("Status").selectOption(status);
+    await page.getByLabel("Application date").fill(getDay(-daysAgo));
+    await button(page, "Save").click();
+    await expect(page.getByRole("link", { name: title })).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Answered" }).click();
+  const interviews = region(page, "Interviews");
+  await button(page, "Add an interview").click();
+  await interviews.getByLabel("Type", { exact: true }).selectOption("Technical");
+  await interviews.getByLabel("Date and time").fill(`${getDay(-10)}T10:15`);
+  await button(page, "Save interview").click();
+  await expect(interviews.getByText("Interview added.")).toBeVisible();
+
+  await openDashboard(page);
+  const period = page.getByRole("navigation", { name: "Period" });
+  const chosen = period.locator("[aria-current]");
+  await expect(chosen).toHaveText("30 days");
+  await expect(numbers).toHaveText([
+    /^Submitted applications 2 /,
+    /^Interviews held 1 /,
+    /^Response rate 50% 1 of 2 /,
+  ]);
+
+  await period.getByRole("link", { name: "7 days" }).click();
+  await expect(chosen).toHaveText("7 days");
+  await expect(numbers).toHaveText([
+    /^Submitted applications 1 /,
+    /^Interviews held 0 /,
+    /^Response rate 0% 0 of 1 /,
+  ]);
+  // The page did not jump to the top.
+  await expect(period).toBeInViewport();
+
+  await period.getByRole("link", { name: "All time" }).click();
+  await expect(page).toHaveURL("/dashboard?period=all");
+  await page.reload();
+  await expect(chosen).toHaveText("All time");
+  await expect(numbers).toHaveText([
+    /^Submitted applications 3 /,
+    /^Interviews held 1 /,
+    /^Response rate 33% 1 of 3 /,
+  ]);
+});

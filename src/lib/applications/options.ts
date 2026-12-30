@@ -50,6 +50,11 @@ export function isSubmittedStatus(status: ApplicationStatus): boolean {
   return status !== "SAVED" && status !== "WITHDRAWN";
 }
 
+/** Whether the status shows that the company answered. A rejection counts. */
+export function isResponseStatus(status: ApplicationStatus): boolean {
+  return isSubmittedStatus(status) && status !== "APPLIED";
+}
+
 /** Whether the application can still lead somewhere. */
 export function isOngoingStatus(status: ApplicationStatus): boolean {
   return status !== "REJECTED" && status !== "WITHDRAWN";

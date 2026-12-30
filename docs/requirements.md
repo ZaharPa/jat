@@ -71,6 +71,9 @@ Permanent account deletion removes the entire personal workspace, including arch
 - Applied, Screening, Interview, Offer and Rejected are evidence of submission, either as the current status or as the new status of a history entry not marked as a mistake. Withdrawn alone is insufficient.
 - For a selected period, the response-rate cohort contains submitted applications with a known submission date in that period. Exclude applications without `appliedOn`; do not substitute creation time.
 - The numerator counts each cohort application once if its current status, or the new status of any history entry not marked as a mistake, is Screening, Interview, Offer or Rejected. A qualifying response may occur after the selected submission period. Divide by the number of applications in the cohort. Show “No data” if the denominator is zero. Automated rejections may count as responses.
+- The statistics are submitted applications, interviews held and the response rate. The periods are the last 7, 30 and 90 days and all time, and the page's address keeps the choice. The numbers include archived applications. The section appears once the user has an application.
+- Submitted applications are the response-rate cohort. Interviews held are those whose scheduled time is in the period and has passed, except Cancelled ones. Pending ones count, because the user may not have recorded the outcome yet.
+- A period ends now and starts that many times 24 hours earlier. For application dates, it covers the days from the date of its start through today, in the configured timezone. Future dates do not count, also for all time.
 - Use the date appropriate to each period-based metric, such as submission date, status event time, interview time or reminder deadline.
 
 ## Time conventions

@@ -1,10 +1,19 @@
 import { expect, it } from "vitest";
 import { ApplicationStatus } from "@/generated/prisma/enums";
-import { CURRENCIES, isSubmittedStatus } from "./options";
+import { CURRENCIES, isResponseStatus, isSubmittedStatus } from "./options";
 
 it("counts every status except Saved and Withdrawn as submitted", () => {
   expect(Object.values(ApplicationStatus).filter(isSubmittedStatus)).toEqual([
     "APPLIED",
+    "SCREENING",
+    "INTERVIEW",
+    "OFFER",
+    "REJECTED",
+  ]);
+});
+
+it("counts every status after Applied, except Withdrawn, as a response", () => {
+  expect(Object.values(ApplicationStatus).filter(isResponseStatus)).toEqual([
     "SCREENING",
     "INTERVIEW",
     "OFFER",
