@@ -51,16 +51,18 @@ Users may mark a history entry, including the initial one, as a mistake after co
 
 Archiving preserves an application and its related records without changing status. It needs no confirmation, because restoring undoes it. Table View shows current applications, with archived ones in a separate list that has the same search, filters and sorting. Restore before modifying any application-specific records or links, including reminders and contact associations. The one exception is deleting a contact, which also removes it from archived applications. Reminders for an archived application remain visible within it and leave every section of the reminder list, including Overdue and Completed, until it is restored.
 
-Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
+Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders, contact links and the AI summary. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
 
-Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
+Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, AI summaries, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 
 ## AI features
 
-- Job analysis summarizes the job description saved on an application.
+- Job analysis summarizes the job description saved on an application and lists its main requirements, in the language of the description. The page says what is sent to which service before the user asks.
+- The summary is saved with the application, one for each, and labelled as written by AI. The user can make it again, which replaces it, or delete it after confirming. If a new request fails, the old summary stays. When the job description changes, the summary stays and the page says it is out of date.
+- A summary follows its application: an archived one can be read but not changed, and deleting the application deletes it. Saved summaries can still be read and deleted while AI is switched off.
 - Interview preparation suggests practice questions for an application.
 - A user can paste a job description and have AI propose values for a new application. The user reviews and can edit them, and nothing is saved until the user confirms. Existing application rules apply, including required fields, salary rules and company-name warnings.
-- AI does not create or change records on its own. Applications can always be created and edited without AI.
+- AI does not create or change records on its own. A summary is saved because the user asked for it, and never changes the application’s own fields. Applications can always be created and edited without AI.
 - AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.
 - AI features accept texts of up to 15,000 characters.
 - AI can be switched off for the whole of JAT, and everything else keeps working.

@@ -27,6 +27,9 @@ export type AiResult<T> =
   /** `error` is a message to show to the user. */
   | { answer?: undefined; error: string };
 
+/** The company that gets the texts. Tell users before they send one. */
+export const AI_SERVICE_NAME = provider.name;
+
 /** Whether AI features are switched on. Hide them if not. */
 export function isAiEnabled(): boolean {
   return provider.isConfigured();
@@ -37,8 +40,8 @@ export function isAiEnabled(): boolean {
  * the user asks for an AI feature, with the ID from `requireUser()`.
  *
  * `parse` checks the answer like any other input from outside, and returns null
- * to refuse it. The answer may be wrong, so never save it as the user's own data
- * before they confirm it.
+ * to refuse it. The answer may be wrong, so label it as written by AI, and never
+ * save it as the user's own data before they confirm it.
  */
 export async function askAi<T>(
   userId: string,

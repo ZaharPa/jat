@@ -168,6 +168,7 @@ model Application {
   notes           Note[]
   contacts        ApplicationContact[]
   reminders       Reminder[]
+  jobAnalysis     JobAnalysis?
 
   /// Lets links to contacts and reminders require an application of the same user.
   @@unique([id, userId])
@@ -326,6 +327,18 @@ model Reminder {
 
   @@index([userId])
   @@index([applicationId])
+}
+
+/// What AI wrote about an application's job description. At most one for each
+/// application, and it belongs to a user through it.
+model JobAnalysis {
+  applicationId   String      @id @db.Uuid
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  summary         String
+  requirements    String[]
+  /// SHA-256 of the description it was made from, to notice later changes.
+  descriptionHash String
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
 }
 
 /// One request to the AI service in the last 24 hours, to enforce the limits.

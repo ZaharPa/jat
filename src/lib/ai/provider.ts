@@ -33,6 +33,8 @@ export type AiReply =
  * ai.ts. It returns failures and never throws.
  */
 export type AiProvider = {
+  /** Shown to users, so they know where their text goes. */
+  name: string;
   isConfigured(): boolean;
   ask(prompt: AiPrompt): Promise<AiReply>;
 };

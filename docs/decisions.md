@@ -68,8 +68,9 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - The dashboard period is selectable and defaults to the last 30 days. Use the date appropriate to each metric. The response-rate cohort contains submitted applications with known submission dates in the selected period, with no creation-date fallback. Applied, Screening, Interview, Offer and Rejected are evidence of submission; Withdrawn alone is insufficient. Count each cohort application once if its current status, or the new status of any history entry not marked as a mistake, is Screening, Interview, Offer or Rejected, even if the response occurred later. Show No data for a zero denominator. Automated rejections may count.
 - The dashboard statistics are submitted applications, interviews held and the response rate, over the last 7, 30 or 90 days or all time. They include archived applications, because archiving does not undo what happened. The server does not know the browser's timezone, so without a configured one the first day of a period is taken in UTC, and the last is late enough to count an application sent today anywhere. The edges can then differ by a day.
 - AI never creates or changes a record on its own. When filling in an application from a job description, it proposes field values and the application is saved only after the user reviews and confirms them. Manual entry remains available. This keeps users in control of their data when AI misreads a description.
+- Save the AI summary of a job description with its application, separate from the user's own fields and labelled as written by AI. The user can make it again or delete it. Saving it avoids using up the small daily number of free requests for the same text. Keep it when the description changes, and say that it is out of date, because a new one costs a request that the user should choose to make.
 
 ## Deferred details
 
-Hosting remains a decision for after the local MVP. Whether AI results are stored remains open until the first AI feature that needs it.
+Hosting remains a decision for after the local MVP.
 

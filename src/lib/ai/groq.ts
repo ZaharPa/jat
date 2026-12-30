@@ -15,6 +15,7 @@ const MAX_ANSWER_TOKENS = 2_500;
 const LONGEST_SHORT_WAIT_SECONDS = 120;
 
 export const groq: AiProvider = {
+  name: "Groq",
   isConfigured: () => Boolean(process.env.GROQ_API_KEY),
   ask,
 };

@@ -17,8 +17,9 @@ export default defineConfig({
       DATABASE_URL: getTestDatabaseUrl(),
       BETTER_AUTH_URL: baseURL,
       ...TEST_EMAIL_SETTINGS,
-      // Tests never call the real AI service, even if .env has a key.
-      GROQ_API_KEY: "",
+      // Switches AI on, but fake-groq.mjs answers instead of the real service.
+      GROQ_API_KEY: "not_a_real_key",
+      NODE_OPTIONS: "--import ./tests/support/fake-groq.mjs",
     },
     url: baseURL,
     reuseExistingServer: false,
