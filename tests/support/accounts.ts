@@ -45,5 +45,5 @@ export async function createAccount(page: Page, email: string, rememberMe = fals
 
   await page.getByRole("link", { name: "Sign in" }).click();
   await signIn(page, email, password, rememberMe);
-  await expect(page).toHaveURL("/workspace");
+  await expect(page).toHaveURL("/dashboard");
 }

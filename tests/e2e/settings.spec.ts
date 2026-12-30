@@ -21,15 +21,15 @@ test("moves between pages with the navigation", async ({ page }) => {
   await createAccount(page, newEmail());
   const nav = page.getByRole("navigation", { name: "Main" });
   const current = nav.locator("[aria-current=page]");
-  await expect(current).toHaveText("Workspace");
+  await expect(current).toHaveText("Dashboard");
 
   await nav.getByRole("link", { name: "Settings" }).click();
   await expect(page).toHaveURL("/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(current).toHaveText("Settings");
 
-  await nav.getByRole("link", { name: "Workspace" }).click();
-  await expect(page).toHaveURL("/workspace");
+  await nav.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL("/dashboard");
 });
 
 test("shows times in the chosen timezone, or the browser's", async ({ page }) => {

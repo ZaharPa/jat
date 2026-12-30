@@ -50,6 +50,11 @@ export function isSubmittedStatus(status: ApplicationStatus): boolean {
   return status !== "SAVED" && status !== "WITHDRAWN";
 }
 
+/** Whether the application can still lead somewhere. */
+export function isOngoingStatus(status: ApplicationStatus): boolean {
+  return status !== "REJECTED" && status !== "WITHDRAWN";
+}
+
 /**
  * The currencies with their names, for the form. Call it on the server, because
  * browsers can name them differently.

@@ -51,7 +51,7 @@ export async function signIn(
   });
   if (!result.ok) return { error: getSignInError(result), email, rememberMe };
 
-  redirect("/workspace");
+  redirect("/dashboard");
 }
 
 export async function requestPasswordReset(
