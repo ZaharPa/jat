@@ -116,6 +116,40 @@ export function listCurrentApplications(userId: string) {
   });
 }
 
+/**
+ * Every application that is not archived, for the board. The one whose status
+ * changed last comes first.
+ */
+export async function listBoardApplications(userId: string) {
+  const applications = await prisma.application.findMany({
+    where: { userId, archivedAt: null },
+    select: {
+      id: true,
+      jobTitle: true,
+      status: true,
+      appliedOn: true,
+      createdAt: true,
+      company: { select: { name: true } },
+      statusHistory: {
+        // Only a real change happened at the moment it was recorded. Past events
+        // added later do not count, because they leave the status as it is.
+        where: { changedAt: { equals: prisma.statusHistory.fields.recordedAt } },
+        select: { recordedAt: true },
+        orderBy: { recordedAt: "desc" },
+        take: 1,
+      },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+
+  return applications
+    .map(({ statusHistory, createdAt, ...application }) => ({
+      ...application,
+      statusChangedAt: statusHistory[0]?.recordedAt ?? createdAt,
+    }))
+    .sort((a, b) => b.statusChangedAt.getTime() - a.statusChangedAt.getTime());
+}
+
 /** Returns null if the user has no application with this ID. */
 export async function getApplication(userId: string, id: string) {
   if (!isUuid(id)) return null;

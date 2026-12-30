@@ -1,6 +1,7 @@
 import type {
   ApplicationStatus,
   EmploymentType,
+  PreferredView,
   SalaryPeriod,
   WorkArrangement,
 } from "@/generated/prisma/enums";
@@ -36,6 +37,12 @@ export const SALARY_PERIOD_LABELS: Record<SalaryPeriod, string> = {
   DAY: "Per day",
   MONTH: "Per month",
   YEAR: "Per year",
+};
+
+/** The ways to see the current applications. */
+export const VIEW_LABELS: Record<PreferredView, string> = {
+  TABLE: "Table",
+  KANBAN: "Board",
 };
 
 /** Whether the status shows that the application was sent. */

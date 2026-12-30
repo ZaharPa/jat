@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { savePreferredView } from "@/lib/settings/save-preferred-view";
 import { saveTimezone } from "@/lib/settings/save-timezone";
 
 let adaId: string;
@@ -41,3 +42,16 @@ it.each(["Mars/Base", "+02:00", "europe/kyiv"])(
     expect(await getTimezone(adaId)).toBe("Europe/Kyiv");
   },
 );
+
+it("saves the preferred view of that user only, and refuses others", async () => {
+  const getView = async (id: string) =>
+    (await prisma.user.findUniqueOrThrow({ where: { id } })).preferredView;
+  expect(await getView(adaId)).toBe("TABLE");
+
+  expect(await savePreferredView(adaId, "KANBAN")).toBe(true);
+  for (const value of ["kanban", "toString", "", null]) {
+    expect(await savePreferredView(adaId, value)).toBe(false);
+  }
+  expect(await getView(adaId)).toBe("KANBAN");
+  expect(await getView(graceId)).toBe("TABLE");
+});

@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { savePreferredView } from "./save-preferred-view";
 import { saveTimezone } from "./save-timezone";
 
 export type SettingsFormState = { error?: string; message?: string };
@@ -20,4 +22,13 @@ export async function updateTimezone(
   // Pages the browser has kept still show times in the old timezone.
   revalidatePath("/", "layout");
   return { message: "Timezone saved." };
+}
+
+/** Shows applications as a table or a board, now and from now on. */
+export async function switchView(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await savePreferredView(user.id, formData.get("view"));
+  revalidatePath("/applications");
+  redirect("/applications");
 }
