@@ -5,15 +5,13 @@ import {
 } from "@/lib/applications/application-query";
 import { STATUS_LABELS } from "@/lib/applications/options";
 import type { countApplications } from "@/lib/dashboard/dashboard";
+import { noteClass, tileClass } from "./tile-styles";
 
 type ApplicationCountsProps = {
   counts: Awaited<ReturnType<typeof countApplications>>;
 };
 
-const tileClass =
-  "flex h-full flex-col rounded-md border border-zinc-300 px-4 py-3 dark:border-zinc-700";
 const linkClass = `${tileClass} hover:border-foreground dark:hover:border-foreground`;
-const noteClass = "text-sm text-zinc-600 dark:text-zinc-400";
 
 /** How many applications the user has, in total and in each status. */
 export function ApplicationCounts({ counts }: ApplicationCountsProps) {
