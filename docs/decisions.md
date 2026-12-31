@@ -8,7 +8,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Start with a modular monolith. Next.js server functionality covers the initial backend. Keep business logic separate from UI where appropriate. Use Server Actions for form mutations and Route Handlers where HTTP endpoints are needed.
 - Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
 - Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. GitHub Actions runs all of them on every pull request. Deployment preparation is planned for portfolio readiness.
-- Include three product AI features before the first public release, after the dashboard: job analysis, interview preparation, and filling in an application from a pasted job description. They use data JAT already stores or the user supplies. See [AI service](#ai-service). Defer other AI features and agent frameworks. Codex is a development assistant.
+- Include two product AI features before the first public release, after the dashboard: filling in a new application from a job vacancy, and interview preparation. They use data JAT already stores or the user supplies. See [AI service](#ai-service). Defer other AI features and agent frameworks. Codex is a development assistant.
 - Select hosting after the local MVP.
 
 ## Decision 87 — Authentication library
@@ -67,9 +67,12 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - The dashboard also shows overdue reminders, so they are not missed by a user who does not open the reminder list. It goes back 7 days only, so old ones do not pile up there.
 - The dashboard period is selectable and defaults to the last 30 days. Use the date appropriate to each metric. The response-rate cohort contains submitted applications with known submission dates in the selected period, with no creation-date fallback. Applied, Screening, Interview, Offer and Rejected are evidence of submission; Withdrawn alone is insufficient. Count each cohort application once if its current status, or the new status of any history entry not marked as a mistake, is Screening, Interview, Offer or Rejected, even if the response occurred later. Show No data for a zero denominator. Automated rejections may count.
 - The dashboard statistics are submitted applications, interviews held and the response rate, over the last 7, 30 or 90 days or all time. They include archived applications, because archiving does not undo what happened. The server does not know the browser's timezone, so without a configured one the first day of a period is taken in UTC, and the last is late enough to count an application sent today anywhere. The edges can then differ by a day.
-- AI never creates or changes a record on its own. When filling in an application from a job description, it proposes field values and the application is saved only after the user reviews and confirms them. Manual entry remains available. This keeps users in control of their data when AI misreads a description.
+- AI never creates or changes a record on its own. When filling in an application from a vacancy, it proposes field values and the application is saved only after the user reviews and confirms them. Manual entry remains available. This keeps users in control of their data when AI misreads a description.
+- Filling in a new application replaces the earlier plan to summarize the description of a saved one, because it saves the user typing. The main responsibilities and requirements are two editable fields of the application.
+- JAT checks AI's answer with code rather than trusting it: each value needs an exact quote from the vacancy. This stops invented values, but not a real quote that AI misread, so the user reviews the form. AI never writes the job description, because it could change its meaning. Proposed values are not stored.
+- Links to vacancies come after pasted text works. JAT will try any public site, never work around a site's blocks, and fall back to pasted text. Reading a link needs protection against server-side request forgery (SSRF), so it is a separate change.
 
 ## Deferred details
 
-Hosting remains a decision for after the local MVP. Whether AI results are stored remains open until the first AI feature that needs it.
+Hosting remains a decision for after the local MVP.
 

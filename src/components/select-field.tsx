@@ -5,6 +5,7 @@ type SelectFieldProps = React.ComponentProps<"select"> & {
   name: string;
   /** Only needed when the page can have two fields with this name. */
   id?: string;
+  hint?: React.ReactNode;
   error?: string;
 };
 
@@ -13,6 +14,7 @@ export function SelectField({
   label,
   name,
   id = name,
+  hint,
   error,
   ...select
 }: SelectFieldProps) {
@@ -24,11 +26,11 @@ export function SelectField({
       <select
         id={id}
         name={name}
-        {...getNoteProps(id, undefined, error)}
+        {...getNoteProps(id, hint, error)}
         className="w-full rounded-md border border-zinc-400 bg-background px-3 py-2 dark:border-zinc-600"
         {...select}
       />
-      <FieldNotes name={id} error={error} />
+      <FieldNotes name={id} hint={hint} error={error} />
     </div>
   );
 }

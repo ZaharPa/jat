@@ -165,6 +165,12 @@ export default async function ApplicationPage({
             </a>
           )}
         </Detail>
+        <Detail label="Main responsibilities" wide>
+          {application.responsibilities}
+        </Detail>
+        <Detail label="Main requirements" wide>
+          {application.requirements}
+        </Detail>
         <Detail label="Job description" wide>
           {jobDescription}
         </Detail>

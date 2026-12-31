@@ -21,6 +21,8 @@ export type ApplicationDetails = {
   jobTitle: string;
   jobUrl?: string | null;
   jobDescription?: string | null;
+  responsibilities?: string | null;
+  requirements?: string | null;
   location?: string | null;
   workArrangement?: WorkArrangement | null;
   employmentType?: EmploymentType | null;
@@ -56,6 +58,8 @@ export const APPLICATION_FIELDS = [
   "salaryMax",
   "salaryCurrency",
   "salaryPeriod",
+  "responsibilities",
+  "requirements",
   "jobDescription",
 ] as const;
 
@@ -69,6 +73,8 @@ export const MAX_LENGTHS = {
   jobTitle: 200,
   jobUrl: 2_000,
   location: 200,
+  responsibilities: 5_000,
+  requirements: 5_000,
   jobDescription: 50_000,
 } as const satisfies Partial<Record<ApplicationField, number>>;
 
@@ -178,6 +184,8 @@ export function parseApplicationDetails(
       jobTitle: values.jobTitle,
       jobUrl,
       jobDescription: values.jobDescription || null,
+      responsibilities: values.responsibilities || null,
+      requirements: values.requirements || null,
       location: values.location || null,
       workArrangement,
       employmentType,
@@ -196,6 +204,8 @@ type StoredApplication = {
   status: ApplicationStatus;
   jobUrl: string | null;
   jobDescription: string | null;
+  responsibilities: string | null;
+  requirements: string | null;
   location: string | null;
   workArrangement: WorkArrangement | null;
   employmentType: EmploymentType | null;
@@ -225,6 +235,8 @@ export function toFormValues(
     salaryMax: application.salaryMax?.toString() ?? "",
     salaryCurrency: application.salaryCurrency ?? "",
     salaryPeriod: application.salaryPeriod ?? "",
+    responsibilities: application.responsibilities ?? "",
+    requirements: application.requirements ?? "",
     jobDescription: application.jobDescription ?? "",
   };
 }

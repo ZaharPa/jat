@@ -12,14 +12,14 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Track interviews and assessments separately, with notes and reusable contacts linked to applications.
 - Support independent and application-related reminders. Show in-app reminders in Upcoming, Overdue, No deadline and Completed sections. Deadlines are optional and include a date and time when set. Users can complete and reopen reminders.
 - Provide a dashboard with counts by status, upcoming activities and basic statistics. The period is selectable and defaults to the last 30 days.
-- Provide AI job analysis, interview preparation and filling in an application from a pasted job description. See [AI features](#ai-features).
+- Provide AI help with filling in a new application from a job vacancy, and interview preparation. See [AI features](#ai-features).
 - Use English initially. Offer an optional timezone setting with browser timezone as the fallback.
 
 ## Applications
 
 Company, job title and status are required. Users can select an existing company or create one directly from the application form. Warn about matching company names within the workspace.
 
-Job URL, description, location, work arrangement, employment type, salary details and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
+Job URL, description, location, work arrangement, employment type, salary details, main responsibilities, main requirements and application date are optional. If a salary amount is entered, currency and period are required. Maximum must be at least minimum when both are given.
 
 Work arrangement is On-site, Hybrid or Remote. Employment type is Full-time, Part-time, Contract, Temporary or Internship. The salary period is an hour, day, month or year.
 
@@ -57,9 +57,15 @@ Permanent account deletion removes the entire personal workspace, including arch
 
 ## AI features
 
-- Job analysis summarizes the job description saved on an application.
+- On the page for adding an application, a user can paste the text of a vacancy and have AI fill in the form. The user reviews and can edit every value, and nothing is saved until the user saves the application. Existing application rules apply, including required fields, salary rules and company-name warnings.
+    - It fills in the job title, company, location, work arrangement, employment type, salary, main responsibilities, main requirements and job description. The description is the pasted text, unchanged. It never fills in the status or application date.
+    - What the vacancy does not state stays empty, and the page lists it. AI must quote the vacancy for each value, and JAT drops a value whose quote is not in the text. A currency needs its code or a sign that no other currency uses, so “$” alone is not enough.
+    - Each value is labelled “From the vacancy” if the text itself has it, or “AI interpretation” if AI chose an option or shortened the text, with the words it is based on where they help. The label goes away when the user changes the value, and is not saved.
+    - Values the user entered are kept. A salary is filled in only if all its fields are empty. Reading another vacancy replaces the earlier one's values that the user has not changed.
+    - A company the user already has is chosen by its name. Otherwise the name is proposed as a new company.
+    - The page says what is sent to which service before the user asks.
+    - Planned next: giving a link to a vacancy on any public site instead of its text. If the page cannot be read, JAT asks for the text.
 - Interview preparation suggests practice questions for an application.
-- A user can paste a job description and have AI propose values for a new application. The user reviews and can edit them, and nothing is saved until the user confirms. Existing application rules apply, including required fields, salary rules and company-name warnings.
 - AI does not create or change records on its own. Applications can always be created and edited without AI.
 - AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.
 - AI features accept texts of up to 15,000 characters.

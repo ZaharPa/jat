@@ -22,6 +22,8 @@ function pickDetails(input: ApplicationDetails) {
     jobTitle: input.jobTitle,
     jobUrl: input.jobUrl,
     jobDescription: input.jobDescription,
+    responsibilities: input.responsibilities,
+    requirements: input.requirements,
     location: input.location,
     workArrangement: input.workArrangement,
     employmentType: input.employmentType,
