@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DateTime } from "@/components/date-time";
 import { TimezoneForm } from "@/components/timezone-form";
 import { requireUser } from "@/lib/auth/session";
@@ -43,6 +44,22 @@ export default async function SettingsPage() {
         >
           Download my data
         </a>
+      </section>
+
+      <section
+        aria-labelledby="delete-account"
+        className="flex max-w-prose flex-col items-start gap-3"
+      >
+        <h2 id="delete-account" className="text-lg font-semibold tracking-tight">
+          Delete account
+        </h2>
+        <p>Permanently delete your account and everything you keep in JAT.</p>
+        <Link
+          href="/settings/delete-account"
+          className="rounded-md border border-red-700 px-4 py-2 font-medium text-red-700 dark:border-red-400 dark:text-red-400"
+        >
+          Delete my account
+        </Link>
       </section>
     </>
   );

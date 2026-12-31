@@ -1,8 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccountError, getSignInError } from "./form-errors";
+import {
+  getAccountError,
+  getDeleteAccountError,
+  getSignInError,
+} from "./form-errors";
 import { callAuth } from "./request";
+import { requireUser } from "./session";
 
 /** What a form shows after an attempt. Never includes the password. */
 export type AuthFormState = {
@@ -88,4 +93,19 @@ export async function signOut(): Promise<void> {
   if (!result.ok) throw new Error("Signing out failed.");
 
   redirect("/sign-in");
+}
+
+/** Deletes the signed-in user and everything they keep in JAT. */
+export async function deleteAccount(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  await requireUser();
+
+  const result = await callAuth("/delete-user", {
+    password: readText(formData, "password"),
+  });
+  if (!result.ok) return { error: getDeleteAccountError(result) };
+
+  redirect("/account-deleted");
 }
