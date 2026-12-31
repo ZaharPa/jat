@@ -131,6 +131,7 @@ test("sends signed-out visitors from protected pages to sign-in", async ({
     "/companies",
     "/companies/new",
     "/settings",
+    "/settings/delete-account",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL("/sign-in");

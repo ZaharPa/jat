@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAccountError, getSignInError } from "./form-errors";
+import { getAccountError, getDeleteAccountError, getSignInError } from "./form-errors";
 
 describe("getSignInError", () => {
   it("gives the same message whatever part of the sign-in was wrong", () => {
@@ -39,5 +39,16 @@ describe("getAccountError", () => {
 
   it("explains a rate limit", () => {
     expect(getAccountError({ status: 429 })).toMatch(/too many attempts/i);
+  });
+});
+
+describe("getDeleteAccountError", () => {
+  it.each([
+    [400, "INVALID_PASSWORD", /password is incorrect/],
+    [400, "PASSWORD_TOO_LONG", /password is incorrect/],
+    [429, undefined, /too many attempts/i],
+    [500, undefined, /something went wrong/i],
+  ])("explains %s %s", (status, code, message) => {
+    expect(getDeleteAccountError({ status, code })).toMatch(message);
   });
 });

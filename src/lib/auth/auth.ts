@@ -1,4 +1,5 @@
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { sendEmail } from "@/lib/email/send-email";
 import { prisma } from "@/lib/prisma";
@@ -45,6 +46,23 @@ export const auth = betterAuth({
         defaultValue: "TABLE",
       },
     },
+    // The database deletes the workspace together with the user.
+    deleteUser: {
+      enabled: true,
+      // Reset links hold the user's ID, but no relation deletes them.
+      beforeDelete: async ({ id }) => {
+        await prisma.verification.deleteMany({ where: { value: id } });
+      },
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async ({ path, body }) => {
+      // Without a password, Better Auth would delete the account of anyone who
+      // signed in within the last day.
+      if (path === "/delete-user" && !body?.password) {
+        throw new APIError("BAD_REQUEST", { code: "INVALID_PASSWORD" });
+      }
+    }),
   },
   emailAndPassword: {
     enabled: true,
@@ -80,9 +98,13 @@ export const auth = betterAuth({
   // A copy of the database must not contain working reset links.
   verification: { storeIdentifier: "hashed" },
   rateLimit: {
-    // Registering sends an email, so limit it like Better Auth's other
-    // endpoints that do.
-    customRules: { "/sign-up/email": { window: 60, max: 3 } },
+    customRules: {
+      // Registering sends an email, so limit it like Better Auth's other
+      // endpoints that do.
+      "/sign-up/email": { window: 60, max: 3 },
+      // Slows down guessing the password in a browser left signed in.
+      "/delete-user": { window: 60, max: 5 },
+    },
   },
   session: {
     // JAT extends sessions itself, in session.ts: Better Auth never extends

@@ -34,3 +34,12 @@ export function getSignInError({ status, code }: AuthFailure): string {
   }
   return "The email or password is incorrect.";
 }
+
+/** Explains why an account was not deleted. */
+export function getDeleteAccountError({ status, code }: AuthFailure): string {
+  if (status === 429) return TOO_MANY_ATTEMPTS;
+  if (code === "INVALID_PASSWORD" || code === "PASSWORD_TOO_LONG") {
+    return "The password is incorrect.";
+  }
+  return UNEXPECTED;
+}

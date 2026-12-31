@@ -26,7 +26,7 @@ Better Auth owns these records. All have UUID IDs.
 - Account is one way to sign in. It belongs to a User and stores the password hash. Its fields for social login stay empty while that is deferred.
 - Verification holds the short-lived password reset tokens, hashed. Email confirmation links are signed instead and need no record.
 
-Deleting a user deletes their sessions and accounts.
+Deleting a user deletes their sessions, accounts and password reset tokens. JAT deletes the tokens itself, because Verification has no relation to User.
 
 ## Company
 

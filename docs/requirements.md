@@ -7,7 +7,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
 - Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
 - Let users download all their retained workspace data as one JSON file from the settings page, at any time. See [Data export](#data-export).
-- Include permanent account deletion in the first public release. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
+- Include permanent account deletion in the first public release. Users confirm it with their password. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
 - Create, view and edit applications. Allow multiple applications to the same company and role.
 - Provide both a searchable, filterable, sortable Table View and a Kanban Board with drag-and-drop status changes and a non-drag status control. Both use the same application data and status-change rules. Default to Table and remember the last selected view on the user profile.
 - Track interviews and assessments separately, with notes and reusable contacts linked to applications.
@@ -54,7 +54,7 @@ Archiving preserves an application and its related records without changing stat
 
 Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, practice questions, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
 
-Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, practice questions, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
+Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, practice questions, assessments, notes, and all reminders. It is reached from the settings page, needs the current password, takes effect at once and signs the user out on every device. An optional export before deletion includes all retained workspace data, including archived records.
 
 ## Data export
 
