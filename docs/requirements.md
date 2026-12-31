@@ -51,9 +51,9 @@ Users may mark a history entry, including the initial one, as a mistake after co
 
 Archiving preserves an application and its related records without changing status. It needs no confirmation, because restoring undoes it. Table View shows current applications, with archived ones in a separate list that has the same search, filters and sorting. Restore before modifying any application-specific records or links, including reminders and contact associations. The one exception is deleting a contact, which also removes it from archived applications. Reminders for an archived application remain visible within it and leave every section of the reminder list, including Overdue and Completed, until it is restored.
 
-Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
+Permanent application deletion is a separate, confirmed action, available whether or not the application is archived. It removes history, interviews, practice questions, assessments, notes, linked reminders and contact links. Reusable contacts and companies remain. Company deletion is blocked while applications, including archived ones, or contacts reference it.
 
-Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
+Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, practice questions, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 
 ## AI features
 
@@ -67,8 +67,12 @@ Permanent account deletion removes the entire personal workspace, including arch
     - A link can lead to any public site. JAT opens that one page, and only if the user pasted no text. What the page states about the job in its data for search engines ([JobPosting](https://schema.org/JobPosting)) comes before what AI finds in the text.
     - If JAT cannot read the page, it keeps the link in the form and asks for the text. This happens on sites that block apps, need a sign-in or need a browser to show the vacancy. JAT does not work around that.
     - Each user can have 30 links opened in 24 hours.
-- Interview preparation suggests practice questions for an application.
-- AI does not create or change records on its own. Applications can always be created and edited without AI.
+- On an application's page, a user can have AI write 8 practice questions for a type of interview: Phone screen, Technical, Behavioral or Final. The type of the next pending interview is chosen first.
+    - Each question opens to show what a good answer covers and, if there are any, the words of the application it is based on. JAT removes a quote that is not there. The page says that AI wrote the questions, and when.
+    - They use the job title, main responsibilities, main requirements and job description. At least one of the last three is needed. If the job description is too long, only its start is sent, and the page says so. The page also says what is sent to which service before the user asks.
+    - The questions are saved with the application, one set for each type. A user can replace a set with new questions or delete it, after confirming. If new questions cannot be written, the old ones stay.
+    - The questions of an archived application can be read but not changed. They also stay readable when AI is switched off.
+- AI does not create or change records on its own. It writes practice questions only when the user asks for them. Applications can always be created and edited without AI.
 - AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.
 - AI features accept texts of up to 15,000 characters.
 - AI can be switched off for the whole of JAT, and everything else keeps working.

@@ -1,14 +1,10 @@
 import { groq } from "./groq";
-import type { AiFailure, AiPrompt } from "./provider";
+import { MAX_AI_TEXT_LENGTH, type AiFailure, type AiPrompt } from "./provider";
 import { countAiRequest, USER_DAILY_LIMIT } from "./usage";
 
-const provider = groq;
+export { MAX_AI_TEXT_LENGTH };
 
-/**
- * The longest text the AI features accept, in characters. Longer ones could use
- * up the free plan's tokens for a whole minute and be refused.
- */
-export const MAX_AI_TEXT_LENGTH = 15_000;
+const provider = groq;
 
 const FAILURE_MESSAGES: Record<AiFailure, string> = {
   busy: "The AI service is busy. Try again in a minute.",

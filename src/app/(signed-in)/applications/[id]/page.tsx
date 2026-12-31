@@ -8,6 +8,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { DateTime } from "@/components/date-time";
 import { AddInterview } from "@/components/interview-form";
 import { InterviewItem } from "@/components/interview-item";
+import { InterviewPractice } from "@/components/interview-practice";
 import { LinkContact } from "@/components/contact-link-form";
 import { LinkedContact } from "@/components/linked-contact";
 import { AddNote } from "@/components/note-form";
@@ -18,6 +19,7 @@ import { AddReminder } from "@/components/reminder-form";
 import { ReminderItem } from "@/components/reminder-item";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
+import { AI_SERVICE_NAME, isAiEnabled } from "@/lib/ai/ai";
 import { removeApplication } from "@/lib/applications/actions";
 import {
   DEFAULT_QUERY,
@@ -38,6 +40,9 @@ import { listContacts } from "@/lib/contacts/contacts";
 import { listInterviews } from "@/lib/interviews/interviews";
 import { parseNoteSort } from "@/lib/notes/note-input";
 import { listNotes } from "@/lib/notes/notes";
+import { listPracticeSets } from "@/lib/practice/practice-sets";
+import { getJobText } from "@/lib/practice/prompt";
+import { chooseFirstType } from "@/lib/practice/types";
 import { listApplicationReminders } from "@/lib/reminders/reminders";
 import { REMINDER_SECTIONS } from "@/lib/reminders/sections";
 import { formatDateOnly } from "@/lib/time/format";
@@ -56,6 +61,7 @@ export default async function ApplicationPage({
   const [
     history,
     interviews,
+    practiceSets,
     assessments,
     reminderSections,
     notes,
@@ -64,6 +70,7 @@ export default async function ApplicationPage({
   ] = await Promise.all([
     listStatusHistory(user.id, application.id),
     listInterviews(user.id, application.id),
+    listPracticeSets(user.id, application.id),
     listAssessments(user.id, application.id),
     listApplicationReminders(user.id, application.id),
     listNotes(user.id, application.id, noteSort),
@@ -79,6 +86,8 @@ export default async function ApplicationPage({
     application;
   const { archivedAt } = application;
   const isArchived = archivedAt !== null;
+  const canPractice = isAiEnabled() && !isArchived;
+  const jobText = getJobText(application);
 
   return (
     <>
@@ -202,6 +211,31 @@ export default async function ApplicationPage({
           <p className="text-zinc-600 dark:text-zinc-400">No interviews yet.</p>
         )}
       </section>
+
+      {(canPractice || practiceSets.length > 0) && (
+        <section aria-labelledby="practice" className="flex flex-col gap-4">
+          <h2 id="practice" className="text-lg font-semibold tracking-tight">
+            Interview preparation
+          </h2>
+          <InterviewPractice
+            // Starts again when the application is archived or restored.
+            key={String(isArchived)}
+            applicationId={application.id}
+            sets={practiceSets}
+            firstType={chooseFirstType(
+              interviews,
+              practiceSets.map(({ type }) => type),
+              !canPractice,
+            )}
+            aiService={canPractice ? AI_SERVICE_NAME : undefined}
+            jobText={
+              !jobText ? "missing" : jobText.isShortened ? "shortened" : "whole"
+            }
+            timezone={user.timezone}
+            readOnly={isArchived}
+          />
+        </section>
+      )}
 
       <section aria-labelledby="assessments" className="flex flex-col gap-4">
         <h2 id="assessments" className="text-lg font-semibold tracking-tight">
@@ -336,7 +370,7 @@ export default async function ApplicationPage({
 
       <ConfirmDelete
         label="Delete application"
-        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
+        question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, practice questions, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
       />
     </>
