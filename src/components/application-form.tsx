@@ -39,6 +39,7 @@ const SALARY_FIELDS: ApplicationField[] = [
 /** What a vacancy can fill in, apart from the company. */
 const FILLED_FIELDS: ApplicationField[] = [
   "jobTitle",
+  "jobUrl",
   "location",
   "workArrangement",
   "employmentType",
@@ -125,19 +126,18 @@ export function ApplicationForm({
     fillMessage.current?.scrollIntoView({ block: "start" });
   }, [fill]);
 
+  const getInput = (field: ApplicationField) =>
+    form.current!.elements.namedItem(field) as
+      | HTMLInputElement
+      | HTMLSelectElement
+      | HTMLTextAreaElement
+      | null;
+  // An earlier vacancy's values make room, unless the user changed them.
+  const isFree = (field: ApplicationField) =>
+    field in suggestions || !getInput(field)?.value.trim();
+
   /** Puts a vacancy's values in, but never over something the user entered. */
   function fillIn(found: Suggestions, company?: { id: string; name: string }) {
-    const elements = form.current!.elements;
-    const getInput = (field: ApplicationField) =>
-      elements.namedItem(field) as
-        | HTMLInputElement
-        | HTMLSelectElement
-        | HTMLTextAreaElement
-        | null;
-    // An earlier vacancy's values make room, unless the user changed them.
-    const isFree = (field: ApplicationField) =>
-      field in suggestions || !getInput(field)?.value.trim();
-
     const filled: Suggestions = {};
     const isSalaryFree = SALARY_FIELDS.every(isFree);
     for (const field of FILLED_FIELDS) {
@@ -179,10 +179,19 @@ export function ApplicationForm({
     });
   }
 
+  /** Saves the user typing the link again when its page could not be read. */
+  function keepLink(link: string) {
+    // Values from an earlier vacancy belong to another link.
+    const hasOtherValues = Object.keys(suggestions).some((name) => name !== "jobUrl");
+    if (!isFree("jobUrl") || hasOtherValues) return;
+    getInput("jobUrl")!.value = link;
+    setSuggestions({ ...suggestions, jobUrl: { value: link, source: "user" } });
+  }
+
   // The answer can take a while, and the user can go on typing meanwhile.
-  const latestFillIn = useRef(fillIn);
+  const latest = useRef({ fillIn, keepLink });
   useEffect(() => {
-    latestFillIn.current = fillIn;
+    latest.current = { fillIn, keepLink };
   });
 
   /** Once the user changes a value, it is their own. */
@@ -491,8 +500,9 @@ export function ApplicationForm({
       <VacancyBox
         aiService={aiService}
         onRead={({ suggestions: found, company }) =>
-          latestFillIn.current(found, company)
+          latest.current.fillIn(found, company)
         }
+        onLinkFailed={(link) => latest.current.keepLink(link)}
       />
       {applicationForm}
     </>

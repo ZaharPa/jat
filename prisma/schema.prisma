@@ -34,6 +34,7 @@ model User {
   contacts      Contact[]
   reminders     Reminder[]
   aiRequests    AiRequest[]
+  openedLinks   OpenedLink[]
 }
 
 model Session {
@@ -338,6 +339,17 @@ model AiRequest {
   /// Empty once the user is deleted, so the request still counts in the total.
   userId    String?  @db.Uuid
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+/// One link to a vacancy that JAT opened for a user in the last 24 hours, to
+/// enforce the limit. Does not hold the link itself.
+model OpenedLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([userId])
