@@ -23,7 +23,7 @@ export async function createFullWorkspace(name: string) {
     data: {
       userId,
       name: `${name}'s company`,
-      website: "https://example.com",
+      website: "https://example.com/",
       location: "Kyiv",
       notes: "Їжак 🦔",
     },

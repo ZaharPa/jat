@@ -1,8 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-
-// Raise this when a change could break a program that reads the file.
-const FORMAT_VERSION = 1;
+import { FORMAT_VERSION } from "./format";
 
 // The ID keeps the order of ties the same in every file.
 const OLDEST_FIRST: ({ createdAt: "asc" } | { id: "asc" })[] = [
@@ -15,6 +13,7 @@ const OLDEST_FIRST: ({ createdAt: "asc" } | { id: "asc" })[] = [
  *
  * Fields are left out by name rather than listed, so new ones are included on
  * their own. A new kind of record must be added here: a test fails until it is.
+ * src/lib/import reads the file back, and needs every new field and record too.
  */
 export async function exportWorkspace(userId: string) {
   // Prisma sends a query for each kind of record. In this kind of transaction

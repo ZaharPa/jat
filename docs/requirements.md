@@ -7,6 +7,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
 - Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
 - Let users download all their retained workspace data as one JSON file from the settings page, at any time. See [Data export](#data-export).
+- Let users load such a file back. See [Data import](#data-import).
 - Include permanent account deletion in the first public release. Users confirm it with their password. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
 - Create, view and edit applications. Allow multiple applications to the same company and role.
 - Provide both a searchable, filterable, sortable Table View and a Kanban Board with drag-and-drop status changes and a non-drag status control. Both use the same application data and status-change rules. Default to Table and remember the last selected view on the user profile.
@@ -61,7 +62,17 @@ Permanent account deletion removes the entire personal workspace, including arch
 - The settings page downloads one JSON file with the user's profile and settings, companies, contacts, applications and reminders. Each application has its status history, including entries marked as mistakes, and its interviews, practice questions, assessments, notes and contact links. Archived applications and completed reminders are included.
 - The file has nothing of other users. It leaves out passwords, sessions and the counts behind usage limits.
 - Times are in UTC, and the application date is a date only. Records refer to each other by their IDs.
-- JAT cannot import the file.
+
+## Data import
+
+- On the settings page, a user can load a file that the data export made, from their own account or another one, such as an account in another copy of JAT.
+- JAT adds only what the user does not have. It never changes or deletes what is there, so loading a file again adds nothing. Records are recognised by their IDs, not their names, so a company entered by hand and the same one from a file are two companies.
+- Everything the user deleted after downloading the file comes back.
+- An application that the user already has keeps its details, status and history. Missing interviews, assessments, notes, contact links and reminders are added to it, and missing practice questions if it has none of that type. Nothing is added to an application that is archived in JAT, and the page says how many records were left out for that reason.
+- The user’s name, email, timezone and preferred view do not change.
+- Every value must pass the same checks as in JAT’s forms. If one does not, nothing is added, and the message names the record.
+- After loading, the page says how many records of each kind were added.
+- A file can have up to 4 MB.
 
 ## AI features
 
@@ -105,5 +116,5 @@ Store timestamps in UTC. Enter and display them using the configured timezone, f
 
 ## Deferred
 
-Other product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the [JSON export](#data-export). Hosting is selected after the local MVP.
+Other product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the [JSON export](#data-export) and [import](#data-import). Hosting is selected after the local MVP.
 

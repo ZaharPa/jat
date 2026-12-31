@@ -1,3 +1,4 @@
+import { MAX_AI_TEXT_LENGTH } from "@/lib/ai/provider";
 import { findQuote } from "@/lib/vacancies/find-quote";
 import { isObject } from "@/lib/vacancies/suggestions";
 import { QUESTION_COUNT } from "./prompt";
@@ -50,4 +51,25 @@ export function readQuestions(
   }
   if (questions.size < MIN_QUESTIONS) return null;
   return [...questions.values()].slice(0, QUESTION_COUNT);
+}
+
+/**
+ * Checks questions from a file that the user downloaded earlier. Returns null if
+ * any is not as readQuestions() makes them, except that quotes are not compared
+ * with the job, which can have changed since.
+ */
+export function readSavedQuestions(value: unknown): PracticeQuestion[] | null {
+  if (!Array.isArray(value)) return null;
+  if (value.length === 0 || value.length > QUESTION_COUNT) return null;
+
+  const questions: PracticeQuestion[] = [];
+  for (const item of value) {
+    if (!isObject(item)) return null;
+    const question = readLine(item.question, MAX_QUESTION_LENGTH);
+    const answerTips = readLine(item.answerTips, MAX_TIPS_LENGTH);
+    const quote = readLine(item.quote, MAX_AI_TEXT_LENGTH);
+    if (!question || !answerTips || (item.quote && !quote)) return null;
+    questions.push({ question, answerTips, quote });
+  }
+  return questions;
 }

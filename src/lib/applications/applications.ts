@@ -17,7 +17,7 @@ import {
  * Keeps only the details a user may set. Types are not checked at runtime. The
  * status is left out because changing it must also add a history entry.
  */
-function pickDetails(input: ApplicationDetails) {
+export function pickDetails(input: ApplicationDetails) {
   return {
     jobTitle: input.jobTitle,
     jobUrl: input.jobUrl,
