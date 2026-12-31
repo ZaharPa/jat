@@ -172,6 +172,7 @@ model Application {
   notes            Note[]
   contacts         ApplicationContact[]
   reminders        Reminder[]
+  practiceSets     PracticeSet[]
 
   /// Lets links to contacts and reminders require an application of the same user.
   @@unique([id, userId])
@@ -228,6 +229,20 @@ model Interview {
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
 
   @@index([applicationId])
+}
+
+/// Practice questions by AI for one type of interview. Belongs to a user through
+/// its application. Never changed, only replaced as a whole.
+model PracticeSet {
+  id            String        @id @default(uuid()) @db.Uuid
+  applicationId String        @db.Uuid
+  application   Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type          InterviewType
+  /// A list of PracticeQuestion, from src/lib/practice/questions.ts.
+  questions     Json
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@unique([applicationId, type])
 }
 
 enum AssessmentType {

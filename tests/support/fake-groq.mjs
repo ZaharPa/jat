@@ -3,9 +3,9 @@ import https from "node:https";
 import { Readable } from "node:stream";
 
 // Loaded into the app before the browser tests, so it answers for Groq and for
-// job sites, and no request leaves this computer. As Groq, it gives the same answer to every vacancy, and
-// JAT must drop what the vacancy does not say. FAKE_FAILURE in the text makes the
-// request fail, and FAKE_WAIT makes it slow.
+// job sites, and no request leaves this computer. As Groq, it gives the same answer
+// to every vacancy, and JAT must drop what the vacancy does not say. FAKE_FAILURE
+// in the text makes the request fail, and FAKE_WAIT makes it slow.
 const realFetch = globalThis.fetch;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -14,11 +14,36 @@ globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   if (new URL(url).hostname !== "api.groq.com") return realFetch(input, init);
 
-  const text = JSON.parse(init.body).messages.at(-1).content;
+  const request = JSON.parse(init.body);
+  const text = request.messages.at(-1).content;
   await wait(text.includes("FAKE_WAIT") ? 3_000 : 300);
   if (text.includes("FAKE_FAILURE")) return new Response("", { status: 503 });
 
-  const answer = {
+  const { name } = request.response_format.json_schema;
+  const answer = name === "practice_questions" ? getPractice() : getVacancy(text);
+  return Response.json({
+    choices: [
+      { message: { content: JSON.stringify(answer) }, finish_reason: "stop" },
+    ],
+  });
+};
+
+let practiceCount = 0;
+
+/** Numbered, so tests can tell a new set from the one it replaced. */
+function getPractice() {
+  practiceCount += 1;
+  return {
+    questions: Array.from({ length: 8 }, (_, index) => ({
+      question: `Question ${index + 1} of set ${practiceCount}: why <b>React</b>?`,
+      answerTips: `Tip ${index + 1}`,
+      quote: ["you need react", "ten years of Java"][index] ?? null,
+    })),
+  };
+}
+
+function getVacancy(text) {
+  return {
     jobTitle: text.includes("Backend") ? "Backend Developer" : "Frontend Developer",
     company: text.includes("Initech") ? "Initech" : "Globex",
     location: "Kyiv",
@@ -35,12 +60,7 @@ globalThis.fetch = async (input, init) => {
       { text: "Ten years of Java", quote: "ten years of Java" },
     ],
   };
-  return Response.json({
-    choices: [
-      { message: { content: JSON.stringify(answer) }, finish_reason: "stop" },
-    ],
-  });
-};
+}
 
 const PAGES = {
   "/frontend": `<title>Frontend Developer at Globex</title>

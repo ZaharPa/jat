@@ -6,7 +6,7 @@ This is the domain model. Better Auth is the selected authentication library and
 
 - User has many Applications, Companies, Contacts and Reminders.
 - Company belongs to one User and has many Applications and optionally associated Contacts.
-- Application belongs to one User and one Company. It has many StatusHistory entries, Interviews, Assessments, Notes and linked Reminders.
+- Application belongs to one User and one Company. It has many StatusHistory entries, Interviews, PracticeSets, Assessments, Notes and linked Reminders.
 - Applications and Contacts have a many-to-many relationship through ApplicationContact.
 - Reminder belongs to one User and may reference an Application.
 
@@ -44,7 +44,7 @@ Status values are Saved, Applied, Screening, Interview, Offer, Rejected and With
 
 Applied, Screening, Interview, Offer and Rejected establish evidence of submission. Withdrawn alone does not. Period-based submission metrics require `appliedOn`.
 
-Archive and restore preserve status and related records. Restore before modifying application-specific records or links. Permanent deletion removes history, interviews, assessments, notes, linked reminders and contact links. Companies and reusable contacts remain.
+Archive and restore preserve status and related records. Restore before modifying application-specific records or links. Permanent deletion removes history, interviews, practice questions, assessments, notes, linked reminders and contact links. Companies and reusable contacts remain.
 
 ## StatusHistory
 
@@ -72,6 +72,12 @@ Assessment types are Coding test, Take-home, Aptitude test and Other. As with in
 
 Both use fixed type categories plus Other with an optional custom description. Neither activity automatically changes application status.
 
+## PracticeSet
+
+One set of practice questions that AI wrote for an application and a type of interview. Fields are UUID `id` and `applicationId`, required `type`, `questions` and a creation timestamp. An application has at most one set for each type. The type is an interview type other than Other. A set belongs to the application, not to one Interview, so it can be made before an interview is scheduled.
+
+`questions` is a JSON list of 4 to 8 items, usually 8. Each has a `question`, `answerTips` and a `quote`, which is empty if the question is not based on words of the application. A set never changes; new questions replace it. Like other application records, it cannot be replaced or deleted while the application is archived, and deleting the application deletes it.
+
 ## Note and Reminder
 
 Notes belong to an application. Fields are UUID `id` and `applicationId`, required `text`, and creation and update timestamps. The text is stored as typed, including the `**` around bold text. It has no title and is limited to 10,000 characters. Notes can be edited and deleted. Saving the same text again does not count as a change. Sort by creation or modification time, defaulting to newest-created first.
@@ -88,5 +94,5 @@ One request to the AI service in the last 24 hours, used only to enforce the lim
 
 ## Lifecycle
 
-Archived applications retain their related records. Restore before editing notes, interviews, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
+Archived applications retain their related records. Restore before changing notes, interviews, practice questions, assessments, reminders or contact links. Deleting a contact is the one exception: it also removes the contact from archived applications. The reminders of an archived application are visible within it but in no section of the reminder list. Permanent application deletion removes its related records and links, preserving reusable contacts and companies.
 

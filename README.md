@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, and see counts, the next 7 days' activities and statistics for a chosen period on a dashboard.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, and see counts, the next 7 days' activities and statistics for a chosen period on a dashboard.
 
 ## Run it locally
 
@@ -86,7 +86,7 @@ Locally, [Mailpit](https://mailpit.axllent.org) catches every email instead of d
 
 ## AI service
 
-The AI features use [Groq](https://groq.com)'s free plan. So far there is one: filling in a new application from a link to a vacancy or its pasted text, in `src/lib/vacancies/`. Without a key they are off, and the rest of JAT works as usual.
+The AI features use [Groq](https://groq.com)'s free plan. There are two: filling in a new application from a link to a vacancy or its pasted text, in `src/lib/vacancies/`, and practice questions for interviews, in `src/lib/practice/`. Without a key they are off, and the rest of JAT works as usual.
 
 1. Create a free key at <https://console.groq.com/keys>. Do not add a payment card, so nothing can be charged.
 2. Put it in `.env` as `GROQ_API_KEY`. Never commit it or share it.

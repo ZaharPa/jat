@@ -1,3 +1,9 @@
+/**
+ * The longest text the AI features accept, in characters. Longer ones could use
+ * up the free plan's tokens for a whole minute and be refused.
+ */
+export const MAX_AI_TEXT_LENGTH = 15_000;
+
 /** What JAT sends to an AI service. The same for every service. */
 export type AiPrompt = {
   /** What the AI should do. Written by JAT, never by the user. */
