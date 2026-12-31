@@ -78,6 +78,10 @@ Notes belong to an application. Fields are UUID `id` and `applicationId`, requir
 
 Reminders belong to a user and optionally an application. Fields are UUID `id` and `userId`, optional `applicationId`, required `text`, optional `dueAt`, and creation and update timestamps. The text is limited to 500 characters. The link to the application covers both `applicationId` and `userId`, so the database refuses another user's application. A nullable `completedAt` represents completion; reopening clears it. Display Upcoming, Overdue, No deadline and Completed sections. Recurrence is deferred.
 
+## OpenedLink
+
+One link to a vacancy that JAT opened for a user in the last 24 hours, to enforce the limit. Fields are UUID `id` and `userId` and a creation timestamp. It does not hold the link. The user's older ones are deleted when JAT next opens a link for them. Deleting a user deletes these records.
+
 ## AiRequest
 
 One request to the AI service in the last 24 hours, used only to enforce the limits. Fields are UUID `id`, `userId` and a creation timestamp. It holds nothing that was sent or answered. Older entries are deleted at the next request. Deleting a user clears `userId`, so the request still counts in the total for all users.

@@ -70,7 +70,14 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - AI never creates or changes a record on its own. When filling in an application from a vacancy, it proposes field values and the application is saved only after the user reviews and confirms them. Manual entry remains available. This keeps users in control of their data when AI misreads a description.
 - Filling in a new application replaces the earlier plan to summarize the description of a saved one, because it saves the user typing. The main responsibilities and requirements are two editable fields of the application.
 - JAT checks AI's answer with code rather than trusting it: each value needs an exact quote from the vacancy. This stops invented values, but not a real quote that AI misread, so the user reviews the form. AI never writes the job description, because it could change its meaning. Proposed values are not stored.
-- Links to vacancies come after pasted text works. JAT will try any public site, never work around a site's blocks, and fall back to pasted text. Reading a link needs protection against server-side request forgery (SSRF), so it is a separate change.
+- A vacancy can also be given as a link to any public site, rather than to a fixed list of job sites. JAT never works around a site's blocks and does not pretend to be a browser; it falls back to pasted text. Running a browser on the server for pages that need one is too heavy for free hosting. Check the main job sites' terms before public release.
+- A server that opens any link can be tricked into opening private addresses (server-side request forgery, SSRF). `src/lib/web-page/open-page.ts` is the only code that opens users' links, and it follows [OWASP's guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html):
+    - Only `http` and `https` on their normal ports, without a user name or password.
+    - Every address behind the name must be public, and JAT connects to the address it checked. Up to 3 redirects are followed, each checked in the same way.
+    - Only web pages, up to 2 MB and 10 seconds. No cookies or data about the user are sent.
+    - One error message for every reason, so it does not reveal anything about JAT's network.
+    - After hosting is chosen, block internal addresses in its network settings too, if it allows that.
+- Read HTML with the `htmlparser2` package. It never runs a page's code, needs only a few small packages, and reads a page piece by piece, so a hostile page can be stopped early.
 
 ## Deferred details
 

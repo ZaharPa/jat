@@ -19,7 +19,7 @@ const newCompany = (page: Page) => page.getByLabel("New company’s name");
 const filledIn = (page: Page) => page.getByText("Filled in, not saved yet.");
 
 async function fillIn(page: Page, vacancy: string) {
-  await field(page, "Text of the vacancy").fill(vacancy);
+  await field(page, "Or paste the text of the vacancy").fill(vacancy);
   await button(page, "Fill in the form").click();
 }
 
@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 test("fills in the form, which the user checks, edits and saves", async ({
   page,
 }) => {
-  await expect(page.getByText("sends the pasted text to Groq")).toBeVisible();
+  await expect(page.getByText("sends the vacancy to Groq")).toBeVisible();
   await fillIn(page, FRONTEND);
 
   await expect(filledIn(page)).toBeInViewport({ ratio: 1 });
@@ -144,7 +144,7 @@ test("says why the form was not filled in, and still works by hand", async ({
   page,
 }) => {
   await fillIn(page, " ");
-  await expect(page.getByText("Paste the text of the vacancy first.")).toBeInViewport({
+  await expect(page.getByText("Give a link to the vacancy or paste its text first.")).toBeInViewport({
     ratio: 1,
   });
   await fillIn(page, "a".repeat(15_001));
@@ -153,10 +153,64 @@ test("says why the form was not filled in, and still works by hand", async ({
   await expect(
     page.getByText("The AI service did not answer."),
   ).toBeInViewport({ ratio: 1 });
-  await expect(field(page, "Text of the vacancy")).toHaveValue("FAKE_FAILURE");
+  await expect(field(page, "Or paste the text of the vacancy")).toHaveValue("FAKE_FAILURE");
 
   await newCompany(page).fill("Acme");
   await field(page, "Job title").fill("Developer");
   await button(page, "Save").click();
   await expect(page).toHaveURL("/applications");
+});
+
+test("fills in the form from a link", async ({ page }) => {
+  const link = field(page, "Link to the vacancy");
+  await link.fill("jobs.example/frontend");
+  await link.press("Enter");
+
+  await expect(filledIn(page)).toBeInViewport({ ratio: 1 });
+  await expect(field(page, "Job link")).toHaveValue("https://jobs.example/frontend");
+  // The page's own data comes before AI's answer.
+  await expect(field(page, "Job title")).toHaveValue("Senior Frontend Developer");
+  await expect(field(page, "Location")).toHaveValue("Lviv");
+  await expect(newCompany(page)).toHaveValue("Globex");
+  await expect(field(page, "Minimum")).toHaveValue("2000");
+  const description = field(page, "Job description");
+  await expect(description).toHaveValue(/Not a tag: <b>/);
+  await expect(description).not.toHaveValue(/Menu|JobPosting/);
+  // Ready for another vacancy.
+  await expect(link).toHaveValue("");
+
+  await button(page, "Save").click();
+  await expect(page).toHaveURL("/applications");
+  await page.getByRole("link", { name: "Senior Frontend Developer" }).click();
+  await expect(
+    page.getByRole("link", { name: "jobs.example/frontend" }),
+  ).toHaveAttribute("href", "https://jobs.example/frontend");
+});
+
+test("asks for the text when a link does not work, and keeps the link", async ({
+  page,
+}) => {
+  const link = field(page, "Link to the vacancy");
+  const text = field(page, "Or paste the text of the vacancy");
+  await link.fill("not a link");
+  await button(page, "Fill in the form").click();
+  await expect(page.getByText("Enter a web address such as")).toBeInViewport({ ratio: 1 });
+  await expect(link).toBeFocused();
+
+  await link.fill("https://jobs.example/blocked");
+  await button(page, "Fill in the form").click();
+  await expect(page.getByText("JAT could not read this page.")).toBeInViewport({ ratio: 1 });
+  await expect(text).toBeFocused();
+  await expect(field(page, "Job link")).toHaveValue("https://jobs.example/blocked");
+
+  await text.fill(BACKEND);
+  await button(page, "Fill in the form").click();
+  await expect(field(page, "Job title")).toHaveValue("Backend Developer");
+  await expect(field(page, "Job link")).toHaveValue("https://jobs.example/blocked");
+
+  // A link that fails now must not replace the one these values belong to.
+  await link.fill("https://jobs.example/other");
+  await button(page, "Fill in the form").click();
+  await expect(page.getByText("JAT could not read this page.")).toBeVisible();
+  await expect(field(page, "Job link")).toHaveValue("https://jobs.example/blocked");
 });

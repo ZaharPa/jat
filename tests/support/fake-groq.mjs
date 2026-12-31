@@ -1,5 +1,9 @@
-// Loaded into the app before the browser tests, so it answers for Groq and no
-// request leaves this computer. It gives the same answer to every vacancy, and
+import { EventEmitter } from "node:events";
+import https from "node:https";
+import { Readable } from "node:stream";
+
+// Loaded into the app before the browser tests, so it answers for Groq and for
+// job sites, and no request leaves this computer. As Groq, it gives the same answer to every vacancy, and
 // JAT must drop what the vacancy does not say. FAKE_FAILURE in the text makes the
 // request fail, and FAKE_WAIT makes it slow.
 const realFetch = globalThis.fetch;
@@ -36,4 +40,26 @@ globalThis.fetch = async (input, init) => {
       { message: { content: JSON.stringify(answer) }, finish_reason: "stop" },
     ],
   });
+};
+
+const PAGES = {
+  "/frontend": `<title>Frontend Developer at Globex</title>
+    <script type="application/ld+json">{"@type":"JobPosting",
+      "title":"Senior Frontend Developer","jobLocation":{"address":"Lviv"}}</script>
+    <nav>Menu</nav><h1>Frontend Developer</h1>
+    <p>Full-time, two days a week in the office. €2,000 to €2,800 a month.</p>
+    <p>You will build new pages. You need React. <i>Not a tag: &lt;b&gt;</i></p>
+    <p>${"We have an office with a view of the river. ".repeat(4)}</p>`,
+};
+
+// JAT's checks of real addresses have tests of their own, next to their code.
+https.get = (url) => {
+  const request = new EventEmitter();
+  const html = url.hostname === "jobs.example" && PAGES[url.pathname];
+  const response = Object.assign(Readable.from(html ? [Buffer.from(html)] : []), {
+    statusCode: html ? 200 : 403,
+    headers: { "content-type": "text/html" },
+  });
+  setTimeout(() => request.emit("response", response), 100);
+  return request;
 };

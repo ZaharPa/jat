@@ -57,14 +57,16 @@ Permanent account deletion removes the entire personal workspace, including arch
 
 ## AI features
 
-- On the page for adding an application, a user can paste the text of a vacancy and have AI fill in the form. The user reviews and can edit every value, and nothing is saved until the user saves the application. Existing application rules apply, including required fields, salary rules and company-name warnings.
-    - It fills in the job title, company, location, work arrangement, employment type, salary, main responsibilities, main requirements and job description. The description is the pasted text, unchanged. It never fills in the status or application date.
+- On the page for adding an application, a user can give a link to a vacancy or paste its text, and have AI fill in the form. The user reviews and can edit every value, and nothing is saved until the user saves the application. Existing application rules apply, including required fields, salary rules and company-name warnings.
+    - It fills in the job title, company, location, work arrangement, employment type, salary, main responsibilities, main requirements and job description. The description is the vacancy’s own text, unchanged. A link also goes into the job link. It never fills in the status or application date.
     - What the vacancy does not state stays empty, and the page lists it. AI must quote the vacancy for each value, and JAT drops a value whose quote is not in the text. A currency needs its code or a sign that no other currency uses, so “$” alone is not enough.
     - Each value is labelled “From the vacancy” if the text itself has it, or “AI interpretation” if AI chose an option or shortened the text, with the words it is based on where they help. The label goes away when the user changes the value, and is not saved.
     - Values the user entered are kept. A salary is filled in only if all its fields are empty. Reading another vacancy replaces the earlier one's values that the user has not changed.
     - A company the user already has is chosen by its name. Otherwise the name is proposed as a new company.
     - The page says what is sent to which service before the user asks.
-    - Planned next: giving a link to a vacancy on any public site instead of its text. If the page cannot be read, JAT asks for the text.
+    - A link can lead to any public site. JAT opens that one page, and only if the user pasted no text. What the page states about the job in its data for search engines ([JobPosting](https://schema.org/JobPosting)) comes before what AI finds in the text.
+    - If JAT cannot read the page, it keeps the link in the form and asks for the text. This happens on sites that block apps, need a sign-in or need a browser to show the vacancy. JAT does not work around that.
+    - Each user can have 30 links opened in 24 hours.
 - Interview preparation suggests practice questions for an application.
 - AI does not create or change records on its own. Applications can always be created and edited without AI.
 - AI runs only when the user asks for it. Each user can send 30 requests in 24 hours, and all users together 100. A slow, failed or refused request shows a clear message.

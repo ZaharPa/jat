@@ -15,8 +15,11 @@ import { hasAmount, namesCurrency } from "./salary-evidence";
 /** A value for a field of the application form, for the user to check. */
 export type Suggestion = {
   value: string;
-  /** Whether the vacancy itself has the value, or AI chose or shortened it. */
-  source: "vacancy" | "ai";
+  /**
+   * Whether the vacancy itself has the value, AI chose or shortened it, or it is
+   * the link that the user gave.
+   */
+  source: "vacancy" | "ai" | "user";
   /** The vacancy's words that the value is based on, if they say more. */
   quote?: string;
 };
