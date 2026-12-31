@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, and delete their account.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account.
 
 ## Run it locally
 
@@ -71,6 +71,8 @@ Each user may only reach their own records. `src/lib/companies/companies.ts` sho
 ESLint stops pages and components from importing the Prisma client directly.
 
 Users can download their data as JSON. When you add a table, also add it to `src/lib/export/export-workspace.ts`, or to the list of tables left out in `tests/integration/export.test.ts`, which fails until you do one of them.
+
+They can also load that file back. When you add a field or a table, read it in `src/lib/import/read-file.ts` and save it in `import-workspace.ts` there. `tests/integration/import.test.ts` fails until everything in the export comes back. The import is the one place that looks at IDs of all users, to give a record a new ID if another user has the same one.
 
 Users can also delete their account, and the database deletes their records with it. A new table needs `onDelete: Cascade` on its link to the user or application. Add a record of it to `tests/support/full-workspace.ts`: `tests/integration/delete-account.test.ts` fails until you do, and then checks that nothing is left.
 

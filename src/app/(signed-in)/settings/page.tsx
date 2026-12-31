@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DateTime } from "@/components/date-time";
+import { ImportForm } from "@/components/import-form";
 import { TimezoneForm } from "@/components/timezone-form";
 import { requireUser } from "@/lib/auth/session";
 import { TIMEZONES } from "@/lib/time/timezones";
@@ -44,6 +45,25 @@ export default async function SettingsPage() {
         >
           Download my data
         </a>
+      </section>
+
+      <section
+        aria-labelledby="load-data"
+        className="flex max-w-prose flex-col items-start gap-3"
+      >
+        <h2 id="load-data" className="text-lg font-semibold tracking-tight">
+          Load data from a file
+        </h2>
+        <p>
+          Choose a file that you downloaded from JAT, from this account or
+          another one. JAT adds what you do not have, including things you deleted
+          after downloading it. What you already have stays as it is.
+        </p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Your name, email and settings do not change. Nothing is added to
+          applications that are archived here.
+        </p>
+        <ImportForm />
       </section>
 
       <section

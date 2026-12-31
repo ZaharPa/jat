@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // Room for a data file of MAX_FILE_SIZE, in src/lib/import/file-size.ts. The
+    // default is 1 MB.
+    serverActions: { bodySizeLimit: "4100kb" },
   },
   turbopack: {
     rules: {
