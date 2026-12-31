@@ -6,6 +6,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
 - Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
+- Let users download all their retained workspace data as one JSON file from the settings page, at any time. See [Data export](#data-export).
 - Include permanent account deletion in the first public release. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
 - Create, view and edit applications. Allow multiple applications to the same company and role.
 - Provide both a searchable, filterable, sortable Table View and a Kanban Board with drag-and-drop status changes and a non-drag status control. Both use the same application data and status-change rules. Default to Table and remember the last selected view on the user profile.
@@ -55,6 +56,13 @@ Permanent application deletion is a separate, confirmed action, available whethe
 
 Permanent account deletion removes the entire personal workspace, including archived applications, companies, contacts, interviews, practice questions, assessments, notes, and all reminders. An optional export before deletion includes all retained workspace data, including archived records.
 
+## Data export
+
+- The settings page downloads one JSON file with the user's profile and settings, companies, contacts, applications and reminders. Each application has its status history, including entries marked as mistakes, and its interviews, practice questions, assessments, notes and contact links. Archived applications and completed reminders are included.
+- The file has nothing of other users. It leaves out passwords, sessions and the counts behind usage limits.
+- Times are in UTC, and the application date is a date only. Records refer to each other by their IDs.
+- JAT cannot import the file.
+
 ## AI features
 
 - On the page for adding an application, a user can give a link to a vacancy or paste its text, and have AI fill in the form. The user reviews and can edit every value, and nothing is saved until the user saves the application. Existing application rules apply, including required fields, salary rules and company-name warnings.
@@ -97,5 +105,5 @@ Store timestamps in UTC. Enter and display them using the configured timezone, f
 
 ## Deferred
 
-Other product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the optional account-deletion export. Hosting is selected after the local MVP.
+Other product AI features, email notifications, recurring reminders, team workspaces, calendar integrations and additional languages are outside the initial scope. CSV import/export was discussed as a later enhancement, apart from the [JSON export](#data-export). Hosting is selected after the local MVP.
 
