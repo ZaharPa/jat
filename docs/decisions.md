@@ -120,3 +120,16 @@ The style is called Ink. The user chose it from several drawn directions on 2027
 - On narrow screens, the tabs become a menu and the folders of the board stand below each other.
 - `src/app/globals.css` is the only place that knows what a color means in light and dark. Components name a color with `data-tone`, and `src/components/tones.ts` says which color belongs to what. This needs no package.
 
+### Motion
+
+The user chose these on 2027-01-01 after trying demos, because the site looked good but felt still. They are short and a little bouncy, like paper and real buttons.
+
+- Buttons sink into their shadow, page tabs rise, and practice questions and the date window open smoothly.
+- The folders on the welcome page come up from below one by one and lift when pointed at. The heading stays still, so it can be read at once.
+- Opening another section only raises its content a little. The user first chose pages that slide sideways, then preferred this calmer one.
+- The dashboard's blocks arrive one after another and its numbers count up, but only the first time after JAT is opened or reloaded.
+- On the board, a dragged card tilts, the folder under it wobbles and the card bounces when it lands. Moving an application to Offer throws confetti, here and on the application's page.
+- A completed reminder is crossed out and slides away. This makes completing one about half a second slower.
+- People whose device asks for less motion see none of this.
+- `src/app/motion.css` has all of it except the confetti and the tilted card, which need JavaScript. This needs no package.
+

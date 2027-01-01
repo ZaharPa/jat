@@ -17,6 +17,7 @@ import {
 import { useBrowserTimezone } from "@/lib/time/use-browser-timezone";
 import { BoardCard, getMoveButtonId, type Card } from "./board-card";
 import { BoardDateDialog } from "./board-date-dialog";
+import { throwConfetti } from "./confetti";
 import { STATUS_TONES } from "./tones";
 
 type Move = { card: Card; status: ApplicationStatus };
@@ -55,6 +56,11 @@ export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
   const [result, setResult] = useState<{ message?: string; error?: string }>(
     {},
   );
+  // The card that bounces when it appears in its new column.
+  const [landingId, setLandingId] = useState<string>();
+  const columns = useRef<
+    Partial<Record<ApplicationStatus, HTMLElement | null>>
+  >({});
   const errorText = useRef<HTMLParagraphElement>(null);
   const focusCardId = useRef<string>(undefined);
 
@@ -82,6 +88,7 @@ export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
     formData.set("status", status);
     formData.set("browserTimezone", browserTimezone ?? "");
     setResult({});
+    setLandingId(card.id);
 
     startTransition(async () => {
       showMoved({ card, status });
@@ -104,6 +111,8 @@ export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
           return;
         }
         if (answer) closeQuestion(card.id);
+        const column = columns.current[status];
+        if (!error && status === "OFFER" && column) throwConfetti(column);
         setResult(
           error
             ? { error: `${getName(card)}: ${error}` }
@@ -155,6 +164,9 @@ export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
             return (
               <section
                 key={status}
+                ref={(element) => {
+                  columns.current[status] = element;
+                }}
                 aria-labelledby={headingId}
                 onDragOver={(event) => {
                   if (!accepts) return;
@@ -202,13 +214,18 @@ export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
                     </span>
                   </h2>
                 </div>
-                <ul className={isEmpty ? undefined : "folder-body rows"}>
+                <ul
+                  className={
+                    isEmpty ? undefined : "folder-body rows sm:*:min-w-44.5"
+                  }
+                >
                   {column.map((card) => (
                     <BoardCard
                       key={card.id}
                       card={card}
                       timezone={timezone}
                       isDragged={dragged?.id === card.id}
+                      isLanding={landingId === card.id}
                       onDragStart={() => setDragged(card)}
                       onDragEnd={endDrag}
                       onMove={(newStatus) => {

@@ -1,0 +1,274 @@
+/* All of JAT's animation, except what needs positions or a random choice. See the
+   motion decision in docs/decisions.md. Everything that moves is inside this
+   first block, so people who ask their device for less motion see none of it. */
+
+/* A number that CSS can count with. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    /* Goes a little too far and comes back. */
+    --bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+    --smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Lets a closed question grow to the height of its answer. */
+    interpolate-size: allow-keywords;
+  }
+
+  /* Buttons go down at once and come back up with a bounce. */
+  .btn {
+    transition:
+      translate 0.25s var(--bounce),
+      box-shadow 0.25s var(--bounce);
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    translate: 0 2px;
+    transition-duration: 0.05s;
+  }
+  .btn-raised:active:not(:disabled, [aria-disabled="true"]),
+  .btn-primary:active:not(:disabled, [aria-disabled="true"]),
+  .btn-danger:active:not(:disabled, [aria-disabled="true"]) {
+    translate: 4px 4px;
+    box-shadow: 0 0 0 var(--shadow);
+  }
+
+  /* Page tabs rise. In the menu of narrow screens, they have no fixed height. */
+  @media (width >= 62rem) {
+    .page-tab {
+      transition: height 0.28s var(--bounce);
+    }
+  }
+
+  /* Practice questions slide open and closed. */
+  .question::details-content {
+    overflow: clip;
+    height: 0;
+    opacity: 0;
+    transition:
+      height 0.25s var(--smooth),
+      opacity 0.25s,
+      content-visibility 0.25s allow-discrete;
+  }
+  .question[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  .dialog {
+    animation: pop 0.3s var(--bounce) backwards;
+  }
+  .dialog::backdrop {
+    animation: fade 0.2s backwards;
+  }
+
+  /* The welcome page's folders come out of a drawer. */
+  .drawer > * {
+    animation: drawer 0.56s cubic-bezier(0.25, 1.3, 0.45, 1)
+      calc(0.1s + var(--i) * 0.11s) backwards;
+  }
+  .lift {
+    transition: translate 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .lift-area:hover .lift {
+    translate: 0 -22px;
+  }
+
+  /* The dashboard, when it is the first one since JAT was opened. --i is the
+     place of a block among others that arrive one after another. */
+  [data-entrance] {
+    .enter-block {
+      animation: block 0.42s var(--bounce) calc(var(--i, 0) * 0.09s) backwards;
+    }
+    .enter-stamp {
+      animation: stamp 0.26s cubic-bezier(0.5, 0, 0.9, 0.6) 0.33s backwards;
+    }
+    .enter-soft {
+      animation: soft 0.28s var(--smooth) calc(0.16s + var(--i, 0) * 0.06s)
+        backwards;
+    }
+    .enter-fill {
+      overflow: hidden;
+    }
+    .enter-fill > * {
+      animation: fill 0.34s var(--smooth) calc(0.26s + var(--i) * 0.06s)
+        backwards;
+    }
+    .enter-dot {
+      animation: dot 0.32s var(--bounce) calc(0.42s + var(--i) * 0.05s)
+        backwards;
+    }
+    .enter-drop {
+      animation: drop 0.34s var(--bounce) calc(0.5s + var(--i, 0) * 0.05s)
+        backwards;
+    }
+
+    /* The real number stays in the page for screen readers. It is only see-
+       through while another one counts up in front of it. */
+    .count-up {
+      /* Otherwise the two numbers are at different heights. */
+      display: inline-block;
+      position: relative;
+      --count-time: 0.5s calc(0.24s + var(--i, 0) * 0.06s);
+    }
+    .count-up > span {
+      animation: see-through var(--count-time) step-end backwards;
+    }
+    .count-up::after {
+      position: absolute;
+      inset: 0 auto auto 0;
+      visibility: hidden;
+      counter-reset: count var(--count);
+      content: counter(count) var(--suffix, "") / "";
+      animation: count-up var(--count-time) ease-out backwards;
+    }
+  }
+
+  /* The board. A folder wobbles when a card is over it, and the card bounces
+     when it lands. The first card unfolds an empty strip. */
+  .drop-area {
+    transition:
+      width 0.3s var(--smooth),
+      flex-grow 0.3s var(--smooth);
+  }
+  .drop-area[data-target] {
+    animation: wobble 0.35s ease-out;
+  }
+  .card-landing {
+    animation: land 0.45s var(--bounce) backwards;
+  }
+
+  /* A reminder that was just completed. */
+  .strike {
+    background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 2px
+      no-repeat;
+    animation: strike 0.25s ease-out forwards;
+  }
+  .leaving {
+    animation: leave 0.25s ease-in forwards;
+  }
+
+  /* The content of another section rises a little. Its folder stays still. The
+     dashboard's own entrance is enough by itself. */
+  .page-arrives:not(:has([data-entrance])) {
+    animation: arrive 0.2s var(--smooth) backwards;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 24px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drawer {
+  from {
+    opacity: 0;
+    translate: 0 260px;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes block {
+  from {
+    opacity: 0;
+    scale: 0.88;
+    translate: 0 30px;
+    rotate: -2deg;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.6;
+    rotate: -10deg;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes soft {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes fill {
+  from {
+    translate: 0 101%;
+  }
+}
+@keyframes dot {
+  from {
+    scale: 0;
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    rotate: -3deg;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes see-through {
+  from {
+    color: transparent;
+  }
+}
+@keyframes count-up {
+  from {
+    --count: 0;
+    visibility: visible;
+  }
+  to {
+    --count: var(--to);
+    visibility: visible;
+  }
+}
+@keyframes wobble {
+  30% {
+    rotate: -1.2deg;
+  }
+  65% {
+    rotate: 0.8deg;
+  }
+}
+@keyframes land {
+  from {
+    scale: 1.04;
+    translate: 0 -16px;
+    rotate: -2.5deg;
+  }
+}
+@keyframes strike {
+  to {
+    background-size: 100% 2px;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: 48px 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}

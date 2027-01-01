@@ -25,16 +25,47 @@ type BoardCardProps = {
   card: Card;
   timezone: string | null | undefined;
   isDragged: boolean;
+  /** It was just moved here. */
+  isLanding: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
   onMove: (status: ApplicationStatus) => void;
 };
+
+/** Shows a tilted copy of the card under the pointer while it is dragged. */
+function tiltDragImage(event: React.DragEvent<HTMLElement>) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const card = event.currentTarget;
+  const { left, top, width } = card.getBoundingClientRect();
+
+  // Turned inside a frame, because browsers ignore the image's own rotation.
+  const frame = document.createElement("div");
+  frame.ariaHidden = "true";
+  frame.style.cssText = `position:fixed;top:0;left:-9999px;width:${width + 48}px;padding:24px`;
+  const copy = card.cloneNode(true) as HTMLElement;
+  // Two elements with one ID would confuse labels and the keyboard's focus.
+  for (const element of copy.querySelectorAll("[id]")) {
+    element.removeAttribute("id");
+  }
+  copy.style.cssText =
+    "rotate:-4deg;list-style:none;border:3px solid var(--line);border-radius:12px;animation:none";
+  frame.append(copy);
+  document.body.append(frame);
+  event.dataTransfer.setDragImage(
+    frame,
+    event.clientX - left + 24,
+    event.clientY - top + 24,
+  );
+  // The browser takes its picture right after this event.
+  setTimeout(() => frame.remove());
+}
 
 /** An application on the board. Drag it, or use its button, to change status. */
 export function BoardCard({
   card,
   timezone,
   isDragged,
+  isLanding,
   onDragStart,
   onDragEnd,
   onMove,
@@ -51,11 +82,12 @@ export function BoardCard({
         event.dataTransfer.effectAllowed = "move";
         // Firefox only drags something that has data.
         event.dataTransfer.setData("text/plain", card.jobTitle);
+        tiltDragImage(event);
         onDragStart();
       }}
       onDragEnd={onDragEnd}
       data-dragged={isDragged || undefined}
-      className="flex flex-col items-start gap-0.5 bg-paper px-3.5 py-3 [overflow-wrap:anywhere] data-dragged:opacity-50 [&[draggable=true]]:cursor-grab"
+      className={`flex flex-col items-start gap-0.5 bg-paper px-3.5 py-3 [overflow-wrap:anywhere] data-dragged:opacity-50 [&[draggable=true]]:cursor-grab ${isLanding ? "card-landing" : ""}`}
     >
       <Link
         id={titleId}

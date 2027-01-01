@@ -46,7 +46,7 @@ export function BoardDateDialog({
         event.preventDefault();
         if (!pending) onCancel();
       }}
-      className="m-auto w-full max-w-md rounded-[22px] border-3 border-line bg-paper p-5 text-text shadow-[5px_5px_0_var(--shadow)] backdrop:bg-black/50"
+      className="dialog m-auto w-full max-w-md rounded-[22px] border-3 border-line bg-paper p-5 text-text shadow-[5px_5px_0_var(--shadow)] backdrop:bg-black/50"
     >
       <form
         ref={form}
