@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { readdirSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import {
@@ -124,17 +126,17 @@ test("gives the same message for a wrong password and an unknown email", async (
 test("sends signed-out visitors from protected pages to sign-in", async ({
   page,
 }) => {
-  for (const path of [
-    "/dashboard",
-    "/applications",
-    "/applications/new",
-    "/companies",
-    "/companies/new",
-    "/settings",
-    "/settings/delete-account",
-  ]) {
+  // Every page there is, so that a new one cannot be forgotten.
+  const folder = "src/app/(signed-in)";
+  const paths = readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => /(^|\/)(page\.tsx|route\.ts)$/.test(file))
+    .map((file) => `/${file.replace(/\/[^/]+$/, "").replace("[id]", randomUUID())}`);
+  expect(paths.length).toBeGreaterThan(13);
+
+  for (const path of paths) {
     await page.goto(path);
-    await expect(page).toHaveURL("/sign-in");
+    await expect(page, path).toHaveURL("/sign-in");
   }
 });
 
@@ -216,7 +218,10 @@ test("gives the same answer to a reset request for an unknown email", async ({
   );
 });
 
-test("slows down repeated sign-in attempts", async ({ page }) => {
+test("slows down repeated sign-in attempts", async ({
+  page,
+  extraHTTPHeaders,
+}) => {
   await page.goto("/sign-in");
 
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -230,4 +235,11 @@ test("slows down repeated sign-in attempts", async ({ page }) => {
   await signIn(page, "nobody@example.com", "wrong password");
 
   await expect(errorMessage(page)).toContainText("Too many attempts");
+
+  // Not only in this server's memory: a host can run several servers.
+  const { rows } = await db.query(
+    `SELECT count FROM "RateLimit" WHERE key LIKE '%/sign-in/email' AND key LIKE $1`,
+    [`%${extraHTTPHeaders?.["x-forwarded-for"]}%`],
+  );
+  expect(rows).toEqual([{ count: 3 }]);
 });

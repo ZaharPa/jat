@@ -47,11 +47,11 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Run both in Frankfurt (`fra1` and `aws-eu-central-1`), because a page makes several database queries and distance slows each one.
 - Every merge to `main` updates the live copy and applies new migrations first. Other branches are never deployed, because their migrations would change the live database.
 - The app uses Neon's pooled connection, because a serverless host can open many at once. Migrations use the direct one, as Neon advises. `@vercel/functions` closes idle connections before Vercel pauses the app.
+- Better Auth's rate limits are counted in the database, because Vercel can run several servers that do not share memory. Vercel [sets the visitor's IP address itself](https://vercel.com/docs/headers/request-headers), so a visitor cannot fake another one to get around the limits.
+- `next.config.ts` adds security headers to every page. No other site can show JAT inside its own page, and addresses, which can hold a reset token, are not passed on to other sites.
 - Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy, and visitors can use the demo, but nobody else can register.
 - Before public release:
     - Get a domain for emails, or people who register wait for an email that never comes.
-    - Store Better Auth's rate limits in the database. They are now counted in each server's memory, and Vercel can run several servers.
-    - Check that Vercel passes on the visitor's real IP address.
     - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
     - Plan backups, because Neon's free plan can only go back 6 hours.
 

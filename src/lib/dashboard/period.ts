@@ -9,7 +9,7 @@ export const PERIODS = {
 
 export type Period = keyof typeof PERIODS;
 
-export const DEFAULT_PERIOD: Period = "30";
+const DEFAULT_PERIOD: Period = "30";
 
 /** Reads the address. Anything unknown in it counts as not set. */
 export function parsePeriod(value: string | string[] | undefined): Period {

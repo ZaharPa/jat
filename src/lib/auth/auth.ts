@@ -107,6 +107,8 @@ export const auth = betterAuth({
   // A copy of the database must not contain working reset links.
   verification: { storeIdentifier: "hashed" },
   rateLimit: {
+    // Vercel can run several servers, which do not share their memory.
+    storage: "database",
     customRules: {
       // Registering sends an email, so limit it like Better Auth's other
       // endpoints that do.
