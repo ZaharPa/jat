@@ -47,8 +47,9 @@ it("includes every kind of record with every field", async () => {
   };
   // The place in the file already tells whose record it is.
   const leftOut: Record<string, string[]> = {
-    // JAT does not use the image, and nobody can sign in before confirming.
-    User: ["id", "image", "emailVerified"],
+    // JAT does not use the image, and nobody can sign in before confirming. A
+    // demo's end is of no use in a file.
+    User: ["id", "image", "emailVerified", "demoExpiresAt"],
     Company: ["userId"],
     Contact: ["userId"],
     Application: ["userId"],

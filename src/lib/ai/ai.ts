@@ -1,3 +1,4 @@
+import { DEMO_DAILY_LIMIT } from "@/lib/demo/demo-user";
 import { groq } from "./groq";
 import { MAX_AI_TEXT_LENGTH, type AiFailure, type AiPrompt } from "./provider";
 import { countAiRequest, USER_DAILY_LIMIT } from "./usage";
@@ -55,6 +56,11 @@ export async function askAi<T>(
   if (usage === "user-limit") {
     return {
       error: `You have used your ${USER_DAILY_LIMIT} AI requests for the last 24 hours. Try again later.`,
+    };
+  }
+  if (usage === "demo-limit") {
+    return {
+      error: `You have used the ${DEMO_DAILY_LIMIT} AI requests of this demo. The rest of JAT still works.`,
     };
   }
   if (usage === "total-limit") return { error: FAILURE_MESSAGES["used-up"] };

@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isExpiredDemo } from "@/lib/demo/demo-user";
 import { prisma } from "@/lib/prisma";
 import { auth } from "./auth";
 import { getExtendedExpiry } from "./session-lifetime";
@@ -12,7 +13,7 @@ import { getExtendedExpiry } from "./session-lifetime";
  */
 export const getCurrentUser = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return null;
+  if (!session || isExpiredDemo(session.user, new Date())) return null;
 
   const { id, rememberMe, expiresAt } = session.session;
   const extended = getExtendedExpiry(

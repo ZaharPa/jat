@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account. Visitors can try all this in a demo with sample data, without registering.
 
 ## Run it locally
 
@@ -76,6 +76,10 @@ They can also load that file back. When you add a field or a table, read it in `
 
 Users can also delete their account, and the database deletes their records with it. A new table needs `onDelete: Cascade` on its link to the user or application. Add a record of it to `tests/support/full-workspace.ts`: `tests/integration/delete-account.test.ts` fails until you do, and then checks that nothing is left.
 
+## Demo
+
+"Try the demo" on the welcome page creates a user with sample data and no password, who is deleted after 24 hours. The code is in `src/lib/demo/`. Change what a demo starts with in `sample-data.ts` there, which uses the format of "Download my data". When you add a feature, add an example of it. Use `isDemoUser()` to switch something off in the demo.
+
 ## Dates and times
 
 Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date-time.tsx`, which uses the signed-in user's `timezone`, or the browser's if it is not set. Show dates without a time, such as a submission date, with `formatDateOnly()` from `src/lib/time/format.ts`, which never converts them.
@@ -126,6 +130,8 @@ The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.co
 | `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
 | `EMAIL_FROM` | `JAT <onboarding@resend.dev>` |
 | `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
+
+To let recruiters try the demo, turn Vercel Authentication off again. Anyone with the address can then open JAT.
 
 After that, every merge to `main` applies new migrations and updates the live copy. `vercel.json` has the build command and region, and stops other branches from being deployed. Write migrations so that the version still running keeps working while the new one is built.
 

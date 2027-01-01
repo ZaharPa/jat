@@ -7,6 +7,7 @@ import { PeriodStatistics } from "@/components/period-statistics";
 import { KIND_TONES } from "@/components/tones";
 import { Week } from "@/components/week";
 import { requireUser } from "@/lib/auth/session";
+import { isDemoUser } from "@/lib/demo/demo-user";
 import {
   countApplications,
   listOverdueReminders,
@@ -143,7 +144,8 @@ export default async function DashboardPage({
       )}
 
       <p className="text-sm break-words text-muted">
-        Signed in as {user.name} ({user.email})
+        Signed in as {user.name}
+        {!isDemoUser(user) && ` (${user.email})`}
       </p>
     </>
   );

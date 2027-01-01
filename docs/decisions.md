@@ -23,6 +23,15 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Forms use Server Actions that pass through Better Auth's request handler, so its rate limits apply. Only the confirmation link's address is a public Better Auth endpoint. The limits depend on the visitor's real IP address, which the host must pass on. See [Hosting](#hosting).
 - Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
 
+## Demo for visitors
+
+- Keep email confirmation for real accounts, and give visitors a demo instead. The user chose this on 2027-01-01. Making confirmation optional was rejected: people could register with someone else's email, pages would reveal which emails have an account, and a recruiter would see an empty app.
+- A demo is a normal user with sample data, no password and an end time. So every rule that separates users also separates demos, and no feature needs to know about them. A shared demo account was rejected, because visitors would see each other's changes.
+- The sample data is in the format of the data export and goes through the same import, so it passes the same checks. Its dates are relative to today.
+- An expired demo stops working at once. Its data is deleted when the next demo is opened, because JAT has no background jobs.
+- At most 100 demos exist at once, and one IP address can open 10 an hour, because anyone can open one and the free database is small. Loading data files is off for the same reason.
+- All demos together can use 30 of the 100 daily AI requests, so that they leave some for real users.
+
 ## Email delivery for account emails
 
 - Use Resend to deliver email verification and password reset messages. The reasons are a free tier that fits a small launch, a Better Auth integration guide and standard SMTP support.
@@ -38,9 +47,9 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Run both in Frankfurt (`fra1` and `aws-eu-central-1`), because a page makes several database queries and distance slows each one.
 - Every merge to `main` updates the live copy and applies new migrations first. Other branches are never deployed, because their migrations would change the live database.
 - The app uses Neon's pooled connection, because a serverless host can open many at once. Migrations use the direct one, as Neon advises. `@vercel/functions` closes idle connections before Vercel pauses the app.
-- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy.
+- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy, and visitors can use the demo, but nobody else can register.
 - Before public release:
-    - Get a domain for emails.
+    - Get a domain for emails, or people who register wait for an email that never comes.
     - Store Better Auth's rate limits in the database. They are now counted in each server's memory, and Vercel can run several servers.
     - Check that Vercel passes on the visitor's real IP address.
     - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
