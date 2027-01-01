@@ -7,6 +7,8 @@
 :root {
   /* Browser controls, such as the date picker's icon, follow the theme too. */
   color-scheme: light dark;
+  /* Long and short pages are equally wide, so nothing jumps between them. */
+  scrollbar-gutter: stable;
   --page: #d9f3ea;
   --paper: #ffffff;
   --hover: #f1f1ee;

@@ -36,6 +36,32 @@ async function changeStatusToOffer(page: Page) {
   await expect(page.getByText("Status changed to Offer.")).toBeVisible();
 }
 
+test("keeps the page in place when switching tabs", async ({ page }) => {
+  await createAccount(page, newEmail());
+  await tab(page, "Contacts").click();
+  await expect(page).toHaveURL("/contacts");
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+
+  await page.evaluate(() => {
+    const places = new Set<string>();
+    Object.assign(window, { places });
+    const look = () => {
+      const panel = document.querySelector("main")!.getBoundingClientRect();
+      const title = document.querySelector("main h1")!.getBoundingClientRect();
+      places.add([panel.top, panel.width, title.top].map(Math.round).join());
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await tab(page, "Companies").click();
+  await expect(page.getByRole("heading", { name: "Companies" })).toBeVisible();
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  const places = await page.evaluate(() => [
+    ...(window as unknown as { places: Set<string> }).places,
+  ]);
+  expect(places).toHaveLength(1);
+});
+
 test("brings in another section gently, but not a page inside one", async ({
   page,
 }) => {
@@ -46,14 +72,14 @@ test("brings in another section gently, but not a page inside one", async ({
 
   await tab(page, "Companies").click();
   await expect(page.getByRole("heading", { name: "Companies" })).toBeVisible();
-  await expect.poll(() => getSeen(page)).toContain("arrive");
+  await expect.poll(() => getSeen(page)).toContain("fade");
 
   await page.waitForFunction(() => document.getAnimations().length === 0);
   await watchAnimations(page);
   await page.getByRole("link", { name: "Add company" }).click();
   await expect(page).toHaveURL("/companies/new");
   await expect(page.getByLabel("Name")).toBeVisible();
-  expect(await getSeen(page)).not.toContain("arrive");
+  expect(await getSeen(page)).not.toContain("fade");
 });
 
 test("plays the dashboard once, and again after a reload", async ({ page }) => {
