@@ -119,7 +119,7 @@ The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.co
 3. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
 4. Open the project's **Deployment Protection** settings, turn on Vercel Authentication for **All Deployments**, and save. Check in a private browser window that the site asks for a Vercel sign-in.
 5. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
-6. Register in JAT with the email address of your Resend account. Other addresses get no email until you verify a domain in Resend.
+6. Register at `/register` on your site, with the email address of your Resend account. Other addresses get no email until you verify a domain in Resend.
 
 | Setting | Value |
 |---|---|
@@ -130,6 +130,7 @@ The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.co
 | `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
 | `EMAIL_FROM` | `JAT <onboarding@resend.dev>` |
 | `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
+| `HIDE_REGISTRATION` | `true` until you have an email domain, because nobody else gets the confirmation email. To open registration, remove it and redeploy |
 
 To let recruiters try the demo, turn Vercel Authentication off again. Anyone with the address can then open JAT.
 

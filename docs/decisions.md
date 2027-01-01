@@ -49,9 +49,10 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - The app uses Neon's pooled connection, because a serverless host can open many at once. Migrations use the direct one, as Neon advises. `@vercel/functions` closes idle connections before Vercel pauses the app.
 - Better Auth's rate limits are counted in the database, because Vercel can run several servers that do not share memory. Vercel [sets the visitor's IP address itself](https://vercel.com/docs/headers/request-headers), so a visitor cannot fake another one to get around the limits.
 - `next.config.ts` adds security headers to every page. No other site can show JAT inside its own page, and addresses, which can hold a reset token, are not passed on to other sites.
-- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy, and visitors can use the demo, but nobody else can register.
+- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy, and visitors can use the demo, but nobody else can register. So the live copy hides the links to registration with the setting `HIDE_REGISTRATION`. The form still works at its address, for the owner. Removing the setting and redeploying shows the links again.
 - Before public release:
-    - Get a domain for emails, or people who register wait for an email that never comes.
+    - Get a domain for emails, then remove `HIDE_REGISTRATION`.
+    - Add a privacy page that says what JAT stores and that vacancy texts go to Groq.
     - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
     - Plan backups, because Neon's free plan can only go back 6 hours.
 

@@ -10,7 +10,13 @@ const TABS: { href: string; label: string; tone: Tone }[] = [
 ];
 
 /** A small folder for signing in and everything around it. */
-export function SignedOutFolder({ children }: { children: React.ReactNode }) {
+export function SignedOutFolder({
+  hideRegistration = false,
+  children,
+}: {
+  hideRegistration?: boolean;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const current = TABS.find(({ href }) => href === pathname);
 
@@ -27,7 +33,11 @@ export function SignedOutFolder({ children }: { children: React.ReactNode }) {
       </Link>
       {current && (
         <nav aria-label="Account" className="flex items-end gap-1.5 px-5">
-          {TABS.map(({ href, label, tone }) => (
+          {TABS.filter(
+            // The tab of the open page always stays.
+            ({ href }) =>
+              !hideRegistration || href !== "/register" || href === pathname,
+          ).map(({ href, label, tone }) => (
             <Link
               key={href}
               href={href}
