@@ -62,7 +62,7 @@
   --color-line: var(--line);
   --color-error: var(--error);
   /* From here on, the page tabs fit beside each other. */
-  --breakpoint-tabs: 60rem;
+  --breakpoint-tabs: 62rem;
   --font-sans: var(--font-rubik), "Trebuchet MS", sans-serif;
 }
 
@@ -341,16 +341,16 @@
   }
 
   /* Just enough room for them. */
-  @media (width < 70rem) {
+  @media (width < 72rem) {
     .page-tab,
     .page-tab[data-current] {
-      padding-inline: 0.75rem;
-      font-size: 0.95rem;
+      padding-inline: 0.6rem;
+      font-size: 0.92rem;
     }
   }
 
   /* On phones and tablets, the page tabs are a stacked menu instead. */
-  @media (width < 60rem) {
+  @media (width < 62rem) {
     .menu .page-tab,
     .menu .page-tab[data-current],
     .menu .page-tab:hover {

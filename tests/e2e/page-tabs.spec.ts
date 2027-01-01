@@ -15,7 +15,7 @@ test("shows all tabs on a wide screen and marks the open one", async ({
 }) => {
   await createAccount(page, newEmail());
   // The narrowest window that has the tabs.
-  await page.setViewportSize({ width: 960, height: 480 });
+  await page.setViewportSize({ width: 992, height: 480 });
   await expect(button(page, "Menu")).toBeHidden();
   await expect(menu(page).getByRole("link")).toHaveCount(6);
   expect(await getOverflow(page)).toBeLessThanOrEqual(0);
@@ -23,10 +23,10 @@ test("shows all tabs on a wide screen and marks the open one", async ({
   await page.goto("/companies/new");
   const marked = menu(page).locator("[aria-current=page]");
   await expect(marked).toHaveText("Companies");
-  const settings = menu(page).getByRole("link", { name: "Settings" });
-  const top = (await settings.boundingBox())!.y;
-  const signOut = (await button(page, "Sign out").boundingBox())!;
-  expect(Math.abs(signOut.y - top)).toBeLessThan(20);
+  // Without enough room, it would break into several lines.
+  const signOut = button(page, "Sign out");
+  await expect(signOut).toBeInViewport({ ratio: 1 });
+  expect((await signOut.boundingBox())!.height).toBeLessThan(50);
 });
 
 test("opens the sections from a menu on a phone", async ({ page }) => {

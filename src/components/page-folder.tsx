@@ -78,10 +78,13 @@ export function PageFolder({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <form action={signOut} className="relative tabs:mb-1 tabs:ml-auto">
+          <form
+            action={signOut}
+            className="relative shrink-0 tabs:mb-1 tabs:ml-auto"
+          >
             <button
               type="submit"
-              className="btn max-tabs:w-full max-tabs:justify-start max-tabs:rounded-[18px] max-tabs:py-3 max-tabs:text-lg tabs:border-transparent tabs:bg-transparent"
+              className="btn whitespace-nowrap max-tabs:w-full max-tabs:justify-start max-tabs:rounded-[18px] max-tabs:py-3 max-tabs:text-lg tabs:border-transparent tabs:bg-transparent"
             >
               Sign out
             </button>
