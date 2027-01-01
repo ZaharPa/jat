@@ -9,6 +9,20 @@ test("shows the welcome page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("explains what happens to data before registering", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL("/privacy");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privacy" }),
+  ).toBeVisible();
+
+  await page.goto("/register");
+  await expect(
+    page.getByRole("link", { name: "What JAT does with your data" }),
+  ).toHaveAttribute("href", "/privacy");
+});
+
 test("says so when a page does not exist", async ({ page }) => {
   const response = await page.goto("/no-such-page");
 

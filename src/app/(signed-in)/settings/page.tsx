@@ -40,6 +40,9 @@ export default async function SettingsPage() {
           <a href="/settings/export" className="btn btn-raised">
             Download my data
           </a>
+          <Link href="/privacy" className="link text-sm">
+            What JAT does with your data
+          </Link>
         </SettingsPart>
         {isDemoUser(user) ? (
           <SettingsPart id="demo" heading="Demo" tone="red">

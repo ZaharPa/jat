@@ -30,6 +30,9 @@ export default function Home() {
           </Link>
         </div>
         <DemoButton />
+        <Link href="/privacy" className="link text-sm">
+          Privacy
+        </Link>
       </div>
       <div aria-hidden="true">
         {FOLDERS.map((status, index) => (

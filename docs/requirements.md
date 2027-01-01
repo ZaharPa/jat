@@ -6,6 +6,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
 - Anyone can register, without an invitation.
+- A privacy page, open to everyone, says what JAT stores, which services handle it, and how to download or delete it. The welcome, registration and settings pages link to it. Update it when JAT stores something new or uses another service.
 - Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
 - A copy of JAT that cannot send emails works without them. Registering signs the user in at once. Registering an email that already has an account says so. A forgotten password cannot be reset, and the registration page warns about it.
 - Let visitors try JAT without registering, in a demo with sample data. See [Demo](#demo).
