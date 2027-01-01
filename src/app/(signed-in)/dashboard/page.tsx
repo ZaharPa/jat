@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ApplicationCounts } from "@/components/application-counts";
 import { ActivitySummary, getActivityHref } from "@/components/activity-list";
 import { DateTime } from "@/components/date-time";
+import { Entrance } from "@/components/entrance";
 import { PeriodStatistics } from "@/components/period-statistics";
 import { KIND_TONES } from "@/components/tones";
 import { Week } from "@/components/week";
@@ -36,7 +37,7 @@ export default async function DashboardPage({
   const nextUp = pickNextUp(upcoming);
 
   return (
-    <>
+    <Entrance>
       <h1 className="sr-only">Dashboard</h1>
 
       {(nextUp || overdue.length > 0) && (
@@ -45,9 +46,9 @@ export default async function DashboardPage({
             <section
               aria-labelledby="next-up"
               data-tone={KIND_TONES[nextUp.kind]}
-              className="slab slab-raised flex min-w-0 grow-2 basis-80 flex-col items-start gap-4 px-5 py-5 sm:px-7 sm:py-6"
+              className="enter-block slab slab-raised flex min-w-0 grow-2 basis-80 flex-col items-start gap-4 px-5 py-5 sm:px-7 sm:py-6"
             >
-              <p className="tag -rotate-2">
+              <p className="enter-stamp tag -rotate-2">
                 {nextUp.kind !== "interview" && "Deadline: "}
                 <DateTime date={nextUp.at} timezone={user.timezone} />
               </p>
@@ -73,7 +74,8 @@ export default async function DashboardPage({
             <section
               aria-labelledby="overdue"
               data-tone="red"
-              className="slab slab-raised flex min-w-0 grow basis-64 flex-col gap-4 px-5 py-5 sm:px-6"
+              style={{ "--i": nextUp ? 1 : 0 } as React.CSSProperties}
+              className="enter-block slab slab-raised flex min-w-0 grow basis-64 flex-col gap-4 px-5 py-5 sm:px-6"
             >
               <div className="flex flex-col gap-1">
                 <h2 id="overdue" className="heading">
@@ -99,7 +101,7 @@ export default async function DashboardPage({
       )}
 
       <section aria-labelledby="applications" className="flex flex-col gap-4">
-        <h2 id="applications" className="heading">
+        <h2 id="applications" className="enter-soft heading">
           Applications
         </h2>
         {counts.lifetime > 0 ? (
@@ -107,7 +109,7 @@ export default async function DashboardPage({
         ) : (
           <div
             data-tone="yellow"
-            className="slab slab-raised flex flex-col items-start gap-4 px-5 py-6 sm:px-7"
+            className="enter-block slab slab-raised flex flex-col items-start gap-4 px-5 py-6 sm:px-7"
           >
             <p className="text-lg font-medium">You have no applications yet.</p>
             <Link href="/applications/new" className="btn btn-raised">
@@ -118,7 +120,10 @@ export default async function DashboardPage({
       </section>
 
       <section aria-labelledby="upcoming" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
+        <div
+          style={{ "--i": 2 } as React.CSSProperties}
+          className="enter-soft flex flex-col gap-1"
+        >
           <h2 id="upcoming" className="heading">
             Upcoming activities
           </h2>
@@ -135,7 +140,11 @@ export default async function DashboardPage({
       </section>
 
       {counts.lifetime > 0 && (
-        <section aria-labelledby="statistics" className="flex flex-col gap-4">
+        <section
+          aria-labelledby="statistics"
+          style={{ "--i": 4 } as React.CSSProperties}
+          className="enter-soft flex flex-col gap-4"
+        >
           <h2 id="statistics" className="heading">
             Statistics
           </h2>
@@ -147,6 +156,6 @@ export default async function DashboardPage({
         Signed in as {user.name}
         {!isDemoUser(user) && ` (${user.email})`}
       </p>
-    </>
+    </Entrance>
   );
 }

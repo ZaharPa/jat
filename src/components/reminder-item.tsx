@@ -11,6 +11,18 @@ import { DateTime } from "./date-time";
 import { ReminderForm } from "./reminder-form";
 import { REMINDER_TONES } from "./tones";
 
+/** As long as the animations of a completed reminder in motion.css. */
+const STEP_MS = 250;
+
+/** Gives an animation time to finish, if there is one. */
+const waitForMotion = () =>
+  new Promise<void>((resolve) => {
+    const isStill = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    setTimeout(resolve, isStill ? 0 : STEP_MS);
+  });
+
 export type Reminder = ReminderInput & {
   id: string;
   completedAt: Date | null;
@@ -46,6 +58,8 @@ export function ReminderItem({
   const [result, setResult] = useState<{ error?: string }>({});
   const errorMessage = useRef<HTMLParagraphElement>(null);
   const [pending, startTransition] = useTransition();
+  // First a line goes through the text. Once saved, the reminder slides away.
+  const [completing, setCompleting] = useState<"striking" | "leaving">();
   const { id, text, dueAt, completedAt, applicationId, application } = reminder;
   const summaryId = `reminder-${id}`;
 
@@ -74,11 +88,13 @@ export function ReminderItem({
   }
 
   return (
-    <li className="row flex flex-col gap-1 [overflow-wrap:anywhere]">
+    <li
+      className={`row flex flex-col gap-1 [overflow-wrap:anywhere] ${completing === "leaving" ? "leaving" : ""}`}
+    >
       <div id={summaryId} className="flex flex-col items-start gap-0.5">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className={`item-title ${completedAt ? "line-through" : ""}`}>
-            {text}
+            <span className={completing && "strike"}>{text}</span>
           </span>
           {/* The page with all reminders has headings for this. */}
           {!applications && (section === "overdue" || completedAt) && (
@@ -118,10 +134,22 @@ export function ReminderItem({
             aria-disabled={pending}
             onClick={() => {
               if (pending) return;
+              if (!completedAt) setCompleting("striking");
               startTransition(async () => {
-                const next = await saveCompleted(id, !completedAt);
-                setResult(next);
-                if (!next.error) onChanged?.();
+                const [next] = await Promise.all([
+                  saveCompleted(id, !completedAt),
+                  !completedAt && waitForMotion(),
+                ]);
+                if (!completedAt && !next.error) {
+                  setCompleting("leaving");
+                  await waitForMotion();
+                }
+                // Together with the new lists, so it does not come back first.
+                startTransition(() => {
+                  setCompleting(undefined);
+                  setResult(next);
+                  if (!next.error) onChanged?.();
+                });
               });
             }}
             className="action"

@@ -9,9 +9,13 @@ import {
 } from "react";
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { STATUS_LABELS } from "@/lib/applications/options";
-import { saveStatus } from "@/lib/applications/status-actions";
+import {
+  saveStatus,
+  type StatusFormState,
+} from "@/lib/applications/status-actions";
 import { useBrowserTimezone } from "@/lib/time/use-browser-timezone";
 import { ApplicationDateQuestion } from "./application-date-question";
+import { throwConfetti } from "./confetti";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
 
@@ -22,15 +26,21 @@ type StatusFormProps = {
 
 /** Changes the status, asking for a missing application date first. */
 export function StatusForm({ applicationId, status }: StatusFormProps) {
+  const form = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(
-    saveStatus.bind(null, applicationId),
+    async (previous: StatusFormState, formData: FormData) => {
+      const saved = await saveStatus(applicationId, previous, formData);
+      if (saved.savedStatus === "OFFER" && status !== "OFFER" && form.current) {
+        throwConfetti(form.current);
+      }
+      return saved;
+    },
     {},
   );
   // A choice counts until the status changes, which can also happen elsewhere on
   // the page.
   const [chosen, setChosen] = useState<{ value: string; before: string }>();
   const browserTimezone = useBrowserTimezone();
-  const form = useRef<HTMLFormElement>(null);
   const question = useRef<HTMLDivElement>(null);
 
   const value = chosen?.before === status ? chosen.value : status;

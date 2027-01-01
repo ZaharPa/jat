@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDashboardHref, PERIODS, type Period } from "@/lib/dashboard/period";
 import type { getStatistics } from "@/lib/dashboard/statistics";
+import { CountUp } from "./count-up";
 
 const numberClass = "text-4xl leading-none font-black";
 const noteClass = "text-sm text-muted";
@@ -35,20 +36,29 @@ export function PeriodStatistics({
       <ul aria-label="Statistics" className="grid gap-5 sm:grid-cols-3">
         <li className="flex flex-col items-start gap-1">
           <span className="font-medium">Submitted applications</span>{" "}
-          <span className={numberClass}>{submitted}</span>{" "}
+          <span className={numberClass}>
+            <CountUp value={submitted} />
+          </span>{" "}
           <span className={noteClass}>By application date</span>
         </li>
         <li className="flex flex-col items-start gap-1">
           <span className="font-medium">Interviews held</span>{" "}
-          <span className={numberClass}>{interviews}</span>{" "}
+          <span className={numberClass}>
+            <CountUp value={interviews} />
+          </span>{" "}
           <span className={noteClass}>Not counting cancelled ones</span>
         </li>
         <li className="flex flex-col items-start gap-1">
           <span className="font-medium">Response rate</span>{" "}
           <span className={numberClass}>
-            {submitted > 0
-              ? `${Math.round((responses / submitted) * 100)}%`
-              : "No data"}
+            {submitted > 0 ? (
+              <CountUp
+                value={Math.round((responses / submitted) * 100)}
+                suffix="%"
+              />
+            ) : (
+              "No data"
+            )}
           </span>{" "}
           <span className={noteClass}>
             {submitted > 0

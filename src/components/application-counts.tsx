@@ -5,6 +5,7 @@ import {
 } from "@/lib/applications/application-query";
 import { STATUS_LABELS } from "@/lib/applications/options";
 import type { countApplications } from "@/lib/dashboard/dashboard";
+import { CountUp } from "./count-up";
 import { STATUS_TONES } from "./tones";
 
 type ApplicationCountsProps = {
@@ -19,22 +20,31 @@ const noteClass = "text-sm text-muted";
 export function ApplicationCounts({ counts }: ApplicationCountsProps) {
   return (
     <>
-      <ul aria-label="Totals" className="flex flex-wrap gap-x-8 gap-y-1">
+      <ul
+        aria-label="Totals"
+        className="enter-soft flex flex-wrap gap-x-8 gap-y-1"
+      >
         <li>
           <Link href="/applications" className={`group ${totalClass}`}>
             <span className="link group-hover:decoration-3">Current</span>{" "}
-            <span className={numberClass}>{counts.unarchived}</span>{" "}
+            <span className={numberClass}>
+              <CountUp value={counts.unarchived} />
+            </span>{" "}
             <span className={noteClass}>Not archived</span>
           </Link>
         </li>
         <li className={totalClass}>
           <span className="font-medium">Ongoing</span>{" "}
-          <span className={numberClass}>{counts.ongoing}</span>{" "}
+          <span className={numberClass}>
+            <CountUp value={counts.ongoing} />
+          </span>{" "}
           <span className={noteClass}>Current, not rejected or withdrawn</span>
         </li>
         <li className={totalClass}>
           <span className="font-medium">Lifetime</span>{" "}
-          <span className={numberClass}>{counts.lifetime}</span>{" "}
+          <span className={numberClass}>
+            <CountUp value={counts.lifetime} />
+          </span>{" "}
           <span className={noteClass}>Including archived</span>
         </li>
       </ul>
@@ -43,11 +53,12 @@ export function ApplicationCounts({ counts }: ApplicationCountsProps) {
         // The gaps are the lines between the colors.
         className="box grid grid-cols-3 gap-[3px] bg-line! lg:grid-cols-7"
       >
-        {counts.byStatus.map(({ status, count }) => (
+        {counts.byStatus.map(({ status, count }, index) => (
           <li
             key={status}
             data-tone={STATUS_TONES[status]}
-            className="max-lg:last:col-span-full"
+            style={{ "--i": index } as React.CSSProperties}
+            className="enter-fill max-lg:last:col-span-full"
           >
             <Link
               href={getApplicationsHref({ ...DEFAULT_QUERY, status })}
@@ -55,7 +66,7 @@ export function ApplicationCounts({ counts }: ApplicationCountsProps) {
             >
               <span className="font-semibold">{STATUS_LABELS[status]}</span>{" "}
               <span className="tone-text text-4xl leading-none font-black">
-                {count}
+                <CountUp value={count} />
               </span>
             </Link>
           </li>

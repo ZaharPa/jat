@@ -35,11 +35,12 @@ export function Week({ activities, now, timezone }: WeekProps) {
       {groupByDay(activities, now, shownTimezone).map((day, index) => (
         <div
           key={day.date}
+          style={{ "--i": index } as React.CSSProperties}
           className={`flex min-w-0 flex-col gap-2.5 ${day.activities.length === 0 ? "max-lg:hidden" : ""}`}
         >
           <h3 className="flex items-center gap-2 font-medium">
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-full border-3 border-line font-black ${index === 0 ? "bg-text text-paper" : ""}`}
+              className={`enter-dot grid size-9 shrink-0 place-items-center rounded-full border-3 border-line font-black ${index === 0 ? "bg-text text-paper" : ""}`}
             >
               {day.dayOfMonth}
             </span>
@@ -67,7 +68,7 @@ function Activities({ activities, timezone, timeOnly }: ActivitiesProps) {
         <li
           key={activity.id}
           data-tone={KIND_TONES[activity.kind]}
-          className="slab slab-small px-3 py-2.5"
+          className="enter-drop slab slab-small px-3 py-2.5"
         >
           <ActivitySummary
             activity={activity}

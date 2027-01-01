@@ -13,7 +13,7 @@ const FOLDERS = [
 
 export default function Home() {
   return (
-    <main className="mx-auto grid w-full max-w-[80rem] flex-1 items-center gap-x-16 gap-y-12 px-6 py-12 lg:grid-cols-2">
+    <main className="mx-auto grid w-full max-w-[80rem] flex-1 items-center gap-x-16 gap-y-12 overflow-clip px-6 py-12 lg:grid-cols-2">
       <div className="flex flex-col items-start gap-6">
         <h1 className="text-6xl leading-none font-black tracking-tight sm:text-7xl lg:text-8xl">
           Welcome to JAT
@@ -34,20 +34,25 @@ export default function Home() {
           Privacy
         </Link>
       </div>
-      <div aria-hidden="true">
+      <div aria-hidden="true" className="drawer">
         {FOLDERS.map((status, index) => (
           <div
             key={status}
             data-tone={STATUS_TONES[status]}
-            className={index > 0 ? "relative -mt-12" : "relative"}
+            style={{ "--i": index } as React.CSSProperties}
+            // Each folder reaches under the next, so lifting it leaves no gap.
+            // The empty space beside a tab belongs to the folder behind it.
+            className="lift-area pointer-events-none relative not-first:-mt-19"
           >
-            <div
-              className="tab folder-tab w-max px-6 text-lg sm:px-9"
-              style={{ marginLeft: `calc(${index} * 15% + 1rem)` }}
-            >
-              {STATUS_LABELS[status]}
+            <div className="lift">
+              <div
+                className="tab folder-tab pointer-events-auto w-max px-6 text-lg sm:px-9"
+                style={{ marginLeft: `calc(${index} * 15% + 1rem)` }}
+              >
+                {STATUS_LABELS[status]}
+              </div>
+              <div className="slab pointer-events-auto h-35" />
             </div>
-            <div className="slab h-28 last:lg:h-36" />
           </div>
         ))}
       </div>
