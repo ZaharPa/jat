@@ -91,6 +91,8 @@
     }
     .enter-fill {
       overflow: hidden;
+      /* Empty paper until the color arrives. The lines are the gaps between. */
+      background: var(--paper);
     }
     .enter-fill > * {
       animation: fill 0.34s var(--smooth) calc(0.26s + var(--i) * 0.06s)
