@@ -14,7 +14,7 @@ enum PreferredView {
   KANBAN
 }
 
-// Better Auth reads and writes User, Session, Account and Verification. It
+// Better Auth reads and writes User, Session, Account, Verification and RateLimit. It
 // expects these model and field names. preferredView, timezone and demoExpiresAt are
 // JAT's own.
 
@@ -86,6 +86,17 @@ model Verification {
   updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([identifier])
+}
+
+/// Counts recent requests, so that the limits on signing in and opening demos
+/// hold on all servers. Better Auth reads, writes and deletes the rows.
+model RateLimit {
+  id          String @id @default(uuid()) @db.Uuid
+  /// The visitor's IP address and what they asked for.
+  key         String @unique
+  count       Int
+  /// In milliseconds since 1970.
+  lastRequest BigInt
 }
 
 // Workspace records. Each belongs to one user, and src/lib only reads or changes

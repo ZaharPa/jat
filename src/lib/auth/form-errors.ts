@@ -11,6 +11,9 @@ export function getAccountError({ status, code }: AuthFailure): string {
   switch (code) {
     case "INVALID_EMAIL":
       return "Enter a valid email address.";
+    // Only when emails are off. Otherwise registering never says so.
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+      return "This email already has an account. Sign in instead.";
     case "PASSWORD_TOO_SHORT":
       return "Use a password of at least 8 characters.";
     case "PASSWORD_TOO_LONG":

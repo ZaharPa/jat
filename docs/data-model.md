@@ -28,6 +28,10 @@ Better Auth owns these records. All have UUID IDs.
 
 Deleting a user deletes their sessions, accounts and password reset tokens. JAT deletes the tokens itself, because Verification has no relation to User.
 
+## RateLimit
+
+Better Auth owns these records too. Each counts one IP address’s recent requests of one kind, such as signing in. Fields are UUID `id`, unique `key` (the IP address and the kind), `count` and `lastRequest`. They belong to no user, are not exported, and are deleted some time after the last request.
+
 ## Company
 
 Fields are UUID `id` and `userId`, required `name`, optional `website`, `location` and `notes`, and creation and update timestamps. Deleting a user deletes their companies. Names are trimmed. The website is a full `http` or `https` address; `https://` is added when the user leaves it out. Matching names in the same workspace, ignoring case and extra spaces, produce a warning. A company cannot be deleted while applications or contacts reference it.

@@ -1,7 +1,7 @@
 import { DEMO_DAILY_LIMIT, isDemoUser } from "@/lib/demo/demo-user";
 import { prisma } from "@/lib/prisma";
 
-export const DAILY_LINK_LIMIT = 30;
+const DAILY_LINK_LIMIT = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

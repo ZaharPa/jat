@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { areEmailsOn } from "@/lib/email/emails-on";
 import {
   getAccountError,
   getDeleteAccountError,
@@ -37,8 +38,9 @@ export async function register(
   const result = await callAuth("/sign-up/email", { name, email, password });
   if (!result.ok) return { error: getAccountError(result), name, email };
 
-  // The same page whether or not the email already had an account.
-  redirect("/check-email");
+  // With emails on, the same page whether or not the email already had an
+  // account. Without them, the user is already signed in.
+  redirect(areEmailsOn() ? "/check-email" : "/dashboard");
 }
 
 export async function signIn(

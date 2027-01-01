@@ -86,6 +86,8 @@ it("leaves nothing of the user and everything of others", async () => {
   // Fails for a new table until createFullWorkspace fills it.
   const full = await readDatabase();
   for (const table of Object.keys(before)) {
+    // Belongs to an IP address, not to a user. Off in these tests.
+    if (table === "RateLimit") continue;
     expect(full[table].length, table).toBeGreaterThan(before[table].length);
   }
 

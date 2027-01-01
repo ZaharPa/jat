@@ -54,7 +54,7 @@ Keep the three Prisma packages on version 7. See the [authentication decision](d
 
 - Call `requireUser()` from `src/lib/auth/session.ts` in every protected page and Server Action. It returns the signed-in user, extends their session and sends signed-out visitors to the sign-in page.
 - Forms go through `callAuth()` in `src/lib/auth/request.ts` rather than `auth.api`, which skips Better Auth's rate limits. The limits apply to production builds only.
-- New accounts must confirm their email before signing in. Accounts created before this was added get a link at their next sign-in.
+- New accounts must confirm their email before signing in. Accounts created before this was added get a link at their next sign-in. `ACCOUNT_EMAILS="off"` skips this and turns password reset off, for a copy that cannot send emails. Check it with `areEmailsOn()`.
 
 ## Workspace data
 
@@ -115,11 +115,10 @@ Automated tests never call the real service or open real sites. In browser tests
 The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database, both on free plans. Add no payment card. The reasons are in the [hosting decision](docs/decisions.md#hosting).
 
 1. **Neon:** create a project with PostgreSQL 18 in AWS Europe (Frankfurt). Under **Connect**, copy two connection strings: the pooled one, with `-pooler` in its address, and the direct one.
-2. **Resend:** create a free account at <https://resend.com> and an API key that may only send emails.
-3. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
-4. Open the project's **Deployment Protection** settings, turn on Vercel Authentication for **All Deployments**, and save. Check in a private browser window that the site asks for a Vercel sign-in.
-5. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
-6. Register in JAT with the email address of your Resend account. Other addresses get no email until you verify a domain in Resend.
+2. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
+3. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
+4. Open the site in a private browser window. If it asks for a Vercel sign-in, open the project's **Deployment Protection** settings and turn Vercel Authentication off for production.
+5. Register. Use a password manager, because a forgotten password cannot be reset.
 
 | Setting | Value |
 |---|---|
@@ -127,11 +126,12 @@ The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.co
 | `DATABASE_URL_UNPOOLED` | Neon's direct connection string |
 | `BETTER_AUTH_URL` | The site's address, such as `https://your-project.vercel.app`, without a slash at the end |
 | `BETTER_AUTH_SECRET` | A new secret. `.env.example` has the command that makes one |
-| `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
-| `EMAIL_FROM` | `JAT <onboarding@resend.dev>` |
+| `ACCOUNT_EMAILS` | `off` |
 | `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
 
-To let recruiters try the demo, turn Vercel Authentication off again. Anyone with the address can then open JAT.
+Anyone with the address can then register or try the demo.
+
+To turn emails on later, you need your own domain. Verify it in a free [Resend](https://resend.com) account and create an API key that may only send emails. Then remove `ACCOUNT_EMAILS`, set `SMTP_URL` to `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` and `EMAIL_FROM` to an address at your domain, and redeploy. People who registered before that confirm their address at their next sign-in.
 
 After that, every merge to `main` applies new migrations and updates the live copy. `vercel.json` has the build command and region, and stops other branches from being deployed. Write migrations so that the version still running keeps working while the new one is built.
 
@@ -148,7 +148,7 @@ Unit and database tests use [Vitest](https://vitest.dev). Browser tests use [Pla
 
 Run `npx playwright install chromium` once before the first browser test, and again after a Playwright update.
 
-Tests may delete data, so they refuse to run against anything except a local database named `jat_test`. Database and browser tests apply pending migrations to it first. Browser tests build the app and serve it on port 3100, so they can run next to `npm run dev`.
+Tests may delete data, so they refuse to run against anything except a local database named `jat_test`. Database and browser tests apply pending migrations to it first. Browser tests build the app and serve it on ports 3100 and 3101, so they can run next to `npm run dev`.
 
 ### Checks on pull requests
 

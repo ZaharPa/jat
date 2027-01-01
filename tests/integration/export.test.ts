@@ -5,7 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { createFullWorkspace } from "../support/full-workspace";
 
 // Tables that are not part of the workspace: signing in, and usage limits.
-const NOT_EXPORTED = ["Account", "AiRequest", "OpenedLink", "Session", "Verification"];
+const NOT_EXPORTED = [
+  "Account",
+  "AiRequest",
+  "OpenedLink",
+  "RateLimit",
+  "Session",
+  "Verification",
+];
 
 const SECRETS = ["secret-hash", "secret-token", "secret-browser"];
 
