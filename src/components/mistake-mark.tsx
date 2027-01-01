@@ -3,9 +3,6 @@
 import { useState, useTransition } from "react";
 import { saveMistake } from "@/lib/applications/status-actions";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 type MistakeMarkProps = {
   entryId: string;
   isMistake: boolean;
@@ -38,12 +35,12 @@ export function MistakeMark({
             Mark this entry as a mistake? It stays in the history, but
             statistics will ignore it. The current status does not change.
           </p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               disabled={pending}
               onClick={() => save(true)}
-              className={buttonClass}
+              className="btn"
             >
               Mark as mistake
             </button>
@@ -52,7 +49,7 @@ export function MistakeMark({
               // Focus moves here, so a second press of Enter marks nothing.
               autoFocus
               onClick={() => setConfirming(false)}
-              className={buttonClass}
+              className="btn"
             >
               Cancel
             </button>
@@ -64,15 +61,12 @@ export function MistakeMark({
           disabled={pending}
           aria-describedby={describedBy}
           onClick={() => (isMistake ? save(false) : setConfirming(true))}
-          className="text-sm underline disabled:opacity-60"
+          className="action"
         >
           {isMistake ? "Remove mistake mark" : "Mark as mistake"}
         </button>
       )}
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {error}
       </p>
     </div>

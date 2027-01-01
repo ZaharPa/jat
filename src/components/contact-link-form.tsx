@@ -18,9 +18,6 @@ import {
 import { Field } from "./field";
 import { SelectField } from "./select-field";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 type ContactOption = { id: string; label: string };
 
 type LinkContactProps = {
@@ -63,7 +60,7 @@ export function LinkContact({
           // Keyboard users continue from here when the form closes.
           autoFocus={wasOpen}
           onClick={() => setIsOpen(true)}
-          className={buttonClass}
+          className="btn"
         >
           Link a contact
         </button>
@@ -72,11 +69,11 @@ export function LinkContact({
         {message}
       </p>
       {options.length === 0 && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           {hasContacts
             ? "All your contacts are linked."
             : "You have no contacts to link yet."}{" "}
-          <Link href="/contacts/new" className="underline">
+          <Link href="/contacts/new" className="link">
             Add a new contact
           </Link>
         </p>
@@ -128,7 +125,7 @@ export function ContactLinkForm({
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex w-full max-w-lg flex-col gap-3"
+      className="flex w-full flex-col gap-4"
     >
       {options && (
         <SelectField
@@ -159,14 +156,10 @@ export function ContactLinkForm({
         error={errorFor("role")}
       />
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {options ? "Link contact" : "Save role"}
         </button>
-        <button
-          type="button"
-          onClick={() => onClose(false)}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose(false)} className="btn">
           Cancel
         </button>
       </div>

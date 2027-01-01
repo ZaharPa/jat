@@ -11,17 +11,11 @@ export default async function SignInPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in to JAT</h1>
+      <h1 className="page-title text-3xl!">Sign in to JAT</h1>
       <SignInForm />
       <p className="text-sm">
-        <Link href="/forgot-password" className="font-medium underline">
+        <Link href="/forgot-password" className="link">
           Forgot your password?
-        </Link>
-      </p>
-      <p className="text-sm">
-        New to JAT?{" "}
-        <Link href="/register" className="font-medium underline">
-          Create an account
         </Link>
       </p>
     </>

@@ -11,7 +11,7 @@ export default async function EmailConfirmedPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="page-title text-3xl!">
         {failed ? "This link does not work" : "Email confirmed"}
       </h1>
       <p>
@@ -20,7 +20,7 @@ export default async function EmailConfirmedPage({
           : "You can now sign in."}
       </p>
       <p>
-        <Link href="/sign-in" className="font-medium underline">
+        <Link href="/sign-in" className="link">
           Sign in
         </Link>
       </p>

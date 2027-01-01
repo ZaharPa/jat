@@ -14,12 +14,19 @@ type VacancyBoxProps = {
 };
 
 /** Takes a vacancy, and has AI find the form's values in it. */
-export function VacancyBox({ aiService, onRead, onLinkFailed }: VacancyBoxProps) {
+export function VacancyBox({
+  aiService,
+  onRead,
+  onLinkFailed,
+}: VacancyBoxProps) {
   const id = useId();
   const linkId = `${id}-link`;
   const box = useRef<HTMLElement>(null);
   const text = useRef<HTMLTextAreaElement>(null);
-  const [failure, setFailure] = useState<{ field: "link" | "text"; error: string }>();
+  const [failure, setFailure] = useState<{
+    field: "link" | "text";
+    error: string;
+  }>();
   const [pending, startTransition] = useTransition();
   const hint = `JAT opens the link only if you paste no text. It sends the vacancy to ${aiService}, an outside AI service, and nothing else about you. Nothing is saved until you save the application.`;
   const errorFor = (field: "link" | "text") =>
@@ -52,9 +59,10 @@ export function VacancyBox({ aiService, onRead, onLinkFailed }: VacancyBoxProps)
     <section
       ref={box}
       aria-labelledby={`${id}-title`}
-      className="flex max-w-lg flex-col gap-3 rounded-md border border-zinc-400 p-4 dark:border-zinc-600"
+      data-tone="violet"
+      className="slab slab-raised flex min-w-0 flex-col gap-4 p-5 lg:order-last"
     >
-      <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight">
+      <h2 id={`${id}-title`} className="heading">
         Fill in from a vacancy
       </h2>
       <Field
@@ -70,16 +78,16 @@ export function VacancyBox({ aiService, onRead, onLinkFailed }: VacancyBoxProps)
         error={errorFor("link")}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
+        <label htmlFor={id} className="label">
           Or paste the text of the vacancy
         </label>
         {/* No maxLength: browsers would cut off a long text without a word. */}
         <textarea
           ref={text}
           id={id}
-          rows={4}
+          rows={6}
           {...getNoteProps(id, hint, errorFor("text"))}
-          className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+          className="input"
         />
         <FieldNotes name={id} hint={hint} error={errorFor("text")} />
       </div>
@@ -90,7 +98,7 @@ export function VacancyBox({ aiService, onRead, onLinkFailed }: VacancyBoxProps)
           // Not disabled, because that would take the keyboard's focus away.
           aria-disabled={pending}
           onClick={read}
-          className="rounded-md border border-zinc-400 px-4 py-2 font-medium aria-disabled:opacity-60 dark:border-zinc-600"
+          className="btn btn-raised"
         >
           Fill in the form
         </button>

@@ -10,11 +10,8 @@ export function SuggestionNote({ suggestion }: { suggestion: Suggestion }) {
   return (
     <>
       <span
-        className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
-          isAi
-            ? "border-dashed border-amber-700 text-amber-800 dark:border-amber-400 dark:text-amber-300"
-            : "border-emerald-700 text-emerald-800 dark:border-emerald-400 dark:text-emerald-300"
-        }`}
+        data-tone={isAi ? "violet" : "green"}
+        className={`pill ${isAi ? "border-2 border-dashed border-[#15120f]" : ""}`}
       >
         {isAi ? "AI interpretation" : "From the vacancy"}
       </span>

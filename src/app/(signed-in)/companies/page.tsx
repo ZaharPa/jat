@@ -12,44 +12,47 @@ export default async function CompaniesPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Companies</h1>
-        <Link
-          href="/companies/new"
-          className="rounded-md bg-foreground px-4 py-2 font-medium text-background"
-        >
+        <h1 className="page-title">Companies</h1>
+        <Link href="/companies/new" className="btn btn-primary">
           Add company
         </Link>
       </div>
 
       {companies.length === 0 ? (
-        <p className="text-zinc-600 dark:text-zinc-400">
-          You have no companies yet.
-        </p>
+        <p className="text-muted">You have no companies yet.</p>
       ) : (
-        <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
+        <ul
+          data-tone="green"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5"
+        >
           {companies.map(({ id, name, website, location }) => (
-            <li key={id} className="flex flex-col gap-1 py-3">
-              <Link
-                href={`/companies/${id}/edit`}
-                className="self-start font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline"
-              >
-                {name}
-              </Link>
-              {(location || website) && (
-                <p className="flex flex-wrap gap-x-4 text-sm [overflow-wrap:anywhere] text-zinc-600 dark:text-zinc-400">
-                  {location && <span>{location}</span>}
-                  {website && (
-                    <a
-                      href={website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline"
-                    >
-                      {website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                    </a>
-                  )}
-                </p>
-              )}
+            <li key={id} className="folder flex flex-col">
+              <div className="folder-head">
+                <span className="tab folder-tab h-4 w-20 p-0!" />
+              </div>
+              <div className="folder-body row min-h-16 flex-1 [overflow-wrap:anywhere]">
+                <Link
+                  href={`/companies/${id}/edit`}
+                  className="text-xl font-extrabold hover:underline"
+                >
+                  {name}
+                </Link>
+                {(location || website) && (
+                  <p className="flex flex-wrap gap-x-4">
+                    {location && <span>{location}</span>}
+                    {website && (
+                      <a
+                        href={website}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="link"
+                      >
+                        {website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      </a>
+                    )}
+                  </p>
+                )}
+              </div>
             </li>
           ))}
         </ul>

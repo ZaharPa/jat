@@ -22,7 +22,17 @@ describe("formatDateTime", () => {
     ["2026-10-25T00:59:00Z", "Oct 25, 2026, 3:59 AM"],
     ["2026-10-25T01:00:00Z", "Oct 25, 2026, 3:00 AM"],
   ])("follows a daylight saving change at %s", (moment, expected) => {
-    expect(plain(formatDateTime(new Date(moment), "Europe/Kyiv"))).toBe(expected);
+    expect(plain(formatDateTime(new Date(moment), "Europe/Kyiv"))).toBe(
+      expected,
+    );
+  });
+
+  it("can show only the time or only the day", () => {
+    const moment = new Date("2026-01-10T23:30:00Z");
+    const show = (style: "time" | "day") =>
+      plain(formatDateTime(moment, "Europe/Kyiv", style));
+    expect(show("time")).toBe("1:30 AM");
+    expect(show("day")).toBe("Jan 11");
   });
 });
 

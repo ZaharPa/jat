@@ -9,7 +9,7 @@ export function ViewSwitch({ view }: { view: PreferredView }) {
       action={switchView}
       role="group"
       aria-label="View"
-      className="flex overflow-hidden rounded-md border border-zinc-400 text-sm dark:border-zinc-600"
+      className="segments"
     >
       {Object.entries(VIEW_LABELS).map(([value, label]) => (
         <button
@@ -18,7 +18,7 @@ export function ViewSwitch({ view }: { view: PreferredView }) {
           name="view"
           value={value}
           aria-pressed={value === view}
-          className="px-3 py-1 font-medium -outline-offset-2 aria-pressed:bg-foreground aria-pressed:text-background"
+          className="segment"
         >
           {label}
         </button>

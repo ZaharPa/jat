@@ -8,47 +8,47 @@ const KINDS = {
   reminder: { label: "Reminder", section: "reminders" },
 } as const;
 
-type ActivityListProps = {
-  activities: Activity[];
+/** The place on the site where an activity is. */
+export function getActivityHref({ kind, application }: Activity): string {
+  return application
+    ? `/applications/${application.id}#${KINDS[kind].section}`
+    : "/reminders";
+}
+
+type ActivitySummaryProps = {
+  activity: Activity;
   timezone: string | null | undefined;
+  /** Leaves out the date, where a heading already says it. */
+  timeOnly?: boolean;
 };
 
-/** Interviews and deadlines in one list, each with a link to where it is. */
-export function ActivityList({
-  activities,
+/** An interview or a deadline, with a link to where it is. */
+export function ActivitySummary({
+  activity,
   timezone,
-}: ActivityListProps) {
+  timeOnly = false,
+}: ActivitySummaryProps) {
+  const { kind, title, at, application } = activity;
+
   return (
-    <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-      {activities.map(({ id, kind, title, at, application }) => (
-        <li
-          key={id}
-          className="flex flex-col gap-2 py-3 [overflow-wrap:anywhere]"
-        >
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-medium">{title}</span>{" "}
-            <span className="rounded-full border border-current px-2 py-0.5 text-xs">
-              {KINDS[kind].label}
-            </span>
-          </p>
-          <p className="text-sm">
-            {kind !== "interview" && "Deadline: "}
-            <DateTime date={at} timezone={timezone} />
-          </p>
-          <Link
-            href={
-              application
-                ? `/applications/${application.id}#${KINDS[kind].section}`
-                : "/reminders"
-            }
-            className="self-start text-sm underline"
-          >
-            {application
-              ? `${application.jobTitle} at ${application.company.name}`
-              : "Open reminders"}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col items-start gap-1 [overflow-wrap:anywhere]">
+      <p>
+        <span className="font-bold">{title}</span>{" "}
+        <span className="block text-sm">{KINDS[kind].label}</span>
+      </p>
+      <p className="text-sm font-medium">
+        {kind !== "interview" && "Deadline: "}
+        <DateTime
+          date={at}
+          timezone={timezone}
+          style={timeOnly ? "time" : "full"}
+        />
+      </p>
+      <Link href={getActivityHref(activity)} className="link text-sm">
+        {application
+          ? `${application.jobTitle} at ${application.company.name}`
+          : "Open reminders"}
+      </Link>
+    </div>
   );
 }

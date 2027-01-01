@@ -85,6 +85,17 @@ This record contains confirmed decisions and their rationale. See [requirements]
     - After hosting is chosen, block internal addresses in its network settings too, if it allows that.
 - Read HTML with the `htmlparser2` package. It never runs a page's code, needs only a few small packages, and reads a page piece by piece, so a hostile page can be stopped early.
 
+## Visual style
+
+The style is called Ink. The user chose it from several drawn directions on 2027-01-01, because the plain black, white and grey pages looked dull.
+
+- Thick black outlines, hard shadows and bright colors on white paper. The page is an open folder, and each section of JAT has a tab with its own color. The font is Rubik, which also has Ukrainian letters and is served by JAT itself.
+- Every status has one color everywhere: Saved light grey, Applied blue, Screening violet, Interview yellow, Offer green, Rejected red and Withdrawn blue-grey. The name of the status always stands beside its color, so nothing depends on telling colors apart.
+- The board shows each status as a folder. A status without applications is a narrow strip, which still accepts cards. Columns filled with color were rejected.
+- The dark version follows the device's setting. Its blocks are dark with bright outlines and headings, because large bright areas on a dark page were too much. Only the open tab, strips, small labels and the main button stay filled.
+- On narrow screens, the tabs become a menu and the folders of the board stand below each other.
+- `src/app/globals.css` is the only place that knows what a color means in light and dark. Components name a color with `data-tone`, and `src/components/tones.ts` says which color belongs to what. This needs no package.
+
 ## Deferred details
 
 Hosting remains a decision for after the local MVP.

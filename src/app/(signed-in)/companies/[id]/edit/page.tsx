@@ -21,7 +21,8 @@ export default async function EditCompanyPage({
   );
   const uses: string[] = [];
   if (applications > 0) {
-    const count = applications === 1 ? "1 application" : `${applications} applications`;
+    const count =
+      applications === 1 ? "1 application" : `${applications} applications`;
     uses.push(archived > 0 ? `${count} (${archived} archived)` : count);
   }
   if (contacts > 0) {
@@ -30,7 +31,7 @@ export default async function EditCompanyPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit company</h1>
+      <h1 className="page-title">Edit company</h1>
       <CompanyForm
         company={{
           id: company.id,
@@ -41,11 +42,12 @@ export default async function EditCompanyPage({
         }}
       />
       {uses.length > 0 ? (
-        <p className="max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="max-w-lg text-sm text-muted">
           You can’t delete this company because it has {uses.join(" and ")}.
         </p>
       ) : (
         <ConfirmDelete
+          prominent
           label="Delete company"
           question={`Delete “${company.name}”? This cannot be undone.`}
           action={removeCompany.bind(null, company.id)}

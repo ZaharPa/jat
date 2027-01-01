@@ -7,7 +7,9 @@ import {
   SECTION_LABELS,
   type ReminderSection,
 } from "@/lib/reminders/sections";
+import { Folder } from "./folder";
 import { ReminderItem, type Reminder } from "./reminder-item";
+import { REMINDER_TONES } from "./tones";
 
 type ReminderListsProps = {
   sections: Record<ReminderSection, Reminder[]>;
@@ -39,57 +41,60 @@ export function ReminderLists({
 
   // Its buttons moved with it. Keyboard users stay where they were instead.
   useEffect(() => {
-    if (hasMoved && from) headings.current[from]?.focus({ preventScroll: true });
+    if (hasMoved && from)
+      headings.current[from]?.focus({ preventScroll: true });
   }, [hasMoved, from, changed]);
 
   return (
     <>
-      {REMINDER_SECTIONS.map((section) => (
-        <section
-          key={section}
-          aria-labelledby={section}
-          className="flex flex-col gap-3"
-        >
-          <h2
-            id={section}
-            ref={(heading) => {
-              headings.current[section] = heading;
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-5">
+        {REMINDER_SECTIONS.map((section) => (
+          <Folder
+            key={section}
+            tone={REMINDER_TONES[section]}
+            headingId={section}
+            heading={SECTION_LABELS[section]}
+            count={sections[section].length}
+            headingProps={{
+              ref: (heading) => {
+                headings.current[section] = heading;
+              },
+              tabIndex: -1,
             }}
-            tabIndex={-1}
-            className="text-lg font-semibold tracking-tight"
           >
-            {SECTION_LABELS[section]}
-          </h2>
-          {sections[section].length > 0 ? (
-            <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-              {sections[section].map((reminder) => (
-                <ReminderItem
-                  key={reminder.id}
-                  reminder={reminder}
-                  section={section}
-                  timezone={timezone}
-                  applications={applications}
-                  onChanged={() =>
-                    setChanged({ id: reminder.id, from: section })
-                  }
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">None</p>
-          )}
-        </section>
-      ))}
+            {sections[section].length > 0 ? (
+              <ul className="rows">
+                {sections[section].map((reminder) => (
+                  <ReminderItem
+                    key={reminder.id}
+                    reminder={reminder}
+                    section={section}
+                    timezone={timezone}
+                    applications={applications}
+                    onChanged={() =>
+                      setChanged({ id: reminder.id, from: section })
+                    }
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="row text-muted">None</p>
+            )}
+          </Folder>
+        ))}
+      </div>
       {/* Stays on screen, because the reminder can move out of sight. */}
       <p
         role="status"
-        className="sticky bottom-4 self-start rounded-md border border-zinc-400 bg-background px-3 py-2 text-sm [overflow-wrap:anywhere] empty:hidden dark:border-zinc-600"
+        className="tag sticky bottom-4 self-start [overflow-wrap:anywhere] empty:hidden"
       >
         {moved && (
           <>
-            “{moved.text.length > 80 ? `${moved.text.slice(0, 80)}…` : moved.text}”
-            moved to{" "}
-            {SECTION_LABELS[to]}.
+            “
+            {moved.text.length > 80
+              ? `${moved.text.slice(0, 80)}…`
+              : moved.text}
+            ” moved to {SECTION_LABELS[to]}.
           </>
         )}
       </p>

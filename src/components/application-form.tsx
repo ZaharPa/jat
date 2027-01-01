@@ -94,13 +94,16 @@ export function ApplicationForm({
   // The match can be missing here if it was added in another tab.
   const choices = [...companies];
   for (const added of [state.matchingCompany, vacancyCompany.match]) {
-    if (added && !choices.some(({ id }) => id === added.id)) choices.push(added);
+    if (added && !choices.some(({ id }) => id === added.id))
+      choices.push(added);
   }
 
   // The form is longer than the window, so bring the problem into view.
   useEffect(() => {
     const target = state.error
-      ? form.current?.querySelector<HTMLElement>(`[name="${state.error.field}"]`)
+      ? form.current?.querySelector<HTMLElement>(
+          `[name="${state.error.field}"]`,
+        )
       : question.current;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center" });
@@ -128,10 +131,7 @@ export function ApplicationForm({
 
   const getInput = (field: ApplicationField) =>
     form.current!.elements.namedItem(field) as
-      | HTMLInputElement
-      | HTMLSelectElement
-      | HTMLTextAreaElement
-      | null;
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
   // An earlier vacancy's values make room, unless the user changed them.
   const isFree = (field: ApplicationField) =>
     field in suggestions || !getInput(field)?.value.trim();
@@ -182,7 +182,9 @@ export function ApplicationForm({
   /** Saves the user typing the link again when its page could not be read. */
   function keepLink(link: string) {
     // Values from an earlier vacancy belong to another link.
-    const hasOtherValues = Object.keys(suggestions).some((name) => name !== "jobUrl");
+    const hasOtherValues = Object.keys(suggestions).some(
+      (name) => name !== "jobUrl",
+    );
     if (!isFree("jobUrl") || hasOtherValues) return;
     getInput("jobUrl")!.value = link;
     setSuggestions({ ...suggestions, jobUrl: { value: link, source: "user" } });
@@ -227,14 +229,15 @@ export function ApplicationForm({
         event.preventDefault();
         submit();
       }}
-      className="flex max-w-lg flex-col gap-4"
+      className="flex max-w-4xl min-w-0 flex-col gap-8"
     >
       {fill && (
         <div
           ref={fillMessage}
           role="status"
           tabIndex={-1}
-          className="flex flex-col gap-2 rounded-md border border-zinc-400 px-3 py-3 text-sm dark:border-zinc-600"
+          data-tone="green"
+          className="slab slab-small flex scroll-mt-4 flex-col gap-2 px-4 py-3.5"
         >
           <p>
             <strong>Filled in, not saved yet.</strong> Check every value, change
@@ -245,160 +248,194 @@ export function ApplicationForm({
           )}
         </div>
       )}
-      <SelectField
-        label="Company"
-        name="companyId"
-        required
-        value={companyId}
-        onChange={(event) => setCompanyId(event.target.value)}
-        hint={!isNewCompany && noteFor("newCompanyName")}
-        error={errorFor("companyId")}
+      <section aria-labelledby="the-job" className="flex flex-col gap-4">
+        <h2 id="the-job" className="heading">
+          The job
+        </h2>
+        <div className="grid items-start gap-x-4 gap-y-[1.1rem] sm:grid-cols-2">
+          <SelectField
+            label="Company"
+            name="companyId"
+            required
+            value={companyId}
+            onChange={(event) => setCompanyId(event.target.value)}
+            hint={!isNewCompany && noteFor("newCompanyName")}
+            error={errorFor("companyId")}
+          >
+            <option value="">Choose a company</option>
+            <option value={NEW_COMPANY}>Add a new company</option>
+            {choices.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
+          {isNewCompany && (
+            <Field
+              // A new one takes the suggested name.
+              key={vacancyCompany.count}
+              label="New company’s name"
+              name="newCompanyName"
+              defaultValue={suggestions.newCompanyName?.value}
+              hint={noteFor("newCompanyName")}
+              maxLength={MAX_LENGTHS.newCompanyName}
+              error={errorFor("newCompanyName")}
+            />
+          )}
+          {match && (
+            <div
+              ref={question}
+              role="alert"
+              tabIndex={-1}
+              data-tone="yellow"
+              className={`col-span-full ${questionClass}`}
+            >
+              <p className="[overflow-wrap:anywhere]">
+                <strong>Not saved.</strong> You already have a company named “
+                {match.name}”. Use it, or add another with the same name.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => chooseCompany(match.id)}
+                  className={questionButtonClass}
+                >
+                  Use “{match.name}”
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() =>
+                    submit({ ...answers, acceptedName: match.typedName })
+                  }
+                  className={questionButtonClass}
+                >
+                  Add another and save
+                </button>
+              </div>
+            </div>
+          )}
+          <Field
+            label="Job title"
+            name="jobTitle"
+            maxLength={MAX_LENGTHS.jobTitle}
+            defaultValue={values?.jobTitle}
+            hint={noteFor("jobTitle")}
+            error={errorFor("jobTitle")}
+          />
+          <div className="col-span-full">
+            <Field
+              label="Job link (optional)"
+              name="jobUrl"
+              // Not type="url", which refuses addresses without https://.
+              inputMode="url"
+              required={false}
+              maxLength={MAX_LENGTHS.jobUrl}
+              defaultValue={values?.jobUrl}
+              error={errorFor("jobUrl")}
+            />
+          </div>
+          <Field
+            label="Location (optional)"
+            name="location"
+            required={false}
+            maxLength={MAX_LENGTHS.location}
+            defaultValue={values?.location}
+            hint={noteFor("location")}
+            error={errorFor("location")}
+          />
+          <SelectField
+            label="Work arrangement (optional)"
+            name="workArrangement"
+            defaultValue={values?.workArrangement}
+            hint={noteFor("workArrangement")}
+            error={errorFor("workArrangement")}
+          >
+            <option value="">Not set</option>
+            <Options labels={WORK_ARRANGEMENT_LABELS} />
+          </SelectField>
+          <div className="col-span-full">
+            <SelectField
+              label="Employment type (optional)"
+              name="employmentType"
+              defaultValue={values?.employmentType}
+              hint={noteFor("employmentType")}
+              error={errorFor("employmentType")}
+            >
+              <option value="">Not set</option>
+              <Options labels={EMPLOYMENT_TYPE_LABELS} />
+            </SelectField>
+          </div>
+        </div>
+      </section>
+      <section
+        aria-labelledby="where-it-stands"
+        className="flex flex-col gap-4"
       >
-        <option value="">Choose a company</option>
-        <option value={NEW_COMPANY}>Add a new company</option>
-        {choices.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </SelectField>
-      {isNewCompany && (
-        <Field
-          // A new one takes the suggested name.
-          key={vacancyCompany.count}
-          label="New company’s name"
-          name="newCompanyName"
-          defaultValue={suggestions.newCompanyName?.value}
-          hint={noteFor("newCompanyName")}
-          maxLength={MAX_LENGTHS.newCompanyName}
-          error={errorFor("newCompanyName")}
-        />
-      )}
-      {match && (
-        <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
-          <p className="[overflow-wrap:anywhere]">
-            <strong>Not saved.</strong> You already have a company named “
-            {match.name}”. Use it, or add another with the same name.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => chooseCompany(match.id)}
-              className={questionButtonClass}
+        <h2 id="where-it-stands" className="heading">
+          Where it stands
+        </h2>
+        <div className="fields">
+          {!application && (
+            <SelectField
+              label="Status"
+              name="status"
+              defaultValue="SAVED"
+              error={errorFor("status")}
             >
-              Use “{match.name}”
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() =>
-                submit({ ...answers, acceptedName: match.typedName })
-              }
-              className={questionButtonClass}
+              <Options labels={STATUS_LABELS} />
+            </SelectField>
+          )}
+          <Field
+            label="Application date (optional)"
+            name="appliedOn"
+            type="date"
+            required={false}
+            hint="The day you applied"
+            defaultValue={values?.appliedOn}
+            error={errorFor("appliedOn")}
+          />
+          {state.asksForDate && (
+            <div
+              ref={question}
+              role="alert"
+              tabIndex={-1}
+              data-tone="yellow"
+              className={`col-span-full ${questionClass}`}
             >
-              Add another and save
-            </button>
-          </div>
+              <p>
+                <strong>Not saved yet.</strong> When did you apply? Enter the
+                date above, or save without it. Applications without a date are
+                left out of the response rate.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className={questionButtonClass}
+                >
+                  Save with date
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => submit({ ...answers, withoutDate: "yes" })}
+                  className={questionButtonClass}
+                >
+                  Save without a date
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-      <Field
-        label="Job title"
-        name="jobTitle"
-        maxLength={MAX_LENGTHS.jobTitle}
-        defaultValue={values?.jobTitle}
-        hint={noteFor("jobTitle")}
-        error={errorFor("jobTitle")}
-      />
-      {!application && (
-        <SelectField
-          label="Status"
-          name="status"
-          defaultValue="SAVED"
-          error={errorFor("status")}
-        >
-          <Options labels={STATUS_LABELS} />
-        </SelectField>
-      )}
-      <Field
-        label="Application date (optional)"
-        name="appliedOn"
-        type="date"
-        required={false}
-        hint="The day you applied"
-        defaultValue={values?.appliedOn}
-        error={errorFor("appliedOn")}
-      />
-      {state.asksForDate && (
-        <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
-          <p>
-            <strong>Not saved yet.</strong> When did you apply? Enter the date
-            above, or save without it. Applications without a date are left out
-            of the response rate.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={pending}
-              className={questionButtonClass}
-            >
-              Save with date
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => submit({ ...answers, withoutDate: "yes" })}
-              className={questionButtonClass}
-            >
-              Save without a date
-            </button>
-          </div>
-        </div>
-      )}
-      <Field
-        label="Job link (optional)"
-        name="jobUrl"
-        // Not type="url", which refuses addresses without https://.
-        inputMode="url"
-        required={false}
-        maxLength={MAX_LENGTHS.jobUrl}
-        defaultValue={values?.jobUrl}
-        error={errorFor("jobUrl")}
-      />
-      <Field
-        label="Location (optional)"
-        name="location"
-        required={false}
-        maxLength={MAX_LENGTHS.location}
-        defaultValue={values?.location}
-        hint={noteFor("location")}
-        error={errorFor("location")}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Work arrangement (optional)"
-          name="workArrangement"
-          defaultValue={values?.workArrangement}
-          hint={noteFor("workArrangement")}
-          error={errorFor("workArrangement")}
-        >
-          <option value="">Not set</option>
-          <Options labels={WORK_ARRANGEMENT_LABELS} />
-        </SelectField>
-        <SelectField
-          label="Employment type (optional)"
-          name="employmentType"
-          defaultValue={values?.employmentType}
-          hint={noteFor("employmentType")}
-          error={errorFor("employmentType")}
-        >
-          <option value="">Not set</option>
-          <Options labels={EMPLOYMENT_TYPE_LABELS} />
-        </SelectField>
-      </div>
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
-          Salary (optional). An amount needs a currency and a period.
+      </section>
+      <fieldset className="grid grid-cols-2 items-start gap-4 xl:grid-cols-4">
+        <legend className="mb-3">
+          <span className="heading">Salary (optional)</span>{" "}
+          <span className="block text-muted">
+            An amount needs a currency and a period.
+          </span>
         </legend>
         <Field
           label="Minimum"
@@ -443,33 +480,44 @@ export function ApplicationForm({
           <Options labels={SALARY_PERIOD_LABELS} />
         </SelectField>
       </fieldset>
-      <LongField
-        label="Main responsibilities (optional)"
-        name="responsibilities"
-        rows={5}
-        defaultValue={values?.responsibilities}
-        hint={noteFor("responsibilities")}
-        error={errorFor("responsibilities")}
-      />
-      <LongField
-        label="Main requirements (optional)"
-        name="requirements"
-        rows={5}
-        defaultValue={values?.requirements}
-        hint={noteFor("requirements")}
-        error={errorFor("requirements")}
-      />
-      <LongField
-        label="Job description (optional)"
-        name="jobDescription"
-        rows={8}
-        defaultValue={values?.jobDescription}
-        hint={noteFor("jobDescription")}
-        error={errorFor("jobDescription")}
-      />
+      <section aria-labelledby="about-work" className="flex flex-col gap-4">
+        <h2 id="about-work" className="heading">
+          About the work
+        </h2>
+        <LongField
+          label="Main responsibilities (optional)"
+          name="responsibilities"
+          rows={5}
+          defaultValue={values?.responsibilities}
+          hint={noteFor("responsibilities")}
+          error={errorFor("responsibilities")}
+        />
+        <LongField
+          label="Main requirements (optional)"
+          name="requirements"
+          rows={5}
+          defaultValue={values?.requirements}
+          hint={noteFor("requirements")}
+          error={errorFor("requirements")}
+        />
+        <LongField
+          label="Job description (optional)"
+          name="jobDescription"
+          rows={8}
+          defaultValue={values?.jobDescription}
+          hint={noteFor("jobDescription")}
+          error={errorFor("jobDescription")}
+        />
+      </section>
 
       {state.blockedBy && (
-        <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
+        <div
+          ref={question}
+          role="alert"
+          tabIndex={-1}
+          data-tone="yellow"
+          className={questionClass}
+        >
           <p>
             <strong>Not saved.</strong>{" "}
             {state.blockedBy === "archived"
@@ -478,25 +526,26 @@ export function ApplicationForm({
           </p>
         </div>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
-      >
-        Save
-      </button>
-      <Link
-        href={application ? `/applications/${application.id}` : "/applications"}
-        className="self-center text-sm underline"
-      >
-        Cancel
-      </Link>
+      <div className="flex gap-4">
+        <button type="submit" disabled={pending} className="btn btn-primary">
+          Save
+        </button>
+        <Link
+          href={
+            application ? `/applications/${application.id}` : "/applications"
+          }
+          className="btn btn-raised"
+        >
+          Cancel
+        </Link>
+      </div>
     </form>
   );
 
   if (!aiService) return applicationForm;
   return (
-    <>
+    // The form is below the vacancy on phones and beside it on wide screens.
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <VacancyBox
         aiService={aiService}
         onRead={({ suggestions: found, company }) =>
@@ -505,7 +554,7 @@ export function ApplicationForm({
         onLinkFailed={(link) => latest.current.keepLink(link)}
       />
       {applicationForm}
-    </>
+    </div>
   );
 }
 
@@ -520,7 +569,7 @@ type LongFieldProps = React.ComponentProps<"textarea"> & {
 function LongField({ label, name, hint, error, ...textarea }: LongFieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={name} className="label">
         {label}
       </label>
       <textarea
@@ -528,7 +577,7 @@ function LongField({ label, name, hint, error, ...textarea }: LongFieldProps) {
         name={name}
         maxLength={MAX_LENGTHS[name]}
         {...getNoteProps(name, hint, error)}
-        className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+        className="input"
         {...textarea}
       />
       <FieldNotes name={name} hint={hint} error={error} />

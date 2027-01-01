@@ -53,13 +53,10 @@ export function SignInForm() {
           className="mt-1 size-4"
         />
         <div>
-          <label htmlFor="rememberMe" className="text-sm font-medium">
+          <label htmlFor="rememberMe" className="label">
             Remember me
           </label>
-          <p
-            id="rememberMe-hint"
-            className="text-sm text-zinc-600 dark:text-zinc-400"
-          >
+          <p id="rememberMe-hint" className="text-sm text-muted">
             Stay signed in for 7 days after your last visit instead of 2 hours
           </p>
         </div>

@@ -6,10 +6,10 @@ export const metadata: Metadata = { title: "Account deleted | JAT" };
 export default function AccountDeletedPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Account deleted</h1>
+      <h1 className="page-title text-3xl!">Account deleted</h1>
       <p>Your account and everything you kept in JAT have been deleted.</p>
       <p>
-        <Link href="/" className="font-medium underline">
+        <Link href="/" className="link">
           Go to the start page
         </Link>
       </p>

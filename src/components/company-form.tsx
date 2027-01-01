@@ -9,6 +9,7 @@ import {
 } from "@/lib/companies/company-input";
 import { Field } from "./field";
 import { FormEnd } from "./form-end";
+import { questionButtonClass, questionClass } from "./question-styles";
 
 type CompanyFormProps = {
   /** The company to edit. Without one, the form adds a new company. */
@@ -37,7 +38,7 @@ export function CompanyForm({ company }: CompanyFormProps) {
   }
 
   return (
-    <form action={formAction} className="flex max-w-lg flex-col gap-4">
+    <form action={formAction} className="flex max-w-2xl flex-col gap-5">
       <Field
         label="Name"
         name="name"
@@ -49,7 +50,8 @@ export function CompanyForm({ company }: CompanyFormProps) {
           ref={warning}
           role="alert"
           tabIndex={-1}
-          className="flex flex-col items-start gap-3 rounded-md border border-amber-600 bg-amber-50 px-3 py-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100"
+          data-tone="yellow"
+          className={questionClass}
         >
           <p className="[overflow-wrap:anywhere]">
             <strong>Not saved.</strong> You already have a company named “
@@ -60,7 +62,7 @@ export function CompanyForm({ company }: CompanyFormProps) {
             type="button"
             disabled={pending}
             onClick={(event) => saveAnyway(event.currentTarget.form!)}
-            className="rounded-md border border-current px-3 py-1 font-medium disabled:opacity-60"
+            className={questionButtonClass}
           >
             Save anyway
           </button>
@@ -83,7 +85,7 @@ export function CompanyForm({ company }: CompanyFormProps) {
         defaultValue={values?.location}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor="notes" className="text-sm font-medium">
+        <label htmlFor="notes" className="label">
           Notes (optional)
         </label>
         <textarea
@@ -92,18 +94,15 @@ export function CompanyForm({ company }: CompanyFormProps) {
           rows={5}
           maxLength={MAX_LENGTHS.notes}
           defaultValue={values?.notes}
-          className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+          className="input"
         />
       </div>
 
-      <FormEnd
-        state={state}
-        pending={pending}
-        submitLabel="Save"
-      />
-      <Link href="/companies" className="self-center text-sm underline">
-        Cancel
-      </Link>
+      <FormEnd state={state} pending={pending} submitLabel="Save">
+        <Link href="/companies" className="btn btn-raised">
+          Cancel
+        </Link>
+      </FormEnd>
     </form>
   );
 }

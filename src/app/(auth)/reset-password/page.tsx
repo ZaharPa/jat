@@ -11,14 +11,14 @@ export default async function ResetPasswordPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Set a new password</h1>
+      <h1 className="page-title text-3xl!">Set a new password</h1>
       {typeof token === "string" ? (
         <ResetPasswordForm token={token} />
       ) : (
         <p>This link is incomplete. Copy the whole link from the email.</p>
       )}
       <p className="text-sm">
-        <Link href="/forgot-password" className="font-medium underline">
+        <Link href="/forgot-password" className="link">
           Request a new link
         </Link>
       </p>

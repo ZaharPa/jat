@@ -18,9 +18,12 @@ export function NoteSortSelect({ sort }: { sort: NoteSort }) {
       onChange={(event) => {
         const { value } = event.target;
         // Replaces the address, so Back still leaves the application.
-        router.replace(value === "added" ? pathname : `${pathname}?notes=${value}`, {
-          scroll: false,
-        });
+        router.replace(
+          value === "added" ? pathname : `${pathname}?notes=${value}`,
+          {
+            scroll: false,
+          },
+        );
       }}
     >
       <Options labels={NOTE_SORT_LABELS} />

@@ -23,14 +23,12 @@ export default async function EditApplicationPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Edit application
-      </h1>
+      <h1 className="page-title">Edit application</h1>
       <p className="text-sm">
         Status: {STATUS_LABELS[application.status]}.{" "}
         <Link
           href={`/applications/${application.id}#change-status`}
-          className="underline"
+          className="link"
         >
           Change status
         </Link>

@@ -28,9 +28,6 @@ import { Field } from "./field";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 type AddAssessmentProps = {
   applicationId: string;
   /** The user's setting. Without one, the browser's timezone is used. */
@@ -45,15 +42,17 @@ export function AddAssessment({ applicationId, timezone }: AddAssessmentProps) {
 
   if (isOpen) {
     return (
-      <AssessmentForm
-        target={{ applicationId }}
-        timezone={timezone}
-        onClose={(saved) => {
-          setMessage(saved ? "Assessment added." : "");
-          setWasOpen(true);
-          setIsOpen(false);
-        }}
-      />
+      <div data-tone="blue" className="slab w-full p-4 sm:p-5">
+        <AssessmentForm
+          target={{ applicationId }}
+          timezone={timezone}
+          onClose={(saved) => {
+            setMessage(saved ? "Assessment added." : "");
+            setWasOpen(true);
+            setIsOpen(false);
+          }}
+        />
+      </div>
     );
   }
 
@@ -64,7 +63,7 @@ export function AddAssessment({ applicationId, timezone }: AddAssessmentProps) {
         // Keyboard users continue from here when the form closes.
         autoFocus={wasOpen}
         onClick={() => setIsOpen(true)}
-        className={buttonClass}
+        className="btn"
       >
         Add an assessment
       </button>
@@ -102,7 +101,9 @@ export function AssessmentForm({
   const [shownTimezone] = useState(timezone || browserTimezone || "UTC");
   const [values] = useState(() => toFormValues(assessment, shownTimezone));
   const [type, setType] = useState(values.type);
-  const [typeDescription, setTypeDescription] = useState(values.typeDescription);
+  const [typeDescription, setTypeDescription] = useState(
+    values.typeDescription,
+  );
   // Several of these forms can be open at once.
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -133,71 +134,66 @@ export function AssessmentForm({
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex w-full max-w-lg flex-col gap-4"
+      className="flex w-full flex-col gap-4"
     >
       <input type="hidden" name="timezone" value={shownTimezone} />
-      <SelectField
-        label="Type"
-        id={`${id}type`}
-        name="type"
-        required
-        autoFocus
-        value={type}
-        onChange={(event) => setType(event.target.value)}
-        error={errorFor("type")}
-      >
-        <option value="">Choose a type</option>
-        <Options labels={ASSESSMENT_TYPE_LABELS} />
-      </SelectField>
-      {type === "OTHER" && (
+      <div className="fields">
+        <SelectField
+          label="Type"
+          id={`${id}type`}
+          name="type"
+          required
+          autoFocus
+          value={type}
+          onChange={(event) => setType(event.target.value)}
+          error={errorFor("type")}
+        >
+          <option value="">Choose a type</option>
+          <Options labels={ASSESSMENT_TYPE_LABELS} />
+        </SelectField>
+        {type === "OTHER" && (
+          <Field
+            label="Description (optional)"
+            id={`${id}typeDescription`}
+            name="typeDescription"
+            required={false}
+            maxLength={MAX_DESCRIPTION_LENGTH}
+            hint="What kind of assessment it is, such as a language test"
+            // Kept in state, so choosing another type and Other again keeps it.
+            value={typeDescription}
+            onChange={(event) => setTypeDescription(event.target.value)}
+            error={errorFor("typeDescription")}
+          />
+        )}
         <Field
-          label="Description (optional)"
-          id={`${id}typeDescription`}
-          name="typeDescription"
+          label="Deadline (optional)"
+          id={`${id}deadline`}
+          name="deadline"
+          type="datetime-local"
           required={false}
-          maxLength={MAX_DESCRIPTION_LENGTH}
-          hint="What kind of assessment it is, such as a language test"
-          // Kept in state, so choosing another type and Other again keeps it.
-          value={typeDescription}
-          onChange={(event) => setTypeDescription(event.target.value)}
-          error={errorFor("typeDescription")}
+          hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
+          defaultValue={values.deadline}
+          error={errorFor("deadline")}
         />
-      )}
-      <Field
-        label="Deadline (optional)"
-        id={`${id}deadline`}
-        name="deadline"
-        type="datetime-local"
-        required={false}
-        hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
-        defaultValue={values.deadline}
-        error={errorFor("deadline")}
-      />
-      <SelectField
-        // The application's own status is on the same page.
-        label="Assessment status"
-        id={`${id}status`}
-        name="status"
-        defaultValue={values.status}
-        error={errorFor("status")}
-      >
-        <Options labels={ASSESSMENT_STATUS_LABELS} />
-      </SelectField>
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+        <SelectField
+          // The application's own status is on the same page.
+          label="Assessment status"
+          id={`${id}status`}
+          name="status"
+          defaultValue={values.status}
+          error={errorFor("status")}
+        >
+          <Options labels={ASSESSMENT_STATUS_LABELS} />
+        </SelectField>
+      </div>
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {state.error && !state.error.field && state.error.message}
       </p>
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           Save assessment
         </button>
-        <button
-          type="button"
-          onClick={() => onClose(false)}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose(false)} className="btn">
           Cancel
         </button>
       </div>

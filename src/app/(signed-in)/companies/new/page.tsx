@@ -9,7 +9,7 @@ export default async function NewCompanyPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Add company</h1>
+      <h1 className="page-title">Add company</h1>
       <CompanyForm />
     </>
   );

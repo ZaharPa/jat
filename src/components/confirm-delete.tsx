@@ -2,9 +2,6 @@
 
 import { useActionState, useState } from "react";
 
-const buttonClass =
-  "rounded-md border px-3 py-1 text-sm font-medium disabled:opacity-60";
-
 type ConfirmDeleteProps = {
   label: string;
   /** Says what will be deleted. */
@@ -15,6 +12,8 @@ type ConfirmDeleteProps = {
   describedBy?: string;
   /** The button that confirms. */
   confirmLabel?: string;
+  /** For a whole page's subject, rather than one item in a list. */
+  prominent?: boolean;
 };
 
 /** A delete button that asks for confirmation in place. */
@@ -24,6 +23,7 @@ export function ConfirmDelete({
   action,
   describedBy,
   confirmLabel = "Delete",
+  prominent = false,
 }: ConfirmDeleteProps) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction, pending] = useActionState<{ error?: string }>(
@@ -37,7 +37,7 @@ export function ConfirmDelete({
         type="button"
         aria-describedby={describedBy}
         onClick={() => setConfirming(true)}
-        className={`${buttonClass} self-start border-red-700 text-red-700 dark:border-red-400 dark:text-red-400`}
+        className={prominent ? "btn btn-danger self-start" : "action"}
       >
         {label}
       </button>
@@ -45,19 +45,12 @@ export function ConfirmDelete({
   }
 
   return (
-    <form
-      action={formAction}
-      className="flex max-w-lg flex-col gap-3"
-    >
-      <div role="alert" className="text-sm [overflow-wrap:anywhere]">
+    <form action={formAction} className="flex max-w-lg flex-col gap-3">
+      <div role="alert" className="[overflow-wrap:anywhere]">
         {state.error ?? question}
       </div>
       <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className={`${buttonClass} border-red-700 bg-red-700 text-white`}
-        >
+        <button type="submit" disabled={pending} className="btn btn-danger">
           {confirmLabel}
         </button>
         <button
@@ -65,7 +58,7 @@ export function ConfirmDelete({
           // Focus moves here, so a second press of Enter deletes nothing.
           autoFocus
           onClick={() => setConfirming(false)}
-          className={`${buttonClass} border-zinc-400 dark:border-zinc-600`}
+          className="btn min-h-12"
         >
           Keep
         </button>

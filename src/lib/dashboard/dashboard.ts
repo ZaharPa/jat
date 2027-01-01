@@ -51,7 +51,8 @@ export type Activity = {
   } | null;
 };
 
-const getTitle = (label: string, description: string | null) =>
+/** A type's label with the user's own description, if there is one. */
+export const getTitle = (label: string, description: string | null) =>
   description ? `${label}: ${description}` : label;
 
 // Settles ties. The time comes first.

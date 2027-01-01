@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { STATUS_LABELS } from "@/lib/applications/options";
+import type { NextActivity } from "@/lib/applications/next-activity";
+import { NextPill } from "./next-pill";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
 
@@ -14,15 +16,14 @@ export type Card = {
   status: ApplicationStatus;
   /** Ready to show. */
   appliedOn: string | null;
+  next?: NextActivity;
 };
 
 export const getMoveButtonId = (cardId: string) => `move-${cardId}`;
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-2 py-1 font-medium dark:border-zinc-600";
-
 type BoardCardProps = {
   card: Card;
+  timezone: string | null | undefined;
   isDragged: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -32,6 +33,7 @@ type BoardCardProps = {
 /** An application on the board. Drag it, or use its button, to change status. */
 export function BoardCard({
   card,
+  timezone,
   isDragged,
   onDragStart,
   onDragEnd,
@@ -53,21 +55,24 @@ export function BoardCard({
       }}
       onDragEnd={onDragEnd}
       data-dragged={isDragged || undefined}
-      className="flex flex-col items-start gap-1 rounded-md border border-zinc-300 bg-background p-2 text-sm [overflow-wrap:anywhere] data-dragged:opacity-50 dark:border-zinc-700 [&[draggable=true]]:cursor-grab"
+      className="flex flex-col items-start gap-0.5 bg-paper px-3.5 py-3 [overflow-wrap:anywhere] data-dragged:opacity-50 [&[draggable=true]]:cursor-grab"
     >
       <Link
         id={titleId}
         href={`/applications/${card.id}`}
         // Otherwise the browser drags the link instead of the card.
         draggable={false}
-        className="font-medium underline-offset-4 hover:underline"
+        className="item-title hover:underline"
       >
         {card.jobTitle}
       </Link>
-      <p className="text-zinc-600 dark:text-zinc-400">{card.companyName}</p>
+      <p>{card.companyName}</p>
       {card.appliedOn && (
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Applied {card.appliedOn}
+        <p className="text-sm text-muted">Applied {card.appliedOn}</p>
+      )}
+      {card.next && (
+        <p className="pt-1">
+          <NextPill next={card.next} timezone={timezone} />
         </p>
       )}
       {choosing ? (
@@ -91,13 +96,13 @@ export function BoardCard({
             <Options labels={STATUS_LABELS} />
           </SelectField>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" className={buttonClass}>
+            <button type="submit" className="btn">
               Move
             </button>
             <button
               type="button"
               onClick={() => setChoosing(false)}
-              className={buttonClass}
+              className="btn"
             >
               Cancel
             </button>
@@ -111,7 +116,7 @@ export function BoardCard({
           autoFocus={choosing === false}
           aria-describedby={titleId}
           onClick={() => setChoosing(true)}
-          className="py-1 underline"
+          className="action"
         >
           Change status
         </button>

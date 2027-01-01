@@ -46,7 +46,7 @@ export function BoardDateDialog({
         event.preventDefault();
         if (!pending) onCancel();
       }}
-      className="m-auto w-full max-w-md rounded-md border border-zinc-400 bg-background p-4 text-foreground backdrop:bg-black/50 dark:border-zinc-600"
+      className="m-auto w-full max-w-md rounded-[22px] border-3 border-line bg-paper p-5 text-text shadow-[5px_5px_0_var(--shadow)] backdrop:bg-black/50"
     >
       <form
         ref={form}
@@ -56,7 +56,10 @@ export function BoardDateDialog({
         }}
         className="flex flex-col items-start gap-3"
       >
-        <h2 id={titleId} className="font-medium [overflow-wrap:anywhere]">
+        <h2
+          id={titleId}
+          className="text-xl font-extrabold [overflow-wrap:anywhere]"
+        >
           {title}
         </h2>
         <ApplicationDateQuestion
@@ -74,7 +77,7 @@ export function BoardDateDialog({
           type="button"
           disabled={pending}
           onClick={onCancel}
-          className="rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600"
+          className="btn"
         >
           Cancel
         </button>

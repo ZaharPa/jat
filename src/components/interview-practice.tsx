@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { removePracticeSet, writePracticeQuestions } from "@/lib/practice/actions";
+import {
+  removePracticeSet,
+  writePracticeQuestions,
+} from "@/lib/practice/actions";
 import type { PracticeSet } from "@/lib/practice/practice-sets";
-import { PRACTICE_TYPE_LABELS, PRACTICE_TYPES, type PracticeType } from "@/lib/practice/types";
+import {
+  PRACTICE_TYPE_LABELS,
+  PRACTICE_TYPES,
+  type PracticeType,
+} from "@/lib/practice/types";
 import { ConfirmDelete } from "./confirm-delete";
 import { DateTime } from "./date-time";
 import { SelectField } from "./select-field";
-
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium aria-disabled:opacity-60 dark:border-zinc-600";
 
 type InterviewPracticeProps = {
   applicationId: string;
@@ -68,8 +72,12 @@ export function InterviewPractice({
 
   return (
     // The margin keeps the heading above in view after scrolling here.
-    <div ref={box} className="flex scroll-mt-14 flex-col gap-4">
-      <div className="max-w-lg">
+    <div
+      ref={box}
+      data-tone="violet"
+      className="slab flex scroll-mt-14 flex-col items-start gap-4 p-4 sm:p-5"
+    >
+      <div className="w-full">
         <SelectField
           label="Type of interview"
           id={`${id}type`}
@@ -95,31 +103,31 @@ export function InterviewPractice({
       </div>
 
       {canWrite && jobText === "missing" && (
-        <p className="max-w-lg text-sm">
+        <p className="text-[0.95rem]">
           To get practice questions, first{" "}
-          <Link href={`/applications/${applicationId}/edit`} className="underline">
+          <Link href={`/applications/${applicationId}/edit`} className="link">
             add the job description, main responsibilities or main requirements
           </Link>
           .
         </p>
       )}
       {canWrite && jobText !== "missing" && (
-        <div className="flex max-w-lg flex-col gap-3">
-          <p id={`${id}hint`} className="text-sm text-zinc-600 dark:text-zinc-400">
-            JAT sends the type of interview, job title, main responsibilities, main
-            requirements and job description to {aiService}, an outside AI service, and nothing else
-            about you.
+        <div className="flex flex-col gap-3">
+          <p id={`${id}hint`} className="text-sm text-muted">
+            JAT sends the type of interview, job title, main responsibilities,
+            main requirements and job description to {aiService}, an outside AI
+            service, and nothing else about you.
             {jobText === "shortened" &&
               " The job description is too long, so only its start is sent."}
           </p>
           {isAsking && set ? (
             <>
               <p role="alert" className="text-sm">
-                Replace these {set.questions.length} questions with new ones? This
-                cannot be undone.
+                Replace these {set.questions.length} questions with new ones?
+                This cannot be undone.
               </p>
               <div className="flex gap-3">
-                <button type="button" onClick={write} className={buttonClass}>
+                <button type="button" onClick={write} className="btn">
                   Replace
                 </button>
                 <button
@@ -127,7 +135,7 @@ export function InterviewPractice({
                   // Focus moves here, so a second press of Enter replaces nothing.
                   autoFocus
                   onClick={() => setIsAsking(false)}
-                  className={buttonClass}
+                  className="btn"
                 >
                   Keep
                 </button>
@@ -148,7 +156,7 @@ export function InterviewPractice({
                   setIsAsking(true);
                   setWasAsked(true);
                 }}
-                className={buttonClass}
+                className="btn"
               >
                 {set ? "New questions" : "Get practice questions"}
               </button>
@@ -161,7 +169,7 @@ export function InterviewPractice({
           )}
           <p
             role="alert"
-            className="text-sm text-red-700 empty:hidden dark:text-red-400"
+            className="text-sm font-medium text-error empty:hidden"
           >
             {error}
           </p>
@@ -170,29 +178,25 @@ export function InterviewPractice({
 
       {set && (
         <>
-          <p id={`${id}about`} className="text-sm text-zinc-600 dark:text-zinc-400">
-            Written by AI on <DateTime date={set.createdAt} timezone={timezone} />.
-            The advice can be wrong. Open a question to see what a good answer
-            covers.
+          <p id={`${id}about`} className="text-sm text-muted">
+            Written by AI on{" "}
+            <DateTime date={set.createdAt} timezone={timezone} />. The advice
+            can be wrong. Open a question to see what a good answer covers.
           </p>
           <ol
             // Closes the questions when others take their place.
             key={set.id}
             aria-describedby={`${id}about`}
-            className="divide-y divide-zinc-300 border-y border-zinc-300 [overflow-wrap:anywhere] dark:divide-zinc-700 dark:border-zinc-700"
+            className="box rows w-full [overflow-wrap:anywhere]"
           >
             {set.questions.map(({ question, answerTips, quote }) => (
               <li key={question}>
-                <details>
-                  <summary className="cursor-pointer py-3 font-medium">
-                    {question}
-                  </summary>
-                  <div className="flex flex-col gap-2 pb-3 pl-4">
+                <details className="question">
+                  <summary className="row font-semibold">{question}</summary>
+                  <div className="flex flex-col gap-2 px-[1.1rem] pb-4">
                     <p>{answerTips}</p>
                     {quote && (
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                        Based on “{quote}”
-                      </p>
+                      <p className="text-sm text-muted">Based on “{quote}”</p>
                     )}
                   </div>
                 </details>

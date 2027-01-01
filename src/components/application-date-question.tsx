@@ -24,7 +24,13 @@ export function ApplicationDateQuestion({
   onSkip,
 }: ApplicationDateQuestionProps) {
   return (
-    <div ref={ref} role="alert" tabIndex={-1} className={questionClass}>
+    <div
+      ref={ref}
+      role="alert"
+      tabIndex={-1}
+      data-tone="yellow"
+      className={questionClass}
+    >
       <p>
         <strong>Not changed yet.</strong> When did you apply? Applications
         without a date are left out of the response rate.
@@ -38,7 +44,11 @@ export function ApplicationDateQuestion({
         error={error}
       />
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={pending} className={questionButtonClass}>
+        <button
+          type="submit"
+          disabled={pending}
+          className={questionButtonClass}
+        >
           Save with date
         </button>
         <button
