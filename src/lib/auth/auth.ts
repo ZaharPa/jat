@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth/minimal";
 import { after } from "next/server";
 import { demoPlugin, START_DEMO_PATH } from "@/lib/demo/auth-plugin";
 import { isDemoUser } from "@/lib/demo/demo-user";
+import { areEmailsOn } from "@/lib/email/emails-on";
 import { sendEmail } from "@/lib/email/send-email";
 import { prisma } from "@/lib/prisma";
 import {
@@ -72,16 +73,20 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     // Also makes registering answer the same way for new and existing emails.
-    requireEmailVerification: true,
+    // Without emails, registering signs the user in at once instead.
+    requireEmailVerification: areEmailsOn(),
     onExistingUserSignUp: async ({ user }) =>
       sendEmail(user.email, accountExistsEmail(baseURL)),
     // Links straight to the page: Better Auth's own link would redirect there.
-    sendResetPassword: async ({ user, token }) => {
-      // A demo has no password, and its address does not exist. Better Auth's
-      // type leaves out JAT's own fields.
-      if (isDemoUser(user as { demoExpiresAt?: Date | null })) return;
-      await sendEmail(user.email, resetPasswordEmail(baseURL, token));
-    },
+    // Better Auth refuses reset requests when there is nothing to send with.
+    sendResetPassword: areEmailsOn()
+      ? async ({ user, token }) => {
+          // A demo has no password, and its address does not exist. Better
+          // Auth's type leaves out JAT's own fields.
+          if (isDemoUser(user as { demoExpiresAt?: Date | null })) return;
+          await sendEmail(user.email, resetPasswordEmail(baseURL, token));
+        }
+      : undefined,
     resetPasswordTokenExpiresIn: LINK_LIFETIME,
     revokeSessionsOnPasswordReset: true,
     onPasswordReset: async ({ user }) => {
@@ -99,7 +104,7 @@ export const auth = betterAuth({
   emailVerification: {
     sendVerificationEmail: async ({ user, token }) =>
       sendEmail(user.email, confirmAddressEmail(baseURL, token)),
-    sendOnSignUp: true,
+    sendOnSignUp: areEmailsOn(),
     // Only after the right password.
     sendOnSignIn: true,
     expiresIn: LINK_LIFETIME,

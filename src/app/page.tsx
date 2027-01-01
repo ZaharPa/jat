@@ -2,7 +2,6 @@ import Link from "next/link";
 import { DemoButton } from "@/components/demo-button";
 import { STATUS_TONES } from "@/components/tones";
 import { STATUS_LABELS } from "@/lib/applications/options";
-import { isRegistrationHidden } from "@/lib/auth/registration";
 
 const FOLDERS = [
   "SAVED",
@@ -23,11 +22,9 @@ export default function Home() {
           One place to keep track of your job search.
         </p>
         <div className="flex flex-wrap gap-4">
-          {!isRegistrationHidden() && (
-            <Link href="/register" className="btn btn-primary">
-              Create an account
-            </Link>
-          )}
+          <Link href="/register" className="btn btn-primary">
+            Create an account
+          </Link>
           <Link href="/sign-in" className="btn btn-raised">
             Sign in
           </Link>

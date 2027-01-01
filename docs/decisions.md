@@ -21,11 +21,12 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Confirmation and password reset links work for 1 hour. A reset link works once, and using it ends the user's other reset links and all their sessions. It also confirms the email address, because the link was sent there. Reset tokens are stored hashed.
 - Sign-in offers “Remember me”, off by default. A session ends 7 days after JAT was last used with it and 2 hours after without it, or at sign-out. Loading a page or saving something counts as use; an open, idle page does not. Closing the browser does not end a session. The database decides when a session ends, not the cookie.
 - Forms use Server Actions that pass through Better Auth's request handler, so its rate limits apply. Only the confirmation link's address is a public Better Auth endpoint. The limits depend on the visitor's real IP address, which the host must pass on. See [Hosting](#hosting).
+- Email confirmation can be turned off with `ACCOUNT_EMAILS="off"`, together with password reset, because both need emails. The user chose this for the live copy on 2027-01-01: JAT has no budget for a domain, and without one emails reach only the project creator. What it costs: people can register an address that is not theirs, registering shows whether an email has an account, and a forgotten password means losing the account. Addresses stay marked as unconfirmed, so people confirm theirs at the next sign-in once emails are on.
 - Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
 
 ## Demo for visitors
 
-- Keep email confirmation for real accounts, and give visitors a demo instead. The user chose this on 2027-01-01. Making confirmation optional was rejected: people could register with someone else's email, pages would reveal which emails have an account, and a recruiter would see an empty app.
+- Give visitors a demo, so that they see JAT with data and without registering. The user chose this on 2027-01-01.
 - A demo is a normal user with sample data, no password and an end time. So every rule that separates users also separates demos, and no feature needs to know about them. A shared demo account was rejected, because visitors would see each other's changes.
 - The sample data is in the format of the data export and goes through the same import, so it passes the same checks. Its dates are relative to today.
 - An expired demo stops working at once. Its data is deleted when the next demo is opened, because JAT has no background jobs.
@@ -34,25 +35,24 @@ This record contains confirmed decisions and their rationale. See [requirements]
 
 ## Email delivery for account emails
 
-- Use Resend to deliver email verification and password reset messages. The reasons are a free tier that fits a small launch, a Better Auth integration guide and standard SMTP support.
+- Use Resend to deliver email verification and password reset messages, once JAT has a domain. Until then the live copy sends no emails. The reasons are a free tier that fits a small launch, a Better Auth integration guide and standard SMTP support.
 - Send through one server-side email module using Nodemailer over SMTP. Use Mailpit in Docker Compose for local development and automated tests, and Resend in production. Switch between them with environment variables.
 - Do not await sending inside Better Auth hooks, so response times do not reveal whether an account exists. Log failures without reset or verification links. Leave the user's name out of the emails, because anyone can register someone else's address and choose the name. Next.js's `after()` keeps the serverless host running until the email is sent.
-- Before public release, verify a sending subdomain with SPF and DKIM, and add DMARC. Keep the API key out of the repository.
+- Before turning emails on for the live copy, verify a sending subdomain with SPF and DKIM, and add DMARC. Keep the API key out of the repository.
 - Revisit if volume approaches 100 emails a day or the chosen host blocks SMTP. Email notifications remain deferred.
 
 ## Hosting
 
 - Run the app on Vercel's free Hobby plan and the database on Neon's free plan. The user chose them on 2027-01-01. There is no budget, so add no payment card. Render was the second choice, because its free plan takes about a minute to wake up. Netlify, Cloudflare, Supabase and Render's own database have limits that fit JAT worse.
-- Start with a private copy for the project creator only, behind Vercel's own sign-in. A public release is a separate, later decision. Vercel's free plan is for personal, non-commercial use.
+- The live copy is public, and anyone can register. The user chose this on 2027-01-01, instead of a private copy first. Vercel's free plan is for personal, non-commercial use.
 - Run both in Frankfurt (`fra1` and `aws-eu-central-1`), because a page makes several database queries and distance slows each one.
 - Every merge to `main` updates the live copy and applies new migrations first. Other branches are never deployed, because their migrations would change the live database.
 - The app uses Neon's pooled connection, because a serverless host can open many at once. Migrations use the direct one, as Neon advises. `@vercel/functions` closes idle connections before Vercel pauses the app.
 - Better Auth's rate limits are counted in the database, because Vercel can run several servers that do not share memory. Vercel [sets the visitor's IP address itself](https://vercel.com/docs/headers/request-headers), so a visitor cannot fake another one to get around the limits.
 - `next.config.ts` adds security headers to every page. No other site can show JAT inside its own page, and addresses, which can hold a reset token, are not passed on to other sites.
-- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy, and visitors can use the demo, but nobody else can register. So the live copy hides the links to registration with the setting `HIDE_REGISTRATION`. The form still works at its address, for the owner. Removing the setting and redeploying shows the links again.
-- Before public release:
-    - Get a domain for emails, then remove `HIDE_REGISTRATION`.
-    - Add a privacy page that says what JAT stores and that vacancy texts go to Groq.
+- Account emails are off, because Resend delivers only to its account's own address until JAT has a domain. See [Authentication library](#decision-87--authentication-library).
+- Before sharing the address widely:
+    - Add a privacy page, because JAT stores other people's personal data.
     - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
     - Plan backups, because Neon's free plan can only go back 6 hours.
 

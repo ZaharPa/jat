@@ -29,6 +29,7 @@ describe("getSignInError", () => {
 describe("getAccountError", () => {
   it.each([
     ["INVALID_EMAIL", /valid email/],
+    ["USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", /already has an account/],
     ["PASSWORD_TOO_SHORT", /at least 8/],
     ["PASSWORD_TOO_LONG", /at most 128/],
     ["INVALID_TOKEN", /expired or was already used/],
