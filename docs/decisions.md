@@ -52,7 +52,6 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - `next.config.ts` adds security headers to every page. No other site can show JAT inside its own page, and addresses, which can hold a reset token, are not passed on to other sites.
 - Account emails are off, because Resend delivers only to its account's own address until JAT has a domain. See [Authentication library](#decision-87--authentication-library).
 - Before sharing the address widely:
-    - Add a privacy page, because JAT stores other people's personal data.
     - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
     - Plan backups, because Neon's free plan can only go back 6 hours.
 

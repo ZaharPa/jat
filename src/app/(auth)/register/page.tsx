@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/auth-form";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -19,6 +20,11 @@ export default async function RegisterPage() {
         </p>
       )}
       <RegisterForm />
+      <p className="text-sm">
+        <Link href="/privacy" className="link">
+          What JAT does with your data
+        </Link>
+      </p>
     </>
   );
 }

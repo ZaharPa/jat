@@ -112,19 +112,18 @@ Automated tests never call the real service or open real sites. In browser tests
 
 ## Put it online
 
-The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database, both on free plans. Add no payment card. The reasons are in the [hosting decision](docs/decisions.md#hosting).
+The live copy is at <https://jat-drab.vercel.app>. It runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database, both on free plans. Add no payment card. The reasons are in the [hosting decision](docs/decisions.md#hosting).
 
-1. **Neon:** create a project with PostgreSQL 18 in AWS Europe (Frankfurt). Under **Connect**, copy two connection strings: the pooled one, with `-pooler` in its address, and the direct one.
-2. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
-3. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
-4. Open the site in a private browser window. If it asks for a Vercel sign-in, open the project's **Deployment Protection** settings and turn Vercel Authentication off for production.
-5. Register. Use a password manager, because a forgotten password cannot be reset.
+1. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Skip the Prisma Postgres offer. The first deployment fails, because there is no database yet.
+2. **Neon:** install [Neon from Vercel's marketplace](https://vercel.com/marketplace/neon) with a new Neon account. Choose Frankfurt and the Free plan, and turn Auth off. Connect it to the project for **Production** only, without a prefix. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you. JAT ignores the other variables it adds.
+3. In the project's **Environment Variables**, add the settings below for **Production** only.
+4. Under **Deployments**, redeploy the failed deployment as **Production**.
+5. Open the address from the **Domains** page in a private browser window. If it asks for a Vercel sign-in, turn Vercel Authentication off for production in **Deployment Protection**.
+6. Register. Use a password manager, because a forgotten password cannot be reset.
 
 | Setting | Value |
 |---|---|
-| `DATABASE_URL` | Neon's pooled connection string |
-| `DATABASE_URL_UNPOOLED` | Neon's direct connection string |
-| `BETTER_AUTH_URL` | The site's address, such as `https://your-project.vercel.app`, without a slash at the end |
+| `BETTER_AUTH_URL` | The address from the **Domains** page, such as `https://your-project.vercel.app`, without a slash at the end |
 | `BETTER_AUTH_SECRET` | A new secret. `.env.example` has the command that makes one |
 | `ACCOUNT_EMAILS` | `off` |
 | `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
