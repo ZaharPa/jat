@@ -9,6 +9,7 @@ import { DateTime } from "@/components/date-time";
 import { AddInterview } from "@/components/interview-form";
 import { InterviewItem } from "@/components/interview-item";
 import { InterviewPractice } from "@/components/interview-practice";
+import { Folder } from "@/components/folder";
 import { LinkContact } from "@/components/contact-link-form";
 import { LinkedContact } from "@/components/linked-contact";
 import { AddNote } from "@/components/note-form";
@@ -19,6 +20,7 @@ import { AddReminder } from "@/components/reminder-form";
 import { ReminderItem } from "@/components/reminder-item";
 import { StatusForm } from "@/components/status-form";
 import { StatusHistory } from "@/components/status-history";
+import { STATUS_TONES } from "@/components/tones";
 import { AI_SERVICE_NAME, isAiEnabled } from "@/lib/ai/ai";
 import { removeApplication } from "@/lib/applications/actions";
 import {
@@ -91,33 +93,19 @@ export default async function ApplicationPage({
 
   return (
     <>
-      <Link
-        href={getApplicationsHref({
-          ...DEFAULT_QUERY,
-          show: isArchived ? "archived" : "current",
-        })}
-        className="self-start text-sm underline"
-      >
-        {isArchived ? "Archived applications" : "All applications"}
-      </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col items-start gap-2 [overflow-wrap:anywhere]">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {application.jobTitle}
-          </h1>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            {application.company.name}
-          </p>
-          <p className="rounded-full border border-current px-2 py-0.5 text-sm">
-            {STATUS_LABELS[application.status]}
-          </p>
-        </div>
+        <Link
+          href={getApplicationsHref({
+            ...DEFAULT_QUERY,
+            show: isArchived ? "archived" : "current",
+          })}
+          className="action flex items-center"
+        >
+          {isArchived ? "Archived applications" : "All applications"}
+        </Link>
         <div className="flex flex-wrap items-start gap-3">
           {!isArchived && (
-            <Link
-              href={`/applications/${application.id}/edit`}
-              className="rounded-md border border-transparent bg-foreground px-4 py-2 font-medium text-background"
-            >
+            <Link href={`/applications/${application.id}/edit`} className="btn">
               Edit
             </Link>
           )}
@@ -128,10 +116,30 @@ export default async function ApplicationPage({
         </div>
       </div>
 
-      <p
-        role="status"
-        className="rounded-md border border-zinc-400 px-3 py-3 text-sm empty:hidden dark:border-zinc-600"
+      <div
+        data-tone={STATUS_TONES[application.status]}
+        className="slab slab-raised flex flex-wrap items-end justify-between gap-x-10 gap-y-5 px-5 py-5 sm:px-7 sm:py-6"
       >
+        <div className="flex min-w-0 flex-1 basis-64 flex-col items-start gap-2 [overflow-wrap:anywhere]">
+          <h1 className="page-title sm:text-5xl!">{application.jobTitle}</h1>
+          <p className="text-xl font-semibold">{application.company.name}</p>
+          {/* Otherwise the form beside it shows the status. */}
+          {isArchived && (
+            <p className="tag mt-1">{STATUS_LABELS[application.status]}</p>
+          )}
+        </div>
+        {!isArchived && (
+          // The edit page links here.
+          <div id="change-status" className="max-w-full basis-96">
+            <StatusForm
+              applicationId={application.id}
+              status={application.status}
+            />
+          </div>
+        )}
+      </div>
+
+      <p role="status" className="box row font-medium empty:hidden">
         {archivedAt && (
           <>
             Archived <DateTime date={archivedAt} timezone={user.timezone} />.
@@ -140,235 +148,257 @@ export default async function ApplicationPage({
         )}
       </p>
 
-      {!isArchived && (
-        // The edit page links here.
-        <div id="change-status">
-          <StatusForm
-            applicationId={application.id}
-            status={application.status}
-          />
-        </div>
-      )}
-
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <Detail label="Application date">
-          {appliedOn && formatDateOnly(appliedOn)}
-        </Detail>
-        <Detail label="Location">{application.location}</Detail>
-        <Detail label="Work arrangement">
-          {workArrangement && WORK_ARRANGEMENT_LABELS[workArrangement]}
-        </Detail>
-        <Detail label="Employment type">
-          {employmentType && EMPLOYMENT_TYPE_LABELS[employmentType]}
-        </Detail>
-        <Detail label="Salary">{formatSalary(application)}</Detail>
-        <Detail label="Job link">
-          {jobUrl && (
-            <a
-              href={jobUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              {jobUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-            </a>
-          )}
-        </Detail>
-        <Detail label="Main responsibilities" wide>
-          {application.responsibilities}
-        </Detail>
-        <Detail label="Main requirements" wide>
-          {application.requirements}
-        </Detail>
-        <Detail label="Job description" wide>
-          {jobDescription}
-        </Detail>
-      </dl>
-
-      <section aria-labelledby="interviews" className="flex flex-col gap-4">
-        <h2 id="interviews" className="text-lg font-semibold tracking-tight">
-          Interviews
-        </h2>
-        {!isArchived && (
-          <AddInterview
-            applicationId={application.id}
-            status={application.status}
-            timezone={user.timezone}
-          />
-        )}
-        {interviews.length > 0 ? (
-          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-            {interviews.map((interview) => (
-              <InterviewItem
-                key={interview.id}
-                interview={interview}
-                timezone={user.timezone}
-                readOnly={isArchived}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">No interviews yet.</p>
-        )}
-      </section>
-
-      {(canPractice || practiceSets.length > 0) && (
-        <section aria-labelledby="practice" className="flex flex-col gap-4">
-          <h2 id="practice" className="text-lg font-semibold tracking-tight">
-            Interview preparation
-          </h2>
-          <InterviewPractice
-            // Starts again when the application is archived or restored.
-            key={String(isArchived)}
-            applicationId={application.id}
-            sets={practiceSets}
-            firstType={chooseFirstType(
-              interviews,
-              practiceSets.map(({ type }) => type),
-              !canPractice,
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="interviews" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="interviews" className="heading">
+                Interviews
+              </h2>
+              {!isArchived && (
+                <AddInterview
+                  applicationId={application.id}
+                  status={application.status}
+                  timezone={user.timezone}
+                />
+              )}
+            </div>
+            {interviews.length > 0 ? (
+              <ul className="box rows">
+                {interviews.map((interview) => (
+                  <InterviewItem
+                    key={interview.id}
+                    interview={interview}
+                    timezone={user.timezone}
+                    readOnly={isArchived}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted">No interviews yet.</p>
             )}
-            aiService={canPractice ? AI_SERVICE_NAME : undefined}
-            jobText={
-              !jobText ? "missing" : jobText.isShortened ? "shortened" : "whole"
-            }
-            timezone={user.timezone}
-            readOnly={isArchived}
-          />
-        </section>
-      )}
+          </section>
 
-      <section aria-labelledby="assessments" className="flex flex-col gap-4">
-        <h2 id="assessments" className="text-lg font-semibold tracking-tight">
-          Assessments
-        </h2>
-        {!isArchived && (
-          <AddAssessment
-            applicationId={application.id}
-            timezone={user.timezone}
-          />
-        )}
-        {assessments.length > 0 ? (
-          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-            {assessments.map((assessment) => (
-              <AssessmentItem
-                key={assessment.id}
-                assessment={assessment}
-                timezone={user.timezone}
-                readOnly={isArchived}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            No assessments yet.
-          </p>
-        )}
-      </section>
-
-      <section aria-labelledby="reminders" className="flex flex-col gap-4">
-        <h2 id="reminders" className="text-lg font-semibold tracking-tight">
-          Reminders
-        </h2>
-        {!isArchived && (
-          <AddReminder
-            applicationId={application.id}
-            timezone={user.timezone}
-          />
-        )}
-        {reminders.length > 0 ? (
-          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-            {reminders.map(({ reminder, section }) => (
-              <ReminderItem
-                key={reminder.id}
-                reminder={reminder}
-                section={section}
-                timezone={user.timezone}
-                readOnly={isArchived}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">No reminders yet.</p>
-        )}
-      </section>
-
-      <section aria-labelledby="contacts" className="flex flex-col gap-4">
-        <h2 id="contacts" className="text-lg font-semibold tracking-tight">
-          Contacts
-        </h2>
-        {!isArchived && (
-          <LinkContact
-            applicationId={application.id}
-            options={allContacts
-              .filter(({ id }) => !linkedIds.has(id))
-              .map(({ id, name, company, email }) => {
-                // Tells apart contacts with the same name.
-                const detail = company?.name ?? email;
-                return { id, label: detail ? `${name} (${detail})` : name };
-              })}
-            hasContacts={allContacts.length > 0}
-          />
-        )}
-        {linkedContacts.length > 0 ? (
-          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-            {linkedContacts.map((contact) => (
-              <LinkedContact
-                key={contact.id}
+          {(canPractice || practiceSets.length > 0) && (
+            <section aria-labelledby="practice" className="flex flex-col gap-4">
+              <h2 id="practice" className="heading">
+                Interview preparation
+              </h2>
+              <InterviewPractice
+                // Starts again when the application is archived or restored.
+                key={String(isArchived)}
                 applicationId={application.id}
-                contact={contact}
-                readOnly={isArchived}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            No contacts linked yet.
-          </p>
-        )}
-      </section>
-
-      <section aria-labelledby="notes" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="notes" className="text-lg font-semibold tracking-tight">
-            Notes
-          </h2>
-          {notes.length > 1 && <NoteSortSelect sort={noteSort} />}
-        </div>
-        {!isArchived && <AddNote applicationId={application.id} />}
-        {notes.length > 0 ? (
-          <ul className="divide-y divide-zinc-300 border-y border-zinc-300 dark:divide-zinc-700 dark:border-zinc-700">
-            {notes.map((note) => (
-              <NoteItem
-                key={note.id}
-                note={note}
+                sets={practiceSets}
+                firstType={chooseFirstType(
+                  interviews,
+                  practiceSets.map(({ type }) => type),
+                  !canPractice,
+                )}
+                aiService={canPractice ? AI_SERVICE_NAME : undefined}
+                jobText={
+                  !jobText
+                    ? "missing"
+                    : jobText.isShortened
+                      ? "shortened"
+                      : "whole"
+                }
                 timezone={user.timezone}
                 readOnly={isArchived}
               />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">No notes yet.</p>
-        )}
-      </section>
+            </section>
+          )}
 
-      <section aria-labelledby="history" className="flex flex-col gap-4">
-        <h2 id="history" className="text-lg font-semibold tracking-tight">
-          Status history
-        </h2>
-        {!isArchived && (
-          <PastEventForm
-            applicationId={application.id}
-            timezone={user.timezone}
-          />
-        )}
-        <StatusHistory
-          entries={history}
-          timezone={user.timezone}
-          readOnly={isArchived}
-        />
-      </section>
+          <section
+            aria-labelledby="assessments"
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="assessments" className="heading">
+                Assessments
+              </h2>
+              {!isArchived && (
+                <AddAssessment
+                  applicationId={application.id}
+                  timezone={user.timezone}
+                />
+              )}
+            </div>
+            {assessments.length > 0 ? (
+              <ul className="box rows">
+                {assessments.map((assessment) => (
+                  <AssessmentItem
+                    key={assessment.id}
+                    assessment={assessment}
+                    timezone={user.timezone}
+                    readOnly={isArchived}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted">No assessments yet.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="notes" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="notes" className="heading">
+                Notes
+              </h2>
+              {!isArchived && <AddNote applicationId={application.id} />}
+            </div>
+            {notes.length > 1 && (
+              <div className="self-start">
+                <NoteSortSelect sort={noteSort} />
+              </div>
+            )}
+            {notes.length > 0 ? (
+              <ul className="box rows">
+                {notes.map((note) => (
+                  <NoteItem
+                    key={note.id}
+                    note={note}
+                    timezone={user.timezone}
+                    readOnly={isArchived}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted">No notes yet.</p>
+            )}
+          </section>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Folder tone="blue" headingId="details" heading="Details">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 p-[1.1rem]">
+              <Detail label="Application date">
+                {appliedOn && formatDateOnly(appliedOn)}
+              </Detail>
+              <Detail label="Location">{application.location}</Detail>
+              <Detail label="Work arrangement">
+                {workArrangement && WORK_ARRANGEMENT_LABELS[workArrangement]}
+              </Detail>
+              <Detail label="Employment type">
+                {employmentType && EMPLOYMENT_TYPE_LABELS[employmentType]}
+              </Detail>
+              <Detail label="Salary" wide>
+                {formatSalary(application)}
+              </Detail>
+              <Detail label="Job link" wide>
+                {jobUrl && (
+                  <a
+                    href={jobUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link"
+                  >
+                    {jobUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                  </a>
+                )}
+              </Detail>
+              <Detail label="Main responsibilities" wide>
+                {application.responsibilities}
+              </Detail>
+              <Detail label="Main requirements" wide>
+                {application.requirements}
+              </Detail>
+              <Detail label="Job description" wide>
+                {jobDescription}
+              </Detail>
+            </dl>
+          </Folder>
+
+          <Folder
+            tone="red"
+            headingId="reminders"
+            heading="Reminders"
+            count={reminders.length}
+          >
+            {reminders.length > 0 ? (
+              <ul className="rows">
+                {reminders.map(({ reminder, section }) => (
+                  <ReminderItem
+                    key={reminder.id}
+                    reminder={reminder}
+                    section={section}
+                    timezone={user.timezone}
+                    readOnly={isArchived}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="row text-muted">No reminders yet.</p>
+            )}
+            {!isArchived && (
+              <div className="row">
+                <AddReminder
+                  applicationId={application.id}
+                  timezone={user.timezone}
+                />
+              </div>
+            )}
+          </Folder>
+
+          <Folder
+            tone="violet"
+            headingId="contacts"
+            heading="Contacts"
+            count={linkedContacts.length}
+          >
+            {linkedContacts.length > 0 ? (
+              <ul className="rows">
+                {linkedContacts.map((contact) => (
+                  <LinkedContact
+                    key={contact.id}
+                    applicationId={application.id}
+                    contact={contact}
+                    readOnly={isArchived}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="row text-muted">No contacts linked yet.</p>
+            )}
+            {!isArchived && (
+              <div className="row">
+                <LinkContact
+                  applicationId={application.id}
+                  options={allContacts
+                    .filter(({ id }) => !linkedIds.has(id))
+                    .map(({ id, name, company, email }) => {
+                      // Tells apart contacts with the same name.
+                      const detail = company?.name ?? email;
+                      return {
+                        id,
+                        label: detail ? `${name} (${detail})` : name,
+                      };
+                    })}
+                  hasContacts={allContacts.length > 0}
+                />
+              </div>
+            )}
+          </Folder>
+
+          <Folder tone="stone" headingId="history" heading="Status history">
+            <StatusHistory
+              entries={history}
+              timezone={user.timezone}
+              readOnly={isArchived}
+            />
+            {!isArchived && (
+              <div className="row">
+                <PastEventForm
+                  applicationId={application.id}
+                  timezone={user.timezone}
+                />
+              </div>
+            )}
+          </Folder>
+        </div>
+      </div>
 
       <ConfirmDelete
+        prominent
         label="Delete application"
         question={`Delete “${application.jobTitle}” at ${application.company.name} with its interviews, practice questions, assessments, reminders, notes, links to contacts and status history? This cannot be undone. The company and contacts stay.${isArchived ? "" : " To keep a record, archive it instead."}`}
         action={removeApplication.bind(null, application.id, isArchived)}
@@ -386,12 +416,10 @@ type DetailProps = {
 
 function Detail({ label, wide = false, children }: DetailProps) {
   return (
-    <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-sm text-zinc-600 dark:text-zinc-400">{label}</dt>
-      <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-        {children ?? (
-          <span className="text-zinc-600 dark:text-zinc-400">Not set</span>
-        )}
+    <div className={wide ? "col-span-2" : undefined}>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-medium whitespace-pre-wrap [overflow-wrap:anywhere]">
+        {children ?? <span className="font-normal text-muted">Not set</span>}
       </dd>
     </div>
   );

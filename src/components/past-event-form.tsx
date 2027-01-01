@@ -17,9 +17,6 @@ import { Field } from "./field";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 type PastEventFormProps = {
   applicationId: string;
   /** The user's setting. Without one, the browser's timezone is used. */
@@ -40,7 +37,7 @@ export function PastEventForm({ applicationId, timezone }: PastEventFormProps) {
             setMessage("");
             setIsOpen(true);
           }}
-          className={buttonClass}
+          className="btn"
         >
           Add a past event
         </button>
@@ -63,7 +60,9 @@ export function PastEventForm({ applicationId, timezone }: PastEventFormProps) {
   );
 }
 
-type OpenFormProps = PastEventFormProps & { onClose: (message: string) => void };
+type OpenFormProps = PastEventFormProps & {
+  onClose: (message: string) => void;
+};
 
 function OpenForm({ applicationId, timezone, onClose }: OpenFormProps) {
   const [state, formAction, pending] = useActionState(
@@ -103,52 +102,51 @@ function OpenForm({ applicationId, timezone, onClose }: OpenFormProps) {
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex max-w-lg flex-col gap-4 rounded-md border border-zinc-300 p-4 dark:border-zinc-700"
+      className="flex w-full flex-col gap-4"
     >
       <p className="text-sm">
         Add something that happened earlier. The current status stays the same.
       </p>
-      <input type="hidden" name="browserTimezone" value={browserTimezone ?? ""} />
-      <SelectField
-        label="Changed to"
-        name="newStatus"
-        required
-        autoFocus
-        error={errorFor("newStatus")}
-      >
-        <option value="">Choose a status</option>
-        <Options labels={STATUS_LABELS} />
-      </SelectField>
-      <SelectField
-        label="Changed from (optional)"
-        name="previousStatus"
-        error={errorFor("previousStatus")}
-      >
-        <option value="">Not known</option>
-        <Options labels={STATUS_LABELS} />
-      </SelectField>
-      <Field
-        label="Date and time"
-        name="changedAt"
-        type="datetime-local"
-        hint={`Timezone: ${(timezone || browserTimezone || "UTC").replaceAll("_", " ")}`}
-        error={errorFor("changedAt")}
+      <input
+        type="hidden"
+        name="browserTimezone"
+        value={browserTimezone ?? ""}
       />
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+      <div className="fields">
+        <SelectField
+          label="Changed to"
+          name="newStatus"
+          required
+          autoFocus
+          error={errorFor("newStatus")}
+        >
+          <option value="">Choose a status</option>
+          <Options labels={STATUS_LABELS} />
+        </SelectField>
+        <SelectField
+          label="Changed from (optional)"
+          name="previousStatus"
+          error={errorFor("previousStatus")}
+        >
+          <option value="">Not known</option>
+          <Options labels={STATUS_LABELS} />
+        </SelectField>
+        <Field
+          label="Date and time"
+          name="changedAt"
+          type="datetime-local"
+          hint={`Timezone: ${(timezone || browserTimezone || "UTC").replaceAll("_", " ")}`}
+          error={errorFor("changedAt")}
+        />
+      </div>
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {state.error && !state.error.field && state.error.message}
       </p>
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           Add event
         </button>
-        <button
-          type="button"
-          onClick={() => onClose("")}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose("")} className="btn">
           Cancel
         </button>
       </div>

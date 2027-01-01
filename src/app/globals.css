@@ -1,28 +1,482 @@
 @import "tailwindcss";
 
+/* The Ink style: thick outlines, folder tabs and bright colors. See the visual
+   style decision in docs/decisions.md. Components name a color with data-tone,
+   and only this file knows what light and dark do with it. */
+
 :root {
   /* Browser controls, such as the date picker's icon, follow the theme too. */
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --page: #d9f3ea;
+  --paper: #ffffff;
+  --hover: #f1f1ee;
+  --text: #15120f;
+  --muted: #55504a;
+  --line: #15120f;
+  --shadow: #15120f;
+  --error: #7a0c04;
+  /* Text on a bright color, in both themes. */
+  --on-tone: #15120f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #111214;
+    --paper: #1c1d21;
+    --hover: #2a2b31;
+    --text: #f3f3f0;
+    --muted: #b3b4ba;
+    --line: #6a6c77;
+    --shadow: #6a6c77;
+    --error: #ff9a8c;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+[data-tone="yellow"] {
+  --tone: #ffd42e;
+}
+[data-tone="blue"] {
+  --tone: #5aabff;
+}
+[data-tone="violet"] {
+  --tone: #bd97ff;
+}
+[data-tone="green"] {
+  --tone: #35d690;
+}
+[data-tone="red"] {
+  --tone: #ff8271;
+}
+[data-tone="grey"] {
+  --tone: #cbd0da;
+}
+[data-tone="stone"] {
+  --tone: #e9e8e2;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-paper: var(--paper);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-error: var(--error);
+  /* From here on, the page tabs fit beside each other. */
+  --breakpoint-tabs: 60rem;
+  --font-sans: var(--font-rubik), "Trebuchet MS", sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  a,
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .page-title {
+    font-size: clamp(2.1rem, 4.4vw, 2.9rem);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .heading {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .item-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .link {
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* A button or link that is one of several small actions. */
+  .action {
+    min-height: 2.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .action:hover,
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.25rem 1rem;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .btn:hover {
+    background: var(--hover);
+  }
+
+  /* The main action of a page or block stands out with a hard shadow. */
+  .btn-raised,
+  .btn-primary,
+  .btn-danger {
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+  .btn-raised:active,
+  .btn-primary:active,
+  .btn-danger:active {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 var(--shadow);
+  }
+  .btn-primary,
+  .btn-danger {
+    border-color: #15120f;
+    background: #ffd42e;
+    color: #15120f;
+  }
+  .btn-danger {
+    background: #ff8271;
+  }
+  .btn-primary:hover,
+  .btn-danger:hover {
+    background: color-mix(in srgb, #ffd42e 75%, white);
+  }
+  .btn-danger:hover {
+    background: color-mix(in srgb, #ff8271 75%, white);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"],
+  .action:disabled {
+    opacity: 0.6;
+  }
+
+  .input {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 0.85rem;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--error);
+  }
+  .input::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.15rem 0.75rem;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .label {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  /* A few choices joined in one outline, such as Table and Board. */
+  .segments {
+    display: flex;
+    overflow: hidden;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .segment {
+    display: flex;
+    align-items: center;
+    min-height: 2.6rem;
+    padding-inline: 1rem;
+    font-weight: 600;
+    outline-offset: -5px;
+  }
+  .segment:hover {
+    background: var(--hover);
+  }
+  .segment[aria-pressed="true"],
+  .segment[aria-current="true"] {
+    background: var(--text);
+    color: var(--paper);
+    outline-color: var(--paper);
+  }
+
+  /* An outlined box. Its rows have a line between them. */
+  .box {
+    overflow: hidden;
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+  }
+  .rows > * + * {
+    border-top: 3px solid var(--line);
+  }
+
+  /* A small label, filled with its color in both themes. */
+  .pill {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 7px;
+    background: var(--tone);
+    color: #15120f;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* A block filled with its color. In the dark, it is an outline instead. */
+  .slab {
+    display: block;
+    border: 3px solid var(--line);
+    border-radius: 22px;
+    background: var(--tone);
+    color: var(--on-tone);
+    --muted: var(--on-tone);
+  }
+  .slab-raised {
+    box-shadow: 5px 5px 0 var(--shadow);
+  }
+  .slab-small {
+    border-radius: 12px;
+  }
+  /* A question inside a block must not disappear in it. */
+  .slab .slab {
+    background: var(--paper);
+  }
+  .slab .btn-primary {
+    border-color: var(--line);
+    background: var(--paper);
+    color: var(--text);
+  }
+  .slab .btn-primary:hover {
+    background: var(--hover);
+  }
+
+  /* A small outlined label that also stands out on a block. */
+  .tag {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border: 3px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* One color of a strip or table. In the dark, it is a band on one side. */
+  .cell {
+    background: var(--tone);
+    color: var(--on-tone);
+  }
+
+  /* Fields side by side where they fit. */
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: 1.1rem 1rem;
+  }
+
+  .row {
+    padding: 0.9rem 1.1rem;
+  }
+
+  /* A tab on top of a folder. */
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 3px solid var(--line);
+    border-bottom-width: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--tone);
+    color: var(--on-tone);
+    font-weight: 700;
+  }
+  .page-tab {
+    height: 2.9rem;
+    padding-inline: 1.1rem;
+  }
+  .page-tab:hover {
+    height: 3.2rem;
+  }
+  .page-tab[data-current] {
+    position: relative;
+    height: 3.6rem;
+    margin-bottom: -3px;
+    font-size: 1.1rem;
+  }
+
+  /* Just enough room for them. */
+  @media (width < 70rem) {
+    .page-tab,
+    .page-tab[data-current] {
+      padding-inline: 0.75rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  /* On phones and tablets, the page tabs are a stacked menu instead. */
+  @media (width < 60rem) {
+    .menu .page-tab,
+    .menu .page-tab[data-current],
+    .menu .page-tab:hover {
+      position: static;
+      height: auto;
+      margin-bottom: -1rem;
+      padding: 0.8rem 1.1rem 1.75rem;
+      border-bottom-width: 3px;
+      border-radius: 18px;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+  }
+
+  /* The page itself is the open folder. */
+  .panel {
+    overflow: clip;
+    border: 3px solid var(--line);
+    border-radius: 22px;
+    background: var(--paper);
+  }
+  .panel::before {
+    display: block;
+    height: 19px;
+    border-bottom: 3px solid var(--line);
+    background: var(--tone);
+    content: "";
+  }
+
+  .folder {
+    min-width: 0;
+  }
+  .folder-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--paper);
+  }
+  .folder-head::after {
+    width: 100%;
+    height: 15px;
+    border: 3px solid var(--line);
+    border-radius: 0 16px 0 0;
+    background: var(--tone);
+    content: "";
+  }
+  .folder-tab {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -3px;
+    padding: 0.5rem 1rem 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .folder-body {
+    overflow: hidden;
+    border: 3px solid var(--line);
+    border-top-width: 0;
+    border-radius: 0 0 16px 16px;
+    background: var(--paper);
+  }
+
+  /* A board column that a dragged card is over. */
+  .drop-area[data-target] {
+    outline: 3px dashed var(--text);
+    outline-offset: -3px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--tone) 35%, transparent);
+  }
+
+  /* Practice questions, which open and close. */
+  .question > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    list-style: none;
+    outline-offset: -5px;
+  }
+  .question > summary::-webkit-details-marker {
+    display: none;
+  }
+  .question > summary::after {
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    content: "+";
+  }
+  .question[open] > summary::after {
+    content: "−";
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .slab {
+      /* Lines and shadows inside take the color too. */
+      --line: var(--tone);
+      --shadow: var(--tone);
+      --on-tone: var(--text);
+      --muted: #b3b4ba;
+      background: var(--paper);
+    }
+    .slab .page-title,
+    .slab .heading,
+    .tone-text {
+      color: var(--tone);
+    }
+    .cell {
+      --on-tone: var(--text);
+      background: var(--paper);
+      box-shadow: inset 0 7px var(--tone);
+    }
+    .cell-side {
+      box-shadow: inset 8px 0 var(--tone);
+    }
+    .tab:not([data-current]) {
+      border-color: var(--tone);
+      background: var(--paper);
+      color: var(--tone);
+    }
+    .tab[data-current] {
+      border-color: var(--tone);
+    }
+    .folder > .folder-head::after,
+    .folder > .folder-body {
+      border-color: var(--tone);
+    }
+  }
 }

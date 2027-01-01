@@ -5,50 +5,58 @@ import {
 } from "@/lib/applications/application-query";
 import { STATUS_LABELS } from "@/lib/applications/options";
 import type { countApplications } from "@/lib/dashboard/dashboard";
-import { noteClass, tileClass } from "./tile-styles";
+import { STATUS_TONES } from "./tones";
 
 type ApplicationCountsProps = {
   counts: Awaited<ReturnType<typeof countApplications>>;
 };
 
-const linkClass = `${tileClass} hover:border-foreground dark:hover:border-foreground`;
+const totalClass = "flex flex-wrap items-baseline gap-x-2";
+const numberClass = "text-2xl font-black";
+const noteClass = "text-sm text-muted";
 
 /** How many applications the user has, in total and in each status. */
 export function ApplicationCounts({ counts }: ApplicationCountsProps) {
   return (
     <>
-      <ul aria-label="Totals" className="grid gap-3 sm:grid-cols-3">
+      <ul aria-label="Totals" className="flex flex-wrap gap-x-8 gap-y-1">
         <li>
-          <Link href="/applications" className={linkClass}>
-            <span className="font-medium">Current</span>{" "}
-            <span className="text-3xl font-semibold">{counts.unarchived}</span>{" "}
+          <Link href="/applications" className={`group ${totalClass}`}>
+            <span className="link group-hover:decoration-3">Current</span>{" "}
+            <span className={numberClass}>{counts.unarchived}</span>{" "}
             <span className={noteClass}>Not archived</span>
           </Link>
         </li>
-        <li className={tileClass}>
+        <li className={totalClass}>
           <span className="font-medium">Ongoing</span>{" "}
-          <span className="text-3xl font-semibold">{counts.ongoing}</span>{" "}
+          <span className={numberClass}>{counts.ongoing}</span>{" "}
           <span className={noteClass}>Current, not rejected or withdrawn</span>
         </li>
-        <li className={tileClass}>
+        <li className={totalClass}>
           <span className="font-medium">Lifetime</span>{" "}
-          <span className="text-3xl font-semibold">{counts.lifetime}</span>{" "}
+          <span className={numberClass}>{counts.lifetime}</span>{" "}
           <span className={noteClass}>Including archived</span>
         </li>
       </ul>
-      <h3 className="font-medium">Current applications by status</h3>
       <ul
         aria-label="By status"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7"
+        // The gaps are the lines between the colors.
+        className="box grid grid-cols-3 gap-[3px] bg-line! lg:grid-cols-7"
       >
         {counts.byStatus.map(({ status, count }) => (
-          <li key={status}>
+          <li
+            key={status}
+            data-tone={STATUS_TONES[status]}
+            className="max-lg:last:col-span-full"
+          >
             <Link
               href={getApplicationsHref({ ...DEFAULT_QUERY, status })}
-              className={linkClass}
+              className="cell flex h-full flex-col gap-3 px-3 pt-4 pb-3 -outline-offset-6 hover:underline sm:px-4"
             >
-              <span className="text-sm">{STATUS_LABELS[status]}</span>{" "}
-              <span className="text-2xl font-semibold">{count}</span>
+              <span className="font-semibold">{STATUS_LABELS[status]}</span>{" "}
+              <span className="tone-text text-4xl leading-none font-black">
+                {count}
+              </span>
             </Link>
           </li>
         ))}

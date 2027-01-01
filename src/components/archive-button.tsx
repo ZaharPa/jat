@@ -25,14 +25,11 @@ export function ArchiveButton({
             setError((await saveArchived(applicationId, !isArchived)).error);
           });
         }}
-        className="rounded-md border border-zinc-400 px-4 py-2 font-medium aria-disabled:opacity-60 dark:border-zinc-600"
+        className="btn"
       >
         {isArchived ? "Restore" : "Archive"}
       </button>
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {error}
       </p>
     </div>

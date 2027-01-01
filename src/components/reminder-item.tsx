@@ -9,9 +9,7 @@ import { SECTION_LABELS, type ReminderSection } from "@/lib/reminders/sections";
 import { ConfirmDelete } from "./confirm-delete";
 import { DateTime } from "./date-time";
 import { ReminderForm } from "./reminder-form";
-
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium aria-disabled:opacity-60 dark:border-zinc-600";
+import { REMINDER_TONES } from "./tones";
 
 export type Reminder = ReminderInput & {
   id: string;
@@ -53,12 +51,13 @@ export function ReminderItem({
 
   // It is below the buttons, where it can be out of sight.
   useEffect(() => {
-    if (result.error) errorMessage.current?.scrollIntoView({ block: "nearest" });
+    if (result.error)
+      errorMessage.current?.scrollIntoView({ block: "nearest" });
   }, [result]);
 
   if (isEditing && !readOnly) {
     return (
-      <li className="py-3">
+      <li className="row">
         <ReminderForm
           reminder={reminder}
           applications={applications}
@@ -75,18 +74,20 @@ export function ReminderItem({
   }
 
   return (
-    <li className="flex flex-col gap-2 py-3 [overflow-wrap:anywhere]">
-      <div id={summaryId} className="flex flex-col gap-2">
+    <li className="row flex flex-col gap-1 [overflow-wrap:anywhere]">
+      <div id={summaryId} className="flex flex-col items-start gap-0.5">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-medium">{text}</span>
+          <span className={`item-title ${completedAt ? "line-through" : ""}`}>
+            {text}
+          </span>
           {/* The page with all reminders has headings for this. */}
           {!applications && (section === "overdue" || completedAt) && (
-            <span className="rounded-full border border-current px-2 py-0.5 text-xs">
+            <span data-tone={REMINDER_TONES[section]} className="pill">
               {SECTION_LABELS[section]}
             </span>
           )}
         </p>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <p className="flex flex-wrap gap-x-4 text-sm">
           <span>
             {dueAt ? (
               <>
@@ -103,16 +104,13 @@ export function ReminderItem({
           )}
         </p>
         {applications && application && (
-          <Link
-            href={`/applications/${applicationId}`}
-            className="self-start text-sm underline"
-          >
+          <Link href={`/applications/${applicationId}`} className="link">
             {application.jobTitle} at {application.company.name}
           </Link>
         )}
       </div>
       {!readOnly && (
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-start gap-x-4">
           <button
             type="button"
             aria-describedby={summaryId}
@@ -126,7 +124,7 @@ export function ReminderItem({
                 if (!next.error) onChanged?.();
               });
             }}
-            className={buttonClass}
+            className="action"
           >
             {completedAt ? "Reopen" : "Complete"}
           </button>
@@ -136,7 +134,7 @@ export function ReminderItem({
             autoFocus={wasEdited}
             aria-describedby={summaryId}
             onClick={() => setIsEditing(true)}
-            className={buttonClass}
+            className="action"
           >
             Edit reminder
           </button>
@@ -151,7 +149,7 @@ export function ReminderItem({
       <p
         ref={errorMessage}
         role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
+        className="text-sm font-medium text-error empty:hidden"
       >
         {result.error}
       </p>

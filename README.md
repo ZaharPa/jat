@@ -82,7 +82,7 @@ Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date
 
 When a form asks for a date and time, read it with `parseLocalDateTime()` from `src/lib/time/local-time.ts`, in the user's `timezone`. If that is not set, the form must also send the browser's. See `getTimezone()` in `src/lib/applications/status-actions.ts`. A form that also edits saved times fills them in with `getLocalDateTime()` and sends the timezone it shows, because the setting can change while the form is open. See `src/components/interview-form.tsx`.
 
-Pages for signed-in users go in `src/app/(signed-in)/`, which gives them the header and navigation. The links are in `src/components/main-nav.tsx`.
+Pages for signed-in users go in `src/app/(signed-in)/`, which gives them the page tabs. The tabs are in `src/components/page-folder.tsx`. For colors, buttons, fields and folders, use the classes in `src/app/globals.css`, which work in light and dark, and the colors in `src/components/tones.ts`.
 
 ## Email
 

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ApplicationCounts } from "@/components/application-counts";
-import { ActivityList } from "@/components/activity-list";
+import { ActivitySummary, getActivityHref } from "@/components/activity-list";
+import { DateTime } from "@/components/date-time";
 import { PeriodStatistics } from "@/components/period-statistics";
+import { KIND_TONES } from "@/components/tones";
+import { Week } from "@/components/week";
 import { requireUser } from "@/lib/auth/session";
 import {
   countApplications,
@@ -10,6 +13,7 @@ import {
   listUpcomingActivities,
   PERIOD_DAYS,
 } from "@/lib/dashboard/dashboard";
+import { getHeadline, pickNextUp } from "@/lib/dashboard/headline";
 import { parsePeriod } from "@/lib/dashboard/period";
 import { getStatistics } from "@/lib/dashboard/statistics";
 
@@ -28,72 +32,119 @@ export default async function DashboardPage({
     getStatistics(user.id, { period, now, timezone: user.timezone }),
   ]);
 
+  const nextUp = pickNextUp(upcoming);
+
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-sm break-words text-zinc-600 dark:text-zinc-400">
-          Signed in as {user.name} ({user.email})
-        </p>
-      </div>
+      <h1 className="sr-only">Dashboard</h1>
+
+      {(nextUp || overdue.length > 0) && (
+        <div className="flex flex-wrap gap-5">
+          {nextUp && (
+            <section
+              aria-labelledby="next-up"
+              data-tone={KIND_TONES[nextUp.kind]}
+              className="slab slab-raised flex min-w-0 grow-2 basis-80 flex-col items-start gap-4 px-5 py-5 sm:px-7 sm:py-6"
+            >
+              <p className="tag -rotate-2">
+                {nextUp.kind !== "interview" && "Deadline: "}
+                <DateTime date={nextUp.at} timezone={user.timezone} />
+              </p>
+              <h2 id="next-up" className="page-title sm:text-5xl!">
+                {getHeadline(nextUp)}
+              </h2>
+              <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                <Link href={getActivityHref(nextUp)} className="btn btn-raised">
+                  {nextUp.application
+                    ? "Open application"
+                    : "See all reminders"}
+                </Link>
+                {nextUp.application && (
+                  <p className="font-medium [overflow-wrap:anywhere]">
+                    {nextUp.application.jobTitle}
+                  </p>
+                )}
+              </div>
+            </section>
+          )}
+
+          {overdue.length > 0 && (
+            <section
+              aria-labelledby="overdue"
+              data-tone="red"
+              className="slab slab-raised flex min-w-0 grow basis-64 flex-col gap-4 px-5 py-5 sm:px-6"
+            >
+              <div className="flex flex-col gap-1">
+                <h2 id="overdue" className="heading">
+                  Overdue reminders
+                </h2>
+                <p className="text-sm text-muted">
+                  Deadlines that passed in the last {PERIOD_DAYS} days
+                </p>
+              </div>
+              <ul className="flex flex-col gap-4">
+                {overdue.map((activity) => (
+                  <li key={activity.id}>
+                    <ActivitySummary
+                      activity={activity}
+                      timezone={user.timezone}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
       <section aria-labelledby="applications" className="flex flex-col gap-4">
-        <h2 id="applications" className="text-lg font-semibold tracking-tight">
+        <h2 id="applications" className="heading">
           Applications
         </h2>
         {counts.lifetime > 0 ? (
           <ApplicationCounts counts={counts} />
         ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            You have no applications yet.{" "}
-            <Link href="/applications/new" className="underline">
+          <div
+            data-tone="yellow"
+            className="slab slab-raised flex flex-col items-start gap-4 px-5 py-6 sm:px-7"
+          >
+            <p className="text-lg font-medium">You have no applications yet.</p>
+            <Link href="/applications/new" className="btn btn-raised">
               Add your first application
             </Link>
-          </p>
+          </div>
         )}
       </section>
 
-      {overdue.length > 0 && (
-        <section aria-labelledby="overdue" className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 id="overdue" className="text-lg font-semibold tracking-tight">
-              Overdue reminders
-            </h2>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Deadlines that passed in the last {PERIOD_DAYS} days
-            </p>
-          </div>
-          <ActivityList activities={overdue} timezone={user.timezone} />
-        </section>
-      )}
-
       <section aria-labelledby="upcoming" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 id="upcoming" className="text-lg font-semibold tracking-tight">
+          <h2 id="upcoming" className="heading">
             Upcoming activities
           </h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-muted">
             Interviews, assessment deadlines and reminders in the next{" "}
             {PERIOD_DAYS} days
           </p>
         </div>
         {upcoming.length > 0 ? (
-          <ActivityList activities={upcoming} timezone={user.timezone} />
+          <Week activities={upcoming} now={now} timezone={user.timezone} />
         ) : (
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Nothing in the next {PERIOD_DAYS} days.
-          </p>
+          <p>Nothing in the next {PERIOD_DAYS} days.</p>
         )}
       </section>
 
       {counts.lifetime > 0 && (
         <section aria-labelledby="statistics" className="flex flex-col gap-4">
-          <h2 id="statistics" className="text-lg font-semibold tracking-tight">
+          <h2 id="statistics" className="heading">
             Statistics
           </h2>
           <PeriodStatistics period={period} statistics={statistics} />
         </section>
       )}
+
+      <p className="text-sm break-words text-muted">
+        Signed in as {user.name} ({user.email})
+      </p>
     </>
   );
 }

@@ -1,5 +1,9 @@
 /** Put these on an input to link it to its FieldNotes. */
-export function getNoteProps(name: string, hint?: React.ReactNode, error?: string) {
+export function getNoteProps(
+  name: string,
+  hint?: React.ReactNode,
+  error?: string,
+) {
   const ids = [hint && `${name}-hint`, error && `${name}-error`];
   return {
     "aria-invalid": error ? true : undefined,
@@ -18,10 +22,7 @@ export function FieldNotes({ name, hint, error }: FieldNotesProps) {
   return (
     <>
       {hint && (
-        <p
-          id={`${name}-hint`}
-          className="text-sm text-zinc-600 dark:text-zinc-400"
-        >
+        <p id={`${name}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       )}
@@ -29,7 +30,7 @@ export function FieldNotes({ name, hint, error }: FieldNotesProps) {
         <p
           id={`${name}-error`}
           role="alert"
-          className="text-sm text-red-700 dark:text-red-400"
+          className="text-sm font-medium text-error"
         >
           {error}
         </p>
@@ -58,7 +59,7 @@ export function Field({
 }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       <input
@@ -66,7 +67,7 @@ export function Field({
         name={name}
         required
         {...getNoteProps(id, hint, error)}
-        className="min-w-0 rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+        className="input"
         {...input}
       />
       <FieldNotes name={id} hint={hint} error={error} />

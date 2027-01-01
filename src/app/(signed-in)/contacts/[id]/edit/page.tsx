@@ -23,7 +23,7 @@ export default async function EditContactPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Edit contact</h1>
+      <h1 className="page-title">Edit contact</h1>
       <ContactForm
         contact={{
           id: contact.id,
@@ -40,6 +40,7 @@ export default async function EditContactPage({
         companies={companies.map(({ id, name }) => ({ id, name }))}
       />
       <ConfirmDelete
+        prominent
         label="Delete contact"
         question={
           <>

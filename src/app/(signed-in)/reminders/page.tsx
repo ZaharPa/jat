@@ -18,8 +18,10 @@ export default async function RemindersPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Reminders</h1>
-      <AddReminder applications={options} timezone={user.timezone} />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="page-title">Reminders</h1>
+        <AddReminder applications={options} timezone={user.timezone} />
+      </div>
       <ReminderLists
         sections={sections}
         applications={options}

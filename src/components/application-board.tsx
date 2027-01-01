@@ -17,6 +17,7 @@ import {
 import { useBrowserTimezone } from "@/lib/time/use-browser-timezone";
 import { BoardCard, getMoveButtonId, type Card } from "./board-card";
 import { BoardDateDialog } from "./board-date-dialog";
+import { STATUS_TONES } from "./tones";
 
 type Move = { card: Card; status: ApplicationStatus };
 type Question = Move & {
@@ -28,8 +29,13 @@ const STATUSES = Object.keys(STATUS_LABELS) as ApplicationStatus[];
 
 const getName = (card: Card) => `${card.jobTitle} at ${card.companyName}`;
 
-/** The current applications in a column for each status. */
-export function ApplicationBoard({ cards }: { cards: Card[] }) {
+type ApplicationBoardProps = {
+  cards: Card[];
+  timezone: string | null | undefined;
+};
+
+/** The current applications in a folder for each status. */
+export function ApplicationBoard({ cards, timezone }: ApplicationBoardProps) {
   const router = useRouter();
   const browserTimezone = useBrowserTimezone();
   const [pending, startTransition] = useTransition();
@@ -46,7 +52,9 @@ export function ApplicationBoard({ cards }: { cards: Card[] }) {
   const [target, setTarget] = useState<ApplicationStatus>();
   // A second card can be moved before JAT asks about the first.
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [result, setResult] = useState<{ message?: string; error?: string }>({});
+  const [result, setResult] = useState<{ message?: string; error?: string }>(
+    {},
+  );
   const errorText = useRef<HTMLParagraphElement>(null);
   const focusCardId = useRef<string>(undefined);
 
@@ -82,12 +90,16 @@ export function ApplicationBoard({ cards }: { cards: Card[] }) {
         const { asksForDate, error, message } = saved;
         if (asksForDate) {
           const question = { card, status, asksForDate, error };
-          setQuestions((current) =>
-            current.some((asked) => asked.card.id === card.id)
-              ? current.map((asked) =>
-                  asked.card.id === card.id ? question : asked,
-                )
-              : [...current, question],
+          // In a transition, so that the dialog opens once saving has ended.
+          // Before that, it would ignore the Escape key.
+          startTransition(() =>
+            setQuestions((current) =>
+              current.some((asked) => asked.card.id === card.id)
+                ? current.map((asked) =>
+                    asked.card.id === card.id ? question : asked,
+                  )
+                : [...current, question],
+            ),
           );
           return;
         }
@@ -119,24 +131,26 @@ export function ApplicationBoard({ cards }: { cards: Card[] }) {
 
   return (
     // The layout gives this page the window's full width, to fit more columns.
-    <div data-full-width className="flex flex-col gap-3">
+    <div data-full-width className="-mt-3 flex flex-col gap-2">
       {/* Keeps its height, so the board does not jump when a message appears. */}
-      <div className="mx-auto min-h-5 w-full max-w-[61rem] text-sm">
+      <div className="min-h-6 font-medium">
         <p role="status">{result.message}</p>
         <p
           ref={errorText}
           role="alert"
-          className="text-red-700 empty:hidden dark:text-red-400"
+          className="scroll-my-3 font-medium text-error empty:hidden"
         >
           {result.error}
         </p>
       </div>
-      {/* Scrolls by itself, so the headings and both scrollbars stay in reach. */}
-      <div className="max-h-[80dvh] overflow-auto">
-        <div className="grid min-h-60 auto-cols-[minmax(11rem,1fr)] grid-flow-col gap-3">
+      {/* Scrolls by itself, so the headings and both scrollbars stay in reach.
+          Its changing height must not scroll the page past the message above. */}
+      <div className="[overflow-anchor:none] sm:max-h-[80dvh] sm:overflow-auto">
+        <div className="flex gap-3 max-sm:flex-col sm:min-h-60 sm:w-max sm:min-w-full">
           {STATUSES.map((status) => {
             const column = shownCards.filter((card) => card.status === status);
             const headingId = `column-${status}`;
+            const isEmpty = column.length === 0;
             const accepts = dragged !== undefined && dragged.status !== status;
             return (
               <section
@@ -163,22 +177,37 @@ export function ApplicationBoard({ cards }: { cards: Card[] }) {
                   move({ card: dragged, status });
                 }}
                 data-target={(accepts && target === status) || undefined}
-                className="flex flex-col rounded-md border border-transparent bg-zinc-100 data-target:border-foreground data-target:bg-zinc-200 dark:bg-zinc-900 dark:data-target:bg-zinc-800"
+                data-tone={STATUS_TONES[status]}
+                // It takes a card anywhere, also below the folder.
+                className={`drop-area ${isEmpty ? "sm:w-14" : "folder sm:w-46 sm:flex-1"}`}
               >
-                <h2
-                  id={headingId}
-                  className="sticky top-0 z-10 flex justify-between gap-2 rounded-t-md bg-inherit px-3 py-2 text-sm font-medium"
+                <div
+                  className={
+                    isEmpty
+                      ? "slab slab-small sm:min-h-52"
+                      : "folder-head top-0 z-10 sm:sticky"
+                  }
                 >
-                  {STATUS_LABELS[status]}{" "}
-                  <span className="text-zinc-600 dark:text-zinc-400">
-                    {column.length}
-                  </span>
-                </h2>
-                <ul className="flex flex-col gap-2 px-2 pb-2">
+                  <h2
+                    id={headingId}
+                    className={
+                      isEmpty
+                        ? "tone-text flex gap-2.5 px-3.5 py-2 text-lg font-extrabold sm:flex-row-reverse sm:items-center sm:justify-end sm:py-3.5 sm:[writing-mode:vertical-rl]"
+                        : "tab folder-tab"
+                    }
+                  >
+                    {STATUS_LABELS[status]}{" "}
+                    <span className="font-black sm:[writing-mode:horizontal-tb]">
+                      {column.length}
+                    </span>
+                  </h2>
+                </div>
+                <ul className={isEmpty ? undefined : "folder-body rows"}>
                   {column.map((card) => (
                     <BoardCard
                       key={card.id}
                       card={card}
+                      timezone={timezone}
                       isDragged={dragged?.id === card.id}
                       onDragStart={() => setDragged(card)}
                       onDragEnd={endDrag}

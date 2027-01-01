@@ -22,10 +22,13 @@ const message = (page: Page) => page.getByRole("status");
 const view = (page: Page, name: string) =>
   page.getByRole("group", { name: "View" }).getByRole("button", { name });
 
-/** Drops it near the top of the column, because the rest can be out of sight. */
+/**
+ * Drops it near the top left of the column, because the rest can be out of sight
+ * and an empty column is narrow.
+ */
 const drag = (page: Page, title: string, status: string) =>
   card(page, title).dragTo(column(page, status), {
-    targetPosition: { x: 60, y: 60 },
+    targetPosition: { x: 20, y: 60 },
   });
 
 async function moveByKeyboard(page: Page, title: string, status: string) {

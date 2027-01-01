@@ -75,7 +75,9 @@ test("lists what is coming up and links to it", async ({ page }) => {
 
   const interviews = region(page, "Interviews");
   await button(page, "Add an interview").click();
-  await interviews.getByLabel("Type", { exact: true }).selectOption("Technical");
+  await interviews
+    .getByLabel("Type", { exact: true })
+    .selectOption("Technical");
   await interviews.getByLabel("Date and time").fill(`${getDay(2)}T10:15`);
   await button(page, "Save interview").click();
   await expect(interviews.getByText("Interview added.")).toBeVisible();
@@ -92,6 +94,27 @@ test("lists what is coming up and links to it", async ({ page }) => {
     /^Call Anna Reminder.*Deadline: .*9:00 AM/,
     /^Technical Interview.*10:15 AM.*Seeded 001 at Globex$/,
   ]);
+
+  // The interview comes first at the top, although the reminder is earlier.
+  const nextUp = region(page, "Technical interview at Globex");
+  await expect(nextUp).toContainText(/10:15\sAM/);
+  await expect(
+    nextUp.getByRole("link", { name: "Open application" }),
+  ).toHaveAttribute("href", /#interviews$/);
+
+  // The table and the board show it too.
+  const day = new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(getDay(2)));
+  await page.goto("/applications");
+  await expect(page.getByRole("row", { name: "Seeded 001" })).toContainText(
+    `Technical, ${day}`,
+  );
+  await button(page, "Board").click();
+  await expect(page.getByRole("listitem")).toContainText(`Technical, ${day}`);
+  await openDashboard(page);
 
   await upcoming(page).getByRole("link", { name: "Seeded 001" }).click();
   await expect(
@@ -125,7 +148,9 @@ test("shows overdue reminders of the last 7 days until they are completed", asyn
       .getByLabel("Deadline (optional)")
       .fill(`${getDay(-daysAgo)}T09:00`);
     await button(page, "Save reminder").click();
-    await expect(page.getByRole("listitem").filter({ hasText: text })).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: text }),
+    ).toBeVisible();
   }
 
   await openDashboard(page);
@@ -175,7 +200,9 @@ test("shows statistics for the chosen period", async ({ page }) => {
   await page.getByRole("link", { name: "Answered" }).click();
   const interviews = region(page, "Interviews");
   await button(page, "Add an interview").click();
-  await interviews.getByLabel("Type", { exact: true }).selectOption("Technical");
+  await interviews
+    .getByLabel("Type", { exact: true })
+    .selectOption("Technical");
   await interviews.getByLabel("Date and time").fill(`${getDay(-10)}T10:15`);
   await button(page, "Save interview").click();
   await expect(interviews.getByText("Interview added.")).toBeVisible();

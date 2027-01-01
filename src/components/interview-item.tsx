@@ -7,10 +7,14 @@ import {
   getMeetingUrl,
   type InterviewInput,
 } from "@/lib/interviews/interview-input";
-import { INTERVIEW_TYPE_LABELS, OUTCOME_LABELS } from "@/lib/interviews/options";
+import {
+  INTERVIEW_TYPE_LABELS,
+  OUTCOME_LABELS,
+} from "@/lib/interviews/options";
 import { ConfirmDelete } from "./confirm-delete";
 import { DateTime } from "./date-time";
 import { InterviewForm } from "./interview-form";
+import { OUTCOME_TONES } from "./tones";
 
 type InterviewItemProps = {
   interview: InterviewInput & { id: string };
@@ -33,7 +37,7 @@ export function InterviewItem({
 
   if (isEditing && !readOnly) {
     return (
-      <li className="py-3">
+      <li className="row">
         <InterviewForm
           target={{ interviewId: interview.id }}
           interview={interview}
@@ -48,47 +52,50 @@ export function InterviewItem({
   }
 
   return (
-    <li className="flex flex-col gap-2 py-3 [overflow-wrap:anywhere]">
-      <div id={summaryId} className="flex flex-col gap-2">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-medium">
-            {INTERVIEW_TYPE_LABELS[interview.type]}
-            {typeDescription && `: ${typeDescription}`}
-          </span>
-          <span className="rounded-full border border-current px-2 py-0.5 text-xs">
-            {OUTCOME_LABELS[interview.outcome]}
-          </span>
-        </p>
-        <p className="text-sm">
-          <DateTime date={interview.scheduledAt} timezone={timezone} />
-          {durationMinutes !== null && ` · ${formatDuration(durationMinutes)}`}
-        </p>
+    <li className="row flex flex-wrap items-start justify-between gap-x-6 gap-y-1 [overflow-wrap:anywhere]">
+      <div className="min-w-0 basis-60 grow">
+        <div id={summaryId}>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="item-title">
+              {INTERVIEW_TYPE_LABELS[interview.type]}
+              {typeDescription && `: ${typeDescription}`}
+            </span>
+            <span data-tone={OUTCOME_TONES[interview.outcome]} className="pill">
+              {OUTCOME_LABELS[interview.outcome]}
+            </span>
+          </p>
+          <p>
+            <DateTime date={interview.scheduledAt} timezone={timezone} />
+            {durationMinutes !== null &&
+              ` · ${formatDuration(durationMinutes)}`}
+          </p>
+        </div>
+        {location && (
+          <p>
+            {meetingUrl ? (
+              <a
+                href={meetingUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="link"
+              >
+                {location}
+              </a>
+            ) : (
+              location
+            )}
+          </p>
+        )}
       </div>
-      {location && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {meetingUrl ? (
-            <a
-              href={meetingUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              {location}
-            </a>
-          ) : (
-            location
-          )}
-        </p>
-      )}
       {!readOnly && (
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-start gap-x-4">
           <button
             type="button"
             // Keyboard users continue from here when the form closes.
             autoFocus={wasEdited}
             aria-describedby={summaryId}
             onClick={() => setIsEditing(true)}
-            className="rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600"
+            className="action"
           >
             Edit interview
           </button>

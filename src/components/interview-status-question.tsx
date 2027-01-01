@@ -61,7 +61,6 @@ export function InterviewStatusQuestion({
         event.preventDefault();
         submit(false);
       }}
-      className="max-w-lg"
     >
       <input type="hidden" name="status" value="INTERVIEW" />
       {state.asksForDate ? (
@@ -74,7 +73,13 @@ export function InterviewStatusQuestion({
           onSkip={() => submit(true)}
         />
       ) : (
-        <div ref={question} role="alert" tabIndex={-1} className={questionClass}>
+        <div
+          ref={question}
+          role="alert"
+          tabIndex={-1}
+          data-tone="yellow"
+          className={questionClass}
+        >
           <p>
             {state.error ??
               `The application’s status is still ${STATUS_LABELS[status]}. Change it to ${STATUS_LABELS.INTERVIEW}?`}

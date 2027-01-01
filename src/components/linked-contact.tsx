@@ -35,19 +35,19 @@ export function LinkedContact({
   const work = [contact.jobTitle, contact.company?.name].filter(Boolean);
 
   return (
-    <li className="flex flex-col gap-2 py-3 [overflow-wrap:anywhere]">
+    <li className="row flex flex-col gap-1 [overflow-wrap:anywhere]">
       <div>
         <Link
           id={nameId}
           href={`/contacts/${id}/edit`}
-          className="font-medium underline-offset-4 hover:underline"
+          className="item-title hover:underline"
         >
           {name}
         </Link>
         {role && !isEditing && <span> · {role}</span>}
       </div>
       {(work.length > 0 || email || phone || linkedinUrl) && (
-        <p className="flex flex-wrap gap-x-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="flex flex-wrap gap-x-4">
           {work.length > 0 && <span>{work.join(", ")}</span>}
           {email && <EmailLink email={email} />}
           {phone && <span>{phone}</span>}
@@ -56,7 +56,7 @@ export function LinkedContact({
               href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
-              className="underline"
+              className="link"
             >
               LinkedIn
             </a>
@@ -74,14 +74,14 @@ export function LinkedContact({
             }}
           />
         ) : (
-          <div className="flex flex-wrap items-start gap-3">
+          <div className="flex flex-wrap items-start gap-x-4">
             <button
               type="button"
               // Keyboard users continue from here when the form closes.
               autoFocus={wasEdited}
               aria-describedby={nameId}
               onClick={() => setIsEditing(true)}
-              className="rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600"
+              className="action"
             >
               {role ? "Edit role" : "Add role"}
             </button>
@@ -101,7 +101,7 @@ export function LinkedContact({
 export function EmailLink({ email }: { email: string }) {
   return (
     // Encoded, so that no part of an address can add to the message.
-    <a href={`mailto:${encodeURIComponent(email)}`} className="underline">
+    <a href={`mailto:${encodeURIComponent(email)}`} className="link">
       {email}
     </a>
   );

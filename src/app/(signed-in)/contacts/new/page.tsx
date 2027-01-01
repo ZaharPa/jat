@@ -11,8 +11,10 @@ export default async function NewContactPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Add contact</h1>
-      <ContactForm companies={companies.map(({ id, name }) => ({ id, name }))} />
+      <h1 className="page-title">Add contact</h1>
+      <ContactForm
+        companies={companies.map(({ id, name }) => ({ id, name }))}
+      />
     </>
   );
 }

@@ -20,9 +20,6 @@ import { useBrowserTimezone } from "@/lib/time/use-browser-timezone";
 import { Field } from "./field";
 import { SelectField } from "./select-field";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 /** Either a fixed application, or the ones the user can choose from. */
 type ApplicationChoice =
   | { applicationId: string; applications?: undefined }
@@ -39,18 +36,29 @@ export function AddReminder({ timezone, ...choice }: AddReminderProps) {
   const [wasOpen, setWasOpen] = useState(false);
   const [message, setMessage] = useState("");
 
+  // On the page with all reminders, it stands out. In an application, it is a
+  // part of the reminders' folder.
+  const isOnOwnPage = choice.applications !== undefined;
+
   if (isOpen) {
     return (
-      <ReminderForm
-        applicationId={choice.applicationId}
-        applications={choice.applications}
-        timezone={timezone}
-        onClose={(saved) => {
-          setMessage(saved ? "Reminder added." : "");
-          setWasOpen(true);
-          setIsOpen(false);
-        }}
-      />
+      <div
+        data-tone="red"
+        className={
+          isOnOwnPage ? "slab slab-raised w-full p-4 sm:p-5" : undefined
+        }
+      >
+        <ReminderForm
+          applicationId={choice.applicationId}
+          applications={choice.applications}
+          timezone={timezone}
+          onClose={(saved) => {
+            setMessage(saved ? "Reminder added." : "");
+            setWasOpen(true);
+            setIsOpen(false);
+          }}
+        />
+      </div>
     );
   }
 
@@ -61,7 +69,7 @@ export function AddReminder({ timezone, ...choice }: AddReminderProps) {
         // Keyboard users continue from here when the form closes.
         autoFocus={wasOpen}
         onClick={() => setIsOpen(true)}
-        className={buttonClass}
+        className={isOnOwnPage ? "btn btn-primary" : "btn"}
       >
         Add a reminder
       </button>
@@ -124,7 +132,8 @@ export function ReminderForm({
     state.error?.field === field ? state.error.message : undefined;
   // Without a list to choose from, nothing else would show this error.
   const formError =
-    state.error?.field && (state.error.field !== "applicationId" || applications)
+    state.error?.field &&
+    (state.error.field !== "applicationId" || applications)
       ? undefined
       : state.error?.message;
 
@@ -137,65 +146,60 @@ export function ReminderForm({
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex w-full max-w-lg flex-col gap-4"
+      className="flex w-full flex-col gap-4"
     >
       <input type="hidden" name="timezone" value={shownTimezone} />
-      <Field
-        label="What to remember"
-        id={`${id}text`}
-        name="text"
-        autoFocus
-        maxLength={MAX_TEXT_LENGTH}
-        defaultValue={values.text}
-        error={errorFor("text")}
-      />
-      <Field
-        label="Deadline (optional)"
-        id={`${id}dueAt`}
-        name="dueAt"
-        type="datetime-local"
-        required={false}
-        hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
-        defaultValue={values.dueAt}
-        error={errorFor("dueAt")}
-      />
-      {applications ? (
-        <SelectField
-          label="Application (optional)"
-          id={`${id}applicationId`}
-          name="applicationId"
-          defaultValue={values.applicationId}
-          error={errorFor("applicationId")}
-        >
-          <option value="">None</option>
-          {applications.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-      ) : (
-        <input
-          type="hidden"
-          name="applicationId"
-          value={applicationId ?? values.applicationId}
+      <div className="fields">
+        <Field
+          label="What to remember"
+          id={`${id}text`}
+          name="text"
+          autoFocus
+          maxLength={MAX_TEXT_LENGTH}
+          defaultValue={values.text}
+          error={errorFor("text")}
         />
-      )}
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+        <Field
+          label="Deadline (optional)"
+          id={`${id}dueAt`}
+          name="dueAt"
+          type="datetime-local"
+          required={false}
+          hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
+          defaultValue={values.dueAt}
+          error={errorFor("dueAt")}
+        />
+        {applications ? (
+          <SelectField
+            label="Application (optional)"
+            id={`${id}applicationId`}
+            name="applicationId"
+            defaultValue={values.applicationId}
+            error={errorFor("applicationId")}
+          >
+            <option value="">None</option>
+            {applications.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+        ) : (
+          <input
+            type="hidden"
+            name="applicationId"
+            value={applicationId ?? values.applicationId}
+          />
+        )}
+      </div>
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {formError}
       </p>
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           Save reminder
         </button>
-        <button
-          type="button"
-          onClick={() => onClose(false)}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose(false)} className="btn">
           Cancel
         </button>
       </div>

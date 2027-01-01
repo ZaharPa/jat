@@ -22,7 +22,7 @@ export function NoteItem({ note, timezone, readOnly }: NoteItemProps) {
 
   if (isEditing && !readOnly) {
     return (
-      <li className="py-3">
+      <li className="row">
         <NoteForm
           target={{ noteId: note.id }}
           text={note.text}
@@ -36,16 +36,13 @@ export function NoteItem({ note, timezone, readOnly }: NoteItemProps) {
   }
 
   return (
-    <li className="flex flex-col gap-2 py-3">
-      <p
-        id={textId}
-        className="whitespace-pre-wrap [overflow-wrap:anywhere]"
-      >
+    <li className="row flex flex-col gap-1.5">
+      <p id={textId} className="whitespace-pre-wrap [overflow-wrap:anywhere]">
         {splitBoldText(note.text).map((part, index) =>
           part.isBold ? <strong key={index}>{part.text}</strong> : part.text,
         )}
       </p>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-muted">
         <DateTime date={note.createdAt} timezone={timezone} />
         {note.updatedAt.getTime() !== note.createdAt.getTime() && (
           <>
@@ -54,14 +51,14 @@ export function NoteItem({ note, timezone, readOnly }: NoteItemProps) {
         )}
       </p>
       {!readOnly && (
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-start gap-x-4">
           <button
             type="button"
             // Keyboard users continue from here when the form closes.
             autoFocus={wasEdited}
             aria-describedby={textId}
             onClick={() => setIsEditing(true)}
-            className="rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600"
+            className="action"
           >
             Edit note
           </button>

@@ -8,6 +8,7 @@ import {
   ASSESSMENT_TYPE_LABELS,
 } from "@/lib/assessments/options";
 import { AssessmentForm } from "./assessment-form";
+import { OUTCOME_TONES } from "./tones";
 import { ConfirmDelete } from "./confirm-delete";
 import { DateTime } from "./date-time";
 
@@ -31,7 +32,7 @@ export function AssessmentItem({
 
   if (isEditing && !readOnly) {
     return (
-      <li className="py-3">
+      <li className="row">
         <AssessmentForm
           target={{ assessmentId: assessment.id }}
           assessment={assessment}
@@ -46,18 +47,18 @@ export function AssessmentItem({
   }
 
   return (
-    <li className="flex flex-col gap-2 py-3 [overflow-wrap:anywhere]">
-      <div id={summaryId} className="flex flex-col gap-2">
+    <li className="row flex flex-wrap items-start justify-between gap-x-6 gap-y-1 [overflow-wrap:anywhere]">
+      <div id={summaryId} className="min-w-0 basis-60 grow">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-medium">
+          <span className="item-title">
             {ASSESSMENT_TYPE_LABELS[type]}
             {typeDescription && `: ${typeDescription}`}
           </span>
-          <span className="rounded-full border border-current px-2 py-0.5 text-xs">
+          <span data-tone={OUTCOME_TONES[status]} className="pill">
             {ASSESSMENT_STATUS_LABELS[status]}
           </span>
         </p>
-        <p className="text-sm">
+        <p>
           {deadline ? (
             <>
               Deadline: <DateTime date={deadline} timezone={timezone} />
@@ -68,14 +69,14 @@ export function AssessmentItem({
         </p>
       </div>
       {!readOnly && (
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-start gap-x-4">
           <button
             type="button"
             // Keyboard users continue from here when the form closes.
             autoFocus={wasEdited}
             aria-describedby={summaryId}
             onClick={() => setIsEditing(true)}
-            className="rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600"
+            className="action"
           >
             Edit assessment
           </button>

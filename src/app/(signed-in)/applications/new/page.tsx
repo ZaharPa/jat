@@ -13,7 +13,7 @@ export default async function NewApplicationPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Add application</h1>
+      <h1 className="page-title">Add application</h1>
       <ApplicationForm
         companies={companies.map(({ id, name }) => ({ id, name }))}
         currencies={getCurrencyChoices()}

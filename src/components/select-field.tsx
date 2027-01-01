@@ -20,14 +20,14 @@ export function SelectField({
 }: SelectFieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       <select
         id={id}
         name={name}
         {...getNoteProps(id, hint, error)}
-        className="w-full rounded-md border border-zinc-400 bg-background px-3 py-2 dark:border-zinc-600"
+        className="input"
         {...select}
       />
       <FieldNotes name={id} hint={hint} error={error} />

@@ -16,9 +16,9 @@ export function TimezoneForm({ timezone, timezones }: TimezoneFormProps) {
   const browserTimezone = useBrowserTimezone();
 
   return (
-    <form action={formAction} className="flex max-w-sm flex-col gap-4">
+    <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="timezone" className="text-sm font-medium">
+        <label htmlFor="timezone" className="label">
           Timezone
         </label>
         <select
@@ -28,7 +28,7 @@ export function TimezoneForm({ timezone, timezones }: TimezoneFormProps) {
           // Without a new key, React goes back to the first default after saving.
           key={timezone}
           aria-describedby="timezone-hint"
-          className="rounded-md border border-zinc-400 bg-background px-3 py-2 dark:border-zinc-600"
+          className="input"
         >
           <option value="">
             Same as my browser{browserTimezone && ` (${browserTimezone})`}
@@ -39,10 +39,7 @@ export function TimezoneForm({ timezone, timezones }: TimezoneFormProps) {
             </option>
           ))}
         </select>
-        <p
-          id="timezone-hint"
-          className="text-sm text-zinc-600 dark:text-zinc-400"
-        >
+        <p id="timezone-hint" className="text-sm text-muted">
           JAT shows dates and times in this timezone
         </p>
       </div>

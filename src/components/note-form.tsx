@@ -16,9 +16,6 @@ import {
 import { MAX_NOTE_LENGTH } from "@/lib/notes/note-input";
 import { FieldNotes, getNoteProps } from "./field";
 
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
-
 const HINT = "For bold text, type **bold**.";
 
 /** A button that opens a form for adding a note. */
@@ -29,14 +26,16 @@ export function AddNote({ applicationId }: { applicationId: string }) {
 
   if (isOpen) {
     return (
-      <NoteForm
-        target={{ applicationId }}
-        onClose={(isSaved) => {
-          setMessage(isSaved ? "Note added." : "");
-          setWasOpen(true);
-          setIsOpen(false);
-        }}
-      />
+      <div data-tone="stone" className="slab w-full p-4 sm:p-5">
+        <NoteForm
+          target={{ applicationId }}
+          onClose={(isSaved) => {
+            setMessage(isSaved ? "Note added." : "");
+            setWasOpen(true);
+            setIsOpen(false);
+          }}
+        />
+      </div>
     );
   }
 
@@ -47,7 +46,7 @@ export function AddNote({ applicationId }: { applicationId: string }) {
         // Keyboard users continue from here when the form closes.
         autoFocus={wasOpen}
         onClick={() => setIsOpen(true)}
-        className={buttonClass}
+        className="btn"
       >
         Add a note
       </button>
@@ -91,10 +90,10 @@ export function NoteForm({ target, text, onClose }: NoteFormProps) {
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex w-full max-w-lg flex-col gap-3"
+      className="flex w-full flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
+        <label htmlFor={id} className="label">
           {text === undefined ? "New note" : "Edit note"}
         </label>
         <textarea
@@ -106,19 +105,15 @@ export function NoteForm({ target, text, onClose }: NoteFormProps) {
           maxLength={MAX_NOTE_LENGTH}
           defaultValue={text}
           {...getNoteProps(id, HINT, state.error)}
-          className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+          className="input"
         />
         <FieldNotes name={id} hint={HINT} error={state.error} />
       </div>
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           Save note
         </button>
-        <button
-          type="button"
-          onClick={() => onClose(false)}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose(false)} className="btn">
           Cancel
         </button>
       </div>

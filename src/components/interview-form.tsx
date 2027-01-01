@@ -8,7 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ApplicationStatus, InterviewOutcome } from "@/generated/prisma/enums";
+import type {
+  ApplicationStatus,
+  InterviewOutcome,
+} from "@/generated/prisma/enums";
 import {
   saveInterview,
   type InterviewFormState,
@@ -30,9 +33,6 @@ import { Field } from "./field";
 import { InterviewStatusQuestion } from "./interview-status-question";
 import { Options } from "./options";
 import { SelectField } from "./select-field";
-
-const buttonClass =
-  "rounded-md border border-zinc-400 px-3 py-1 text-sm font-medium disabled:opacity-60 dark:border-zinc-600";
 
 type AddInterviewProps = {
   applicationId: string;
@@ -58,21 +58,23 @@ export function AddInterview({
 
   if (isOpen) {
     return (
-      <InterviewForm
-        target={{ applicationId }}
-        timezone={timezone}
-        onClose={(savedOutcome) => {
-          setMessage(savedOutcome ? "Interview added." : "");
-          setAddedOutcome(savedOutcome);
-          setWasOpen(true);
-          setIsOpen(false);
-        }}
-      />
+      <div data-tone="yellow" className="slab w-full p-4 sm:p-5">
+        <InterviewForm
+          target={{ applicationId }}
+          timezone={timezone}
+          onClose={(savedOutcome) => {
+            setMessage(savedOutcome ? "Interview added." : "");
+            setAddedOutcome(savedOutcome);
+            setWasOpen(true);
+            setIsOpen(false);
+          }}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <>
       <div className="flex flex-wrap items-center gap-3">
         <button
           ref={button}
@@ -80,7 +82,7 @@ export function AddInterview({
           // Keyboard users continue from here when the form closes.
           autoFocus={wasOpen}
           onClick={() => setIsOpen(true)}
-          className={buttonClass}
+          className="btn"
         >
           Add an interview
         </button>
@@ -89,17 +91,19 @@ export function AddInterview({
         </p>
       </div>
       {addedOutcome && suggestsInterviewStatus(status, addedOutcome) && (
-        <InterviewStatusQuestion
-          applicationId={applicationId}
-          status={status}
-          onClose={(newMessage) => {
-            setMessage(newMessage);
-            setAddedOutcome(undefined);
-            button.current?.focus();
-          }}
-        />
+        <div className="w-full">
+          <InterviewStatusQuestion
+            applicationId={applicationId}
+            status={status}
+            onClose={(newMessage) => {
+              setMessage(newMessage);
+              setAddedOutcome(undefined);
+              button.current?.focus();
+            }}
+          />
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -131,7 +135,9 @@ export function InterviewForm({
   const [shownTimezone] = useState(timezone || browserTimezone || "UTC");
   const [values] = useState(() => toFormValues(interview, shownTimezone));
   const [type, setType] = useState(values.type);
-  const [typeDescription, setTypeDescription] = useState(values.typeDescription);
+  const [typeDescription, setTypeDescription] = useState(
+    values.typeDescription,
+  );
   // Several of these forms can be open at once.
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -162,89 +168,84 @@ export function InterviewForm({
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
       }}
-      className="flex w-full max-w-lg flex-col gap-4"
+      className="flex w-full flex-col gap-4"
     >
       <input type="hidden" name="timezone" value={shownTimezone} />
-      <SelectField
-        label="Type"
-        id={`${id}type`}
-        name="type"
-        required
-        autoFocus
-        value={type}
-        onChange={(event) => setType(event.target.value)}
-        error={errorFor("type")}
-      >
-        <option value="">Choose a type</option>
-        <Options labels={INTERVIEW_TYPE_LABELS} />
-      </SelectField>
-      {type === "OTHER" && (
+      <div className="fields">
+        <SelectField
+          label="Type"
+          id={`${id}type`}
+          name="type"
+          required
+          autoFocus
+          value={type}
+          onChange={(event) => setType(event.target.value)}
+          error={errorFor("type")}
+        >
+          <option value="">Choose a type</option>
+          <Options labels={INTERVIEW_TYPE_LABELS} />
+        </SelectField>
+        {type === "OTHER" && (
+          <Field
+            label="Description (optional)"
+            id={`${id}typeDescription`}
+            name="typeDescription"
+            required={false}
+            maxLength={MAX_LENGTHS.typeDescription}
+            hint="What kind of interview it is, such as system design"
+            // Kept in state, so choosing another type and Other again keeps it.
+            value={typeDescription}
+            onChange={(event) => setTypeDescription(event.target.value)}
+            error={errorFor("typeDescription")}
+          />
+        )}
         <Field
-          label="Description (optional)"
-          id={`${id}typeDescription`}
-          name="typeDescription"
-          required={false}
-          maxLength={MAX_LENGTHS.typeDescription}
-          hint="What kind of interview it is, such as system design"
-          // Kept in state, so choosing another type and Other again keeps it.
-          value={typeDescription}
-          onChange={(event) => setTypeDescription(event.target.value)}
-          error={errorFor("typeDescription")}
+          label="Date and time"
+          id={`${id}scheduledAt`}
+          name="scheduledAt"
+          type="datetime-local"
+          hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
+          defaultValue={values.scheduledAt}
+          error={errorFor("scheduledAt")}
         />
-      )}
-      <Field
-        label="Date and time"
-        id={`${id}scheduledAt`}
-        name="scheduledAt"
-        type="datetime-local"
-        hint={`Timezone: ${shownTimezone.replaceAll("_", " ")}`}
-        defaultValue={values.scheduledAt}
-        error={errorFor("scheduledAt")}
-      />
-      <Field
-        label="Duration in minutes (optional)"
-        id={`${id}durationMinutes`}
-        name="durationMinutes"
-        // Not type="number", which submits nothing for text that is no number.
-        inputMode="numeric"
-        required={false}
-        defaultValue={values.durationMinutes}
-        error={errorFor("durationMinutes")}
-      />
-      <Field
-        label="Location (optional)"
-        id={`${id}location`}
-        name="location"
-        required={false}
-        maxLength={MAX_LENGTHS.location}
-        hint="An address or a meeting link"
-        defaultValue={values.location}
-        error={errorFor("location")}
-      />
-      <SelectField
-        label="Outcome"
-        id={`${id}outcome`}
-        name="outcome"
-        defaultValue={values.outcome}
-        error={errorFor("outcome")}
-      >
-        <Options labels={OUTCOME_LABELS} />
-      </SelectField>
-      <p
-        role="alert"
-        className="text-sm text-red-700 empty:hidden dark:text-red-400"
-      >
+        <Field
+          label="Duration in minutes (optional)"
+          id={`${id}durationMinutes`}
+          name="durationMinutes"
+          // Not type="number", which submits nothing for text that is no number.
+          inputMode="numeric"
+          required={false}
+          defaultValue={values.durationMinutes}
+          error={errorFor("durationMinutes")}
+        />
+        <Field
+          label="Location (optional)"
+          id={`${id}location`}
+          name="location"
+          required={false}
+          maxLength={MAX_LENGTHS.location}
+          hint="An address or a meeting link"
+          defaultValue={values.location}
+          error={errorFor("location")}
+        />
+        <SelectField
+          label="Outcome"
+          id={`${id}outcome`}
+          name="outcome"
+          defaultValue={values.outcome}
+          error={errorFor("outcome")}
+        >
+          <Options labels={OUTCOME_LABELS} />
+        </SelectField>
+      </div>
+      <p role="alert" className="text-sm font-medium text-error empty:hidden">
         {state.error && !state.error.field && state.error.message}
       </p>
       <div className="flex gap-3">
-        <button type="submit" disabled={pending} className={buttonClass}>
+        <button type="submit" disabled={pending} className="btn btn-primary">
           Save interview
         </button>
-        <button
-          type="button"
-          onClick={() => onClose()}
-          className={buttonClass}
-        >
+        <button type="button" onClick={() => onClose()} className="btn">
           Cancel
         </button>
       </div>

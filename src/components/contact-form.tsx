@@ -32,7 +32,9 @@ export function ContactForm({ contact, companies }: ContactFormProps) {
   // The user pressed Save at the bottom, where the problem can be out of sight.
   useEffect(() => {
     const target = state.error
-      ? form.current?.querySelector<HTMLElement>(`[name="${state.error.field}"]`)
+      ? form.current?.querySelector<HTMLElement>(
+          `[name="${state.error.field}"]`,
+        )
       : warning.current;
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center" });
@@ -55,7 +57,7 @@ export function ContactForm({ contact, companies }: ContactFormProps) {
         event.preventDefault();
         submit();
       }}
-      className="flex max-w-lg flex-col gap-4"
+      className="flex max-w-2xl flex-col gap-5"
     >
       <Field
         label="Name"
@@ -96,7 +98,13 @@ export function ContactForm({ contact, companies }: ContactFormProps) {
         error={errorFor("email")}
       />
       {matchingContact && (
-        <div ref={warning} role="alert" tabIndex={-1} className={questionClass}>
+        <div
+          ref={warning}
+          role="alert"
+          tabIndex={-1}
+          data-tone="yellow"
+          className={questionClass}
+        >
           <p className="[overflow-wrap:anywhere]">
             <strong>Not saved.</strong> Your contact “{matchingContact.name}”
             already has this email. Change the email, or save it anyway.
@@ -132,7 +140,7 @@ export function ContactForm({ contact, companies }: ContactFormProps) {
         error={errorFor("linkedinUrl")}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor="notes" className="text-sm font-medium">
+        <label htmlFor="notes" className="label">
           Notes (optional)
         </label>
         <textarea
@@ -142,26 +150,28 @@ export function ContactForm({ contact, companies }: ContactFormProps) {
           maxLength={MAX_LENGTHS.notes}
           defaultValue={values?.notes}
           {...getNoteProps("notes", undefined, errorFor("notes"))}
-          className="rounded-md border border-zinc-400 bg-transparent px-3 py-2 dark:border-zinc-600"
+          className="input"
         />
         <FieldNotes name="notes" error={errorFor("notes")} />
       </div>
 
       {state.isMissing && (
-        <div ref={warning} role="alert" tabIndex={-1} className={questionClass}>
+        <div
+          ref={warning}
+          role="alert"
+          tabIndex={-1}
+          data-tone="yellow"
+          className={questionClass}
+        >
           <p>
             <strong>Not saved.</strong> This contact no longer exists.
           </p>
         </div>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary">
         Save
       </button>
-      <Link href="/contacts" className="self-center text-sm underline">
+      <Link href="/contacts" className="self-center text-sm link">
         Cancel
       </Link>
     </form>

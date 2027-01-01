@@ -33,6 +33,8 @@ In Table View, search covers the job title and company name. Every word must mat
 
 The Kanban Board shows all current applications in seven columns, one for each status. It has no search, filters or pages. In each column, the application whose status changed last comes first; there is no manual order, and recording a past event does not move a card. Users change a status by dragging a card to another column or with the card's “Change status” button, which works with the keyboard. If the status cannot be saved, the card returns to its column and a message says why. When the application date is missing, JAT asks for it in a dialog, and cancelling leaves the status unchanged. JAT opens the last view used on any device. Archived applications, and page addresses with a search, filters or sorting, always show in the table.
 
+Both views show what is next for an application: the earliest Pending interview or Pending assessment deadline that is still to come, however far ahead. Reminders are not included, and archived applications show nothing.
+
 ## Status history
 
 Create an initial history entry when creating an application. Changing the current status updates the application and creates a history entry in the same transaction. Selecting the current status does nothing.
@@ -99,8 +101,9 @@ Permanent account deletion removes the entire personal workspace, including arch
 ## Dashboard definitions
 
 - The dashboard is the first page after signing in. It shows the Unarchived count, labelled Current like the list of applications, the Ongoing and Lifetime counts, and a count of unarchived applications for each status. The Current count and each status link to the matching list of applications.
+- At the top, the dashboard shows the next interview among the upcoming activities, or the earliest upcoming activity if there is no interview. It links to the same place as in the list.
 - Upcoming activities are the interviews, assessment deadlines and reminder deadlines in the next 7 days, counted as 168 hours from now, earliest first. They cover Pending interviews, Pending assessments and reminders that are not completed. Leave out those of archived applications. An activity leaves the list when its time comes. Each one links to its application, or to the reminder list for a reminder without one.
-- Above them, the dashboard shows open reminders whose deadline passed in the last 7 days, earliest first, again without those of archived applications. The section appears only when there are any. Older overdue reminders are shown only in the reminder list.
+- Before them, the dashboard shows open reminders whose deadline passed in the last 7 days, earliest first, again without those of archived applications. The section appears only when there are any. Older overdue reminders are shown only in the reminder list.
 - Unarchived counts all unarchived applications. Ongoing counts unarchived Saved, Applied, Screening, Interview and Offer applications. Lifetime counts all retained applications, including archived ones.
 - Applied, Screening, Interview, Offer and Rejected are evidence of submission, either as the current status or as the new status of a history entry not marked as a mistake. Withdrawn alone is insufficient.
 - For a selected period, the response-rate cohort contains submitted applications with a known submission date in that period. Exclude applications without `appliedOn`; do not substitute creation time.

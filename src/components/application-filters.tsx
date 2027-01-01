@@ -63,10 +63,11 @@ export function ApplicationFilters({ query }: { query: ApplicationQuery }) {
           { scroll: false },
         );
       }}
-      className="flex flex-col gap-4"
+      // One row on wide screens, so that the results start high on the page.
+      className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-3"
     >
       <input type="hidden" name="show" value={query.show} />
-      <div className="flex items-end gap-3">
+      <div className="flex items-end gap-3 lg:flex-2">
         <div className="min-w-0 flex-1">
           <Field
             label="Search by job title or company"
@@ -80,14 +81,11 @@ export function ApplicationFilters({ query }: { query: ApplicationQuery }) {
             }
           />
         </div>
-        <button
-          type="submit"
-          className="rounded-md border border-zinc-400 px-4 py-2 font-medium dark:border-zinc-600"
-        >
+        <button type="submit" className="btn min-h-12">
           Search
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-end gap-3 lg:flex-3 lg:grid-cols-4">
         <SelectField label="Status" {...select("status")}>
           <option value="">Any</option>
           <Options labels={STATUS_LABELS} />
@@ -112,7 +110,7 @@ export function ApplicationFilters({ query }: { query: ApplicationQuery }) {
             sort: query.sort,
           })}
           scroll={false}
-          className="self-start text-sm underline"
+          className="action self-start lg:-my-2 lg:w-full"
         >
           Clear search and filters
         </Link>
