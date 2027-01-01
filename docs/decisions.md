@@ -126,7 +126,7 @@ The user chose these on 2027-01-01 after trying demos, because the site looked g
 
 - Buttons sink into their shadow, page tabs rise, and practice questions and the date window open smoothly.
 - The folders on the welcome page come up from below one by one and lift when pointed at. The heading stays still, so it can be read at once.
-- Opening another section only raises its content a little. The user first chose pages that slide sideways, then preferred this calmer one.
+- Opening another section only fades its content in. The folder and the content stay in place, because the user found even small moves shaky. Pages that slide were considered first.
 - The dashboard's blocks arrive one after another and its numbers count up, but only the first time after JAT is opened or reloaded.
 - On the board, a dragged card tilts, the folder under it wobbles and the card bounces when it lands. Moving an application to Offer throws confetti, here and on the application's page.
 - A completed reminder is crossed out and slides away. This makes completing one about half a second slower.

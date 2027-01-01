@@ -38,7 +38,7 @@
   /* Page tabs rise. In the menu of narrow screens, they have no fixed height. */
   @media (width >= 62rem) {
     .page-tab {
-      transition: height 0.28s var(--bounce);
+      transition: height 0.2s var(--smooth);
     }
   }
 
@@ -152,10 +152,10 @@
     animation: leave 0.25s ease-in forwards;
   }
 
-  /* The content of another section rises a little. Its folder stays still. The
-     dashboard's own entrance is enough by itself. */
+  /* The content of another section fades in and nothing moves. The dashboard's
+     own entrance is enough by itself. */
   .page-arrives:not(:has([data-entrance])) {
-    animation: arrive 0.2s var(--smooth) backwards;
+    animation: fade 0.2s backwards;
   }
 }
 
@@ -266,11 +266,5 @@
   to {
     opacity: 0;
     translate: 48px 0;
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    translate: 0 5px;
   }
 }

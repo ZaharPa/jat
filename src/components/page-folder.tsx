@@ -31,7 +31,8 @@ export function PageFolder({ children }: { children: React.ReactNode }) {
       // A page can ask for the window's full width, to fit more columns.
       className="mx-auto flex w-full max-w-[85rem] flex-1 flex-col px-2.5 pt-3 pb-10 has-data-full-width:max-w-none sm:px-6"
     >
-      <header className="flex flex-wrap items-end gap-x-2 px-3 sm:px-5 tabs:flex-nowrap">
+      {/* As high as the open tab, so the page stays still while tabs grow. */}
+      <header className="flex flex-wrap items-end gap-x-2 px-3 sm:px-5 tabs:h-[calc(3.6rem-3px)] tabs:flex-nowrap">
         <Link
           href="/dashboard"
           className="mr-1 self-center text-4xl font-black tracking-tight tabs:mr-4"
