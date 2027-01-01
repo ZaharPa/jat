@@ -1,4 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
+import { attachDatabasePool } from "@vercel/functions";
+import { Pool } from "pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 function createPrismaClient() {
@@ -9,7 +11,11 @@ function createPrismaClient() {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
   }
 
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const pool = new Pool({ connectionString });
+  // Closes idle connections before Vercel pauses the app. Does nothing elsewhere.
+  attachDatabasePool(pool);
+
+  return new PrismaClient({ adapter: new PrismaPg(pool) });
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };

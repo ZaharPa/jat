@@ -106,6 +106,29 @@ Links are opened by `openPage()` in `src/lib/web-page/`, which refuses private a
 
 Automated tests never call the real service or open real sites. In browser tests, `tests/support/fake-groq.mjs` answers for them.
 
+## Put it online
+
+The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database, both on free plans. Add no payment card. The reasons are in the [hosting decision](docs/decisions.md#hosting).
+
+1. **Neon:** create a project with PostgreSQL 18 in AWS Europe (Frankfurt). Under **Connect**, copy two connection strings: the pooled one, with `-pooler` in its address, and the direct one.
+2. **Resend:** create a free account at <https://resend.com> and an API key that may only send emails.
+3. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
+4. Open the project's **Deployment Protection** settings, turn on Vercel Authentication for **All Deployments**, and save. Check in a private browser window that the site asks for a Vercel sign-in.
+5. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
+6. Register in JAT with the email address of your Resend account. Other addresses get no email until you verify a domain in Resend.
+
+| Setting | Value |
+|---|---|
+| `DATABASE_URL` | Neon's pooled connection string |
+| `DATABASE_URL_UNPOOLED` | Neon's direct connection string |
+| `BETTER_AUTH_URL` | The site's address, such as `https://your-project.vercel.app`, without a slash at the end |
+| `BETTER_AUTH_SECRET` | A new secret. `.env.example` has the command that makes one |
+| `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
+| `EMAIL_FROM` | `JAT <onboarding@resend.dev>` |
+| `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
+
+After that, every merge to `main` applies new migrations and updates the live copy. `vercel.json` has the build command and region, and stops other branches from being deployed. Write migrations so that the version still running keeps working while the new one is built.
+
 ## Tests
 
 Unit and database tests use [Vitest](https://vitest.dev). Browser tests use [Playwright](https://playwright.dev). Start the [local database and test inbox](#run-it-locally) first, and check that `.env` has the `TEST_DATABASE_URL` line from `.env.example`.

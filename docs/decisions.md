@@ -9,7 +9,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Defer NestJS, microservices, Redis, Kubernetes and background job infrastructure until a concrete need arises. A separate backend adds operational and development overhead.
 - Use Vitest for unit and integration tests and Playwright for browser journeys. Use a separate PostgreSQL test database. Run relevant type, lint and test checks. GitHub Actions runs all of them on every pull request. Deployment preparation is planned for portfolio readiness.
 - Include two product AI features before the first public release, after the dashboard: filling in a new application from a job vacancy, and interview preparation. They use data JAT already stores or the user supplies. See [AI service](#ai-service). Defer other AI features and agent frameworks. Codex is a development assistant.
-- Select hosting after the local MVP.
+- Host on Vercel and Neon. See [Hosting](#hosting).
 
 ## Decision 87 — Authentication library
 
@@ -20,16 +20,31 @@ This record contains confirmed decisions and their rationale. See [requirements]
 - Registration, sign-in and password reset requests never reveal whether an email has an account. Registering an email that already has one shows the same page, and the owner of the address gets an email saying so. This is why registering cannot sign the user in.
 - Confirmation and password reset links work for 1 hour. A reset link works once, and using it ends the user's other reset links and all their sessions. It also confirms the email address, because the link was sent there. Reset tokens are stored hashed.
 - Sign-in offers “Remember me”, off by default. A session ends 7 days after JAT was last used with it and 2 hours after without it, or at sign-out. Loading a page or saving something counts as use; an open, idle page does not. Closing the browser does not end a session. The database decides when a session ends, not the cookie.
-- Forms use Server Actions that pass through Better Auth's request handler, so its rate limits apply. Only the confirmation link's address is a public Better Auth endpoint. Before public release, check that the chosen host passes on the visitor's real IP address, which the limits depend on.
+- Forms use Server Actions that pass through Better Auth's request handler, so its rate limits apply. Only the confirmation link's address is a public Better Auth endpoint. The limits depend on the visitor's real IP address, which the host must pass on. See [Hosting](#hosting).
 - Keep authentication and application-level authorization separate. Every protected operation must enforce user ownership and data isolation. Review implementation and configuration before public release.
 
 ## Email delivery for account emails
 
 - Use Resend to deliver email verification and password reset messages. The reasons are a free tier that fits a small launch, a Better Auth integration guide and standard SMTP support.
 - Send through one server-side email module using Nodemailer over SMTP. Use Mailpit in Docker Compose for local development and automated tests, and Resend in production. Switch between them with environment variables.
-- Do not await sending inside Better Auth hooks, so response times do not reveal whether an account exists. Log failures without reset or verification links. Leave the user's name out of the emails, because anyone can register someone else's address and choose the name. If hosting is serverless, use `waitUntil` or its equivalent so sending completes.
+- Do not await sending inside Better Auth hooks, so response times do not reveal whether an account exists. Log failures without reset or verification links. Leave the user's name out of the emails, because anyone can register someone else's address and choose the name. Next.js's `after()` keeps the serverless host running until the email is sent.
 - Before public release, verify a sending subdomain with SPF and DKIM, and add DMARC. Keep the API key out of the repository.
 - Revisit if volume approaches 100 emails a day or the chosen host blocks SMTP. Email notifications remain deferred.
+
+## Hosting
+
+- Run the app on Vercel's free Hobby plan and the database on Neon's free plan. The user chose them on 2027-01-01. There is no budget, so add no payment card. Render was the second choice, because its free plan takes about a minute to wake up. Netlify, Cloudflare, Supabase and Render's own database have limits that fit JAT worse.
+- Start with a private copy for the project creator only, behind Vercel's own sign-in. A public release is a separate, later decision. Vercel's free plan is for personal, non-commercial use.
+- Run both in Frankfurt (`fra1` and `aws-eu-central-1`), because a page makes several database queries and distance slows each one.
+- Every merge to `main` updates the live copy and applies new migrations first. Other branches are never deployed, because their migrations would change the live database.
+- The app uses Neon's pooled connection, because a serverless host can open many at once. Migrations use the direct one, as Neon advises. `@vercel/functions` closes idle connections before Vercel pauses the app.
+- Until JAT has its own domain, Resend only delivers to the address of the Resend account. This is enough for the private copy.
+- Before public release:
+    - Get a domain for emails.
+    - Store Better Auth's rate limits in the database. They are now counted in each server's memory, and Vercel can run several servers.
+    - Check that Vercel passes on the visitor's real IP address.
+    - Ask Vercel whether opening a vacancy's link for a user is allowed, because its rules ban "scrapers" without defining them.
+    - Plan backups, because Neon's free plan can only go back 6 hours.
 
 ## AI service
 
@@ -82,7 +97,7 @@ This record contains confirmed decisions and their rationale. See [requirements]
     - Every address behind the name must be public, and JAT connects to the address it checked. Up to 3 redirects are followed, each checked in the same way.
     - Only web pages, up to 2 MB and 10 seconds. No cookies or data about the user are sent.
     - One error message for every reason, so it does not reveal anything about JAT's network.
-    - After hosting is chosen, block internal addresses in its network settings too, if it allows that.
+    - OWASP also advises blocking internal addresses in the host's network settings. Before public release, check whether Vercel's free plan allows that.
 - Read HTML with the `htmlparser2` package. It never runs a page's code, needs only a few small packages, and reads a page piece by piece, so a hostile page can be stopped early.
 
 ## Visual style
@@ -95,8 +110,4 @@ The style is called Ink. The user chose it from several drawn directions on 2027
 - The dark version follows the device's setting. Its blocks are dark with bright outlines and headings, because large bright areas on a dark page were too much. Only the open tab, strips, small labels and the main button stay filled.
 - On narrow screens, the tabs become a menu and the folders of the board stand below each other.
 - `src/app/globals.css` is the only place that knows what a color means in light and dark. Components name a color with `data-tone`, and `src/components/tones.ts` says which color belongs to what. This needs no package.
-
-## Deferred details
-
-Hosting remains a decision for after the local MVP.
 

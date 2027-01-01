@@ -1,6 +1,7 @@
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
+import { after } from "next/server";
 import { sendEmail } from "@/lib/email/send-email";
 import { prisma } from "@/lib/prisma";
 import {
@@ -128,7 +129,7 @@ export const auth = betterAuth({
   advanced: {
     database: { generateId: "uuid" },
     // Answer without waiting for the email: the wait would reveal whether an
-    // account exists. A serverless host needs its waitUntil here.
-    backgroundTasks: { handler: () => {} },
+    // account exists. after() keeps a serverless host running until it is sent.
+    backgroundTasks: { handler: (task) => after(task) },
   },
 });
