@@ -1,6 +1,29 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account. Visitors can try all this in a demo with sample data, without registering.
+JAT is a web app that keeps a whole job search in one place: applications, interviews, reminders, companies and contacts.
+
+**[Live demo](https://jat-drab.vercel.app)**: press "Try the demo". It has sample data and needs no registration.
+
+![JAT dashboard with the next interview, overdue reminders and applications by status](docs/images/dashboard.png)
+
+**Built with:** TypeScript, Next.js (App Router), React, Tailwind CSS, PostgreSQL, Prisma, Better Auth, Vitest, Playwright, GitHub Actions, Vercel and Neon.
+
+## Features
+
+- Applications as a table or a drag-and-drop board, with search, filters and a history of every status change
+- Interviews, assessments, notes, contacts and reminders linked to each application
+- A dashboard with the next 7 days and statistics for a chosen period
+- AI that fills in an application from a vacancy's link or text. Code drops every value that AI cannot back with an exact quote
+- Practice questions for interviews, written by AI
+- Separate data for each user, with export, import and account deletion
+
+## How I used AI
+
+AI coding agents wrote most of the code. I used them in a fixed process rather than asking for a whole app at once:
+
+- **Requirements and decisions come first.** They are in [requirements](docs/requirements.md), [decisions](docs/decisions.md) and [data model](docs/data-model.md). Agents propose options, and I approve a decision before it is built.
+- **One task at a time.** [AGENTS.md](AGENTS.md) makes agents explain their approach and acceptance criteria before they write code.
+- **Every change is checked.** Changes go through pull requests, where GitHub Actions runs the type check, ESLint, and unit, database and browser tests.
 
 ## Run it locally
 
