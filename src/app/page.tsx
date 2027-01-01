@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DemoButton } from "@/components/demo-button";
 import { STATUS_TONES } from "@/components/tones";
 import { STATUS_LABELS } from "@/lib/applications/options";
 
@@ -28,6 +29,7 @@ export default function Home() {
             Sign in
           </Link>
         </div>
+        <DemoButton />
       </div>
       <div aria-hidden="true">
         {FOLDERS.map((status, index) => (

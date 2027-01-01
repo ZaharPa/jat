@@ -5,7 +5,7 @@ import { parseWebAddress } from "@/lib/validation/web-address";
 import { openPage } from "@/lib/web-page/open-page";
 import { readPageText } from "@/lib/web-page/page-text";
 import { readJobPosting } from "./job-posting";
-import { countOpenedLink, DAILY_LINK_LIMIT } from "./link-limit";
+import { countOpenedLink } from "./link-limit";
 import { getVacancyPrompt } from "./prompt";
 import { readSuggestions, type Suggestions } from "./suggestions";
 
@@ -105,8 +105,9 @@ async function openVacancy(
   link: string,
 ): Promise<Vacancy | string> {
   if (!isAiEnabled()) return "AI features are switched off.";
-  if (!(await countOpenedLink(userId))) {
-    return `JAT has opened ${DAILY_LINK_LIMIT} links for you in the last 24 hours. Paste the text of the vacancy instead.`;
+  const counted = await countOpenedLink(userId);
+  if (counted !== "counted") {
+    return `JAT has opened ${counted} links for you in the last 24 hours. Paste the text of the vacancy instead.`;
   }
 
   const html = await openPage(link);

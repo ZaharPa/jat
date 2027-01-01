@@ -1,6 +1,6 @@
 # JAT
 
-A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account.
+A multi-user web app for tracking a job search. It is at an early stage: people can register, confirm their email, sign in, reset their password, choose a timezone, keep a list of companies, add job applications by hand or from a vacancy's link or text with AI's help, view, edit, search, filter and sort them, see them as a table or a board with drag and drop, change their status with a history of every change, add interviews, assessments and notes to them, get practice questions for an interview from AI, keep a list of contacts and link them to applications, set reminders, on their own or for an application, archive, restore or delete applications, see counts, the next 7 days' activities and statistics for a chosen period on a dashboard, download all their data as a JSON file, load such a file back, and delete their account. Visitors can try all this in a demo with sample data, without registering.
 
 ## Run it locally
 
@@ -76,6 +76,10 @@ They can also load that file back. When you add a field or a table, read it in `
 
 Users can also delete their account, and the database deletes their records with it. A new table needs `onDelete: Cascade` on its link to the user or application. Add a record of it to `tests/support/full-workspace.ts`: `tests/integration/delete-account.test.ts` fails until you do, and then checks that nothing is left.
 
+## Demo
+
+"Try the demo" on the welcome page creates a user with sample data and no password, who is deleted after 24 hours. The code is in `src/lib/demo/`. Change what a demo starts with in `sample-data.ts` there, which uses the format of "Download my data". When you add a feature, add an example of it. Use `isDemoUser()` to switch something off in the demo.
+
 ## Dates and times
 
 Moments are stored in UTC. Show them with `<DateTime>` from `src/components/date-time.tsx`, which uses the signed-in user's `timezone`, or the browser's if it is not set. Show dates without a time, such as a submission date, with `formatDateOnly()` from `src/lib/time/format.ts`, which never converts them.
@@ -105,6 +109,31 @@ AI must quote the vacancy for each value, and `readSuggestions()` in `src/lib/va
 Links are opened by `openPage()` in `src/lib/web-page/`, which refuses private addresses. Use it for every address that a user gives, and never `fetch()`. The rules are in the [product decisions](docs/decisions.md#product-and-data-decisions).
 
 Automated tests never call the real service or open real sites. In browser tests, `tests/support/fake-groq.mjs` answers for them.
+
+## Put it online
+
+The live copy runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database, both on free plans. Add no payment card. The reasons are in the [hosting decision](docs/decisions.md#hosting).
+
+1. **Neon:** create a project with PostgreSQL 18 in AWS Europe (Frankfurt). Under **Connect**, copy two connection strings: the pooled one, with `-pooler` in its address, and the direct one.
+2. **Resend:** create a free account at <https://resend.com> and an API key that may only send emails.
+3. **Vercel:** sign up with GitHub on the Hobby plan and import this repository. Before you press Deploy, add the settings below for **Production** only.
+4. Open the project's **Deployment Protection** settings, turn on Vercel Authentication for **All Deployments**, and save. Check in a private browser window that the site asks for a Vercel sign-in.
+5. If Vercel gave the site another address than the one in `BETTER_AUTH_URL`, correct the setting and redeploy.
+6. Register in JAT with the email address of your Resend account. Other addresses get no email until you verify a domain in Resend.
+
+| Setting | Value |
+|---|---|
+| `DATABASE_URL` | Neon's pooled connection string |
+| `DATABASE_URL_UNPOOLED` | Neon's direct connection string |
+| `BETTER_AUTH_URL` | The site's address, such as `https://your-project.vercel.app`, without a slash at the end |
+| `BETTER_AUTH_SECRET` | A new secret. `.env.example` has the command that makes one |
+| `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
+| `EMAIL_FROM` | `JAT <onboarding@resend.dev>` |
+| `GROQ_API_KEY` | Your Groq key. Leave it out to keep AI off |
+
+To let recruiters try the demo, turn Vercel Authentication off again. Anyone with the address can then open JAT.
+
+After that, every merge to `main` applies new migrations and updates the live copy. `vercel.json` has the build command and region, and stops other branches from being deployed. Write migrations so that the version still running keeps working while the new one is built.
 
 ## Tests
 

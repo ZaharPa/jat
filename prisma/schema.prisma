@@ -15,7 +15,8 @@ enum PreferredView {
 }
 
 // Better Auth reads and writes User, Session, Account and Verification. It
-// expects these model and field names. preferredView and timezone are JAT's own.
+// expects these model and field names. preferredView, timezone and demoExpiresAt are
+// JAT's own.
 
 model User {
   id            String        @id @default(uuid()) @db.Uuid
@@ -25,6 +26,8 @@ model User {
   image         String?
   preferredView PreferredView @default(TABLE)
   timezone      String?
+  /// Only for visitors trying JAT with sample data: when their demo ends.
+  demoExpiresAt DateTime?     @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   sessions      Session[]

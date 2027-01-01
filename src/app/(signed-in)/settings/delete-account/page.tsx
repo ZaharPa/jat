@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { DeleteAccountForm } from "@/components/delete-account-form";
 import { requireUser } from "@/lib/auth/session";
+import { isDemoUser } from "@/lib/demo/demo-user";
 
 export const metadata: Metadata = { title: "Delete account | JAT" };
 
 export default async function DeleteAccountPage() {
   const user = await requireUser();
+  // It has no password to confirm with, and is deleted by itself.
+  if (isDemoUser(user)) redirect("/settings");
 
   return (
     <div className="flex max-w-prose flex-col gap-4">

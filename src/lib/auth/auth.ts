@@ -1,6 +1,9 @@
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
+import { after } from "next/server";
+import { demoPlugin, START_DEMO_PATH } from "@/lib/demo/auth-plugin";
+import { isDemoUser } from "@/lib/demo/demo-user";
 import { sendEmail } from "@/lib/email/send-email";
 import { prisma } from "@/lib/prisma";
 import {
@@ -37,6 +40,7 @@ export const auth = betterAuth({
     // changes them.
     additionalFields: {
       timezone: { type: "string", required: false, input: false },
+      demoExpiresAt: { type: "date", required: false, input: false },
       preferredView: {
         type: "string",
         required: false,
@@ -55,6 +59,7 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [demoPlugin],
   hooks: {
     before: createAuthMiddleware(async ({ path, body }) => {
       // Without a password, Better Auth would delete the account of anyone who
@@ -71,8 +76,12 @@ export const auth = betterAuth({
     onExistingUserSignUp: async ({ user }) =>
       sendEmail(user.email, accountExistsEmail(baseURL)),
     // Links straight to the page: Better Auth's own link would redirect there.
-    sendResetPassword: async ({ user, token }) =>
-      sendEmail(user.email, resetPasswordEmail(baseURL, token)),
+    sendResetPassword: async ({ user, token }) => {
+      // A demo has no password, and its address does not exist. Better Auth's
+      // type leaves out JAT's own fields.
+      if (isDemoUser(user as { demoExpiresAt?: Date | null })) return;
+      await sendEmail(user.email, resetPasswordEmail(baseURL, token));
+    },
     resetPasswordTokenExpiresIn: LINK_LIFETIME,
     revokeSessionsOnPasswordReset: true,
     onPasswordReset: async ({ user }) => {
@@ -118,7 +127,10 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session, context) => {
-          const rememberMe = context?.body?.rememberMe === true;
+          // A demo ends at its own time, so its session should not end sooner.
+          const rememberMe =
+            context?.body?.rememberMe === true ||
+            context?.path === START_DEMO_PATH;
           const expiresAt = getSessionExpiry(rememberMe, new Date());
           return { data: { ...session, rememberMe, expiresAt } };
         },
@@ -128,7 +140,7 @@ export const auth = betterAuth({
   advanced: {
     database: { generateId: "uuid" },
     // Answer without waiting for the email: the wait would reveal whether an
-    // account exists. A serverless host needs its waitUntil here.
-    backgroundTasks: { handler: () => {} },
+    // account exists. after() keeps a serverless host running until it is sent.
+    backgroundTasks: { handler: (task) => after(task) },
   },
 });

@@ -6,6 +6,7 @@ JAT is a multi-user web application for tracking a job search. The project creat
 
 - Provide email/password registration, sign-in, sign-out, sessions, email verification and password reset. Social login is deferred.
 - Require a confirmed email address before the first sign-in. Do not reveal whether an email already has an account.
+- Let visitors try JAT without registering, in a demo with sample data. See [Demo](#demo).
 - Let users download all their retained workspace data as one JSON file from the settings page, at any time. See [Data export](#data-export).
 - Let users load such a file back. See [Data import](#data-import).
 - Include permanent account deletion in the first public release. Users confirm it with their password. Offer an optional export of all retained workspace data before deletion, including archived records. Export is not required for deletion.
@@ -16,6 +17,14 @@ JAT is a multi-user web application for tracking a job search. The project creat
 - Provide a dashboard with counts by status, upcoming activities and basic statistics. The period is selectable and defaults to the last 30 days.
 - Provide AI help with filling in a new application from a job vacancy, and interview preparation. See [AI features](#ai-features).
 - Use English initially. Offer an optional timezone setting with browser timezone as the fallback.
+
+## Demo
+
+- “Try the demo” on the welcome page opens a workspace filled with sample applications, companies, contacts, interviews, notes and reminders. It needs no name, email or password. The main use is letting recruiters look at JAT.
+- The visitor can add, change and delete records as in any workspace. Each demo is a separate copy: changes never reach the sample data, other demos or other users.
+- A demo ends 24 hours after it was opened, and its data is deleted. Opening the demo again gives a new copy with the original sample data. A note on every page says so.
+- A signed-in user who opens the demo stays in their own account.
+- A demo has no account to delete and cannot load data files. It allows 5 AI requests and 5 vacancy links.
 
 ## Applications
 

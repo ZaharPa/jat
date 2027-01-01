@@ -5,6 +5,7 @@ import { ImportForm } from "@/components/import-form";
 import { TimezoneForm } from "@/components/timezone-form";
 import type { Tone } from "@/components/tones";
 import { requireUser } from "@/lib/auth/session";
+import { DEMO_HOURS, isDemoUser } from "@/lib/demo/demo-user";
 import { TIMEZONES } from "@/lib/time/timezones";
 
 export const metadata: Metadata = { title: "Settings | JAT" };
@@ -40,28 +41,39 @@ export default async function SettingsPage() {
             Download my data
           </a>
         </SettingsPart>
-        <SettingsPart
-          id="load-data"
-          heading="Load data from a file"
-          tone="violet"
-        >
-          <p>
-            Choose a file that you downloaded from JAT, from this account or
-            another one. JAT adds what you do not have, including things you
-            deleted after downloading it. What you already have stays as it is.
-          </p>
-          <p className="text-sm text-muted">
-            Your name, email and settings do not change. Nothing is added to
-            applications that are archived here.
-          </p>
-          <ImportForm />
-        </SettingsPart>
-        <SettingsPart id="delete-account" heading="Delete account" tone="red">
-          <p>Permanently delete your account and everything you keep in JAT.</p>
-          <Link href="/settings/delete-account" className="btn btn-danger">
-            Delete my account
-          </Link>
-        </SettingsPart>
+        {isDemoUser(user) ? (
+          <SettingsPart id="demo" heading="Demo" tone="red">
+            <p>
+              Loading a data file and deleting the account are off in the demo.
+              Everything in it is deleted {DEMO_HOURS} hours after it was opened.
+            </p>
+          </SettingsPart>
+        ) : (
+          <>
+            <SettingsPart
+              id="load-data"
+              heading="Load data from a file"
+              tone="violet"
+            >
+              <p>
+                Choose a file that you downloaded from JAT, from this account or
+                another one. JAT adds what you do not have, including things you
+                deleted after downloading it. What you already have stays as it is.
+              </p>
+              <p className="text-sm text-muted">
+                Your name, email and settings do not change. Nothing is added to
+                applications that are archived here.
+              </p>
+              <ImportForm />
+            </SettingsPart>
+            <SettingsPart id="delete-account" heading="Delete account" tone="red">
+              <p>Permanently delete your account and everything you keep in JAT.</p>
+              <Link href="/settings/delete-account" className="btn btn-danger">
+                Delete my account
+              </Link>
+            </SettingsPart>
+          </>
+        )}
       </div>
     </>
   );

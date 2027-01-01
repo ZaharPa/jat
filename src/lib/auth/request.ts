@@ -9,7 +9,8 @@ type AuthPath =
   | "/sign-out"
   | "/request-password-reset"
   | "/reset-password"
-  | "/delete-user";
+  | "/delete-user"
+  | "/start-demo";
 
 // The database decides when a session ends. Pages cannot renew a cookie while
 // rendering, so the cookie has to outlast every extension. Browsers allow at
